@@ -2,7 +2,7 @@
 
 Không gian làm việc cá nhân cho developer: thư viện kiến thức công khai và bộ công cụ chạy trong trình duyệt.
 
-Hiện ở giai đoạn 3/8 (khung giao diện): domain rule, schema D1, đăng nhập owner bằng GitHub, layout kiểu documentation, điều hướng desktop và mobile, theme Light/Dark/System. Chưa có nội dung và tool.
+Hiện ở giai đoạn 4a/8 (API kiến thức): API quản lý và đọc bài, category, tag; đăng nhập owner bằng GitHub; layout, điều hướng và theme. Giao diện quản lý và trang đọc làm ở 4b; chưa có search và tool.
 
 - [Yêu cầu (FRD)](docs/FRD.md)
 - [Thiết kế](docs/superpowers/specs/2026-11-30-devspace-design.md)
@@ -36,6 +36,18 @@ npm run dev:web      # http://localhost:5173, proxy /api sang 8787
 3. Chạy `npm run dev:worker`, mở `http://localhost:8787/admin` rồi bấm "Sign in with GitHub".
 
 Nếu dùng Vite dev server thì đổi `APP_ORIGIN` và hai URL của OAuth App sang cổng 5173. Production dùng một OAuth App riêng (giai đoạn 8).
+
+## API
+
+Tiền tố `/api/v1`. Kiểu request và response ở `packages/shared/src/api.ts`.
+
+| Public (không cần đăng nhập, cache trình duyệt 60 giây) | Nội dung |
+|---|---|
+| `GET /knowledge` | Bài đã publish; lọc `type`, `category`, `tag` (lặp được), `language`, `favorite`; `sort`, `page`, `pageSize`. `q` chưa có tác dụng tới giai đoạn 6 |
+| `GET /knowledge/:slug` | Một bài đã publish |
+| `GET /categories`, `GET /tags` | Danh sách |
+
+Endpoint `/admin/...` (bài, trạng thái, category, tag) cần cookie session; request ghi cần thêm header `Origin` khớp `APP_ORIGIN`. Mỗi lần ghi bài gửi kèm `updatedAt` đang biết, lệch thì trả 409.
 
 ## Kiểm tra
 

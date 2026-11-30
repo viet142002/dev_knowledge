@@ -1,4 +1,8 @@
-import { foldText, type AdminKnowledgeSummary, type AdminListQuery, type Page } from "@devspace/shared";
+import {
+  foldText, type AdminKnowledgeSummary, type AdminListQuery, type KnowledgeSummary, type Page,
+  type PublicKnowledge, type PublicListQuery, type TagDto,
+} from "@devspace/shared";
+import { categoryRepository } from "./taxonomy";
 
 const paginate = <T>(all: T[], { page, pageSize }: { page: number; pageSize: number }): Page<T> => ({
   items: all.slice((page - 1) * pageSize, page * pageSize),
@@ -31,4 +35,89 @@ export async function listAdminKnowledge(db: D1Database, query: AdminListQuery):
     matches.map((row) => ({ ...row, hasDraft: row.hasDraft === 1, isFavorite: row.isFavorite === 1 })),
     query,
   );
+}
+
+// Public reads touch knowledge_items only, always filtered to published: drafts stay private.
+
+const SUMMARY_COLUMNS = `id, title, slug, summary, type, language, category_id AS categoryId,
+  is_favorite AS isFavorite, updated_at AS updatedAt, published_at AS publishedAt`;
+
+type SummaryRow = Omit<KnowledgeSummary, "tags" | "isFavorite"> & { isFavorite: number };
+
+async function withTags<T extends SummaryRow>(db: D1Database, rows: T[]) {
+  const { results } = await db.prepare(
+    `SELECT kt.knowledge_id AS knowledgeId, t.id, t.name, t.slug
+     FROM knowledge_tags kt JOIN tags t ON t.id = kt.tag_id
+     WHERE kt.knowledge_id IN (SELECT value FROM json_each(?)) ORDER BY t.name`,
+  ).bind(JSON.stringify(rows.map((row) => row.id))).all<TagDto & { knowledgeId: string }>();
+  return rows.map((row) => ({
+    ...row,
+    isFavorite: row.isFavorite === 1,
+    tags: results.filter((tag) => tag.knowledgeId === row.id).map(({ id, name, slug }) => ({ id, name, slug })),
+  }));
+}
+
+/** The category with that slug and all its descendants; empty for an unknown slug. */
+async function categoryTree(db: D1Database, slug: string): Promise<string[]> {
+  const all = await categoryRepository(db).list();
+  const ids = all.filter((category) => category.slug === slug).map((category) => category.id);
+  // The array grows while being walked, which visits every level.
+  for (const parent of ids) {
+    ids.push(...all.filter((c) => c.parentId === parent && !ids.includes(c.id)).map((c) => c.id));
+  }
+  return ids;
+}
+
+const ORDER = { published: "published_at DESC, id", updated: "updated_at DESC, id", title: "id" };
+const vietnamese = new Intl.Collator("vi");
+
+export async function listPublicKnowledge(db: D1Database, query: PublicListQuery): Promise<Page<KnowledgeSummary>> {
+  const conditions = ["status = 'published'"];
+  const values: unknown[] = [];
+  const where = (condition: string, ...bound: unknown[]) => {
+    conditions.push(condition);
+    values.push(...bound);
+  };
+  if (query.type) where("type = ?", query.type);
+  if (query.language) where("language = ?", query.language);
+  if (query.favorite !== undefined) where("is_favorite = ?", query.favorite ? 1 : 0);
+  if (query.category !== undefined) {
+    where("category_id IN (SELECT value FROM json_each(?))", JSON.stringify(await categoryTree(db, query.category)));
+  }
+  const tagSlugs = [...new Set(query.tag)];
+  if (tagSlugs.length > 0) {
+    where(
+      `(SELECT count(*) FROM knowledge_tags kt JOIN tags t ON t.id = kt.tag_id
+        WHERE kt.knowledge_id = knowledge_items.id AND t.slug IN (SELECT value FROM json_each(?))) = ?`,
+      JSON.stringify(tagSlugs), tagSlugs.length,
+    );
+  }
+
+  // Only ids and titles for every match; the full rows are read for one page.
+  const { results: matches } = await db.prepare(
+    `SELECT id, title FROM knowledge_items WHERE ${conditions.join(" AND ")} ORDER BY ${ORDER[query.sort]}`,
+  ).bind(...values).all<{ id: string; title: string }>();
+  // The sort is stable, so equal titles keep the id order.
+  if (query.sort === "title") matches.sort((a, b) => vietnamese.compare(a.title, b.title));
+  const page = paginate(matches, query);
+
+  // The subquery hides json_each's own "id" column, which would make "id" ambiguous.
+  const { results: rows } = await db.prepare(
+    `SELECT ${SUMMARY_COLUMNS} FROM knowledge_items
+     JOIN (SELECT key, value FROM json_each(?)) wanted ON wanted.value = knowledge_items.id ORDER BY wanted.key`,
+  ).bind(JSON.stringify(page.items.map((match) => match.id))).all<SummaryRow>();
+  return { ...page, items: await withTags(db, rows) };
+}
+
+type DetailRow = SummaryRow & Omit<PublicKnowledge, keyof KnowledgeSummary>;
+
+export async function getPublicKnowledge(db: D1Database, slug: string): Promise<PublicKnowledge | null> {
+  const row = await db.prepare(
+    `SELECT ${SUMMARY_COLUMNS}, content_markdown AS contentMarkdown, source_url AS sourceUrl,
+       seo_title AS seoTitle, seo_description AS seoDescription, created_at AS createdAt
+     FROM knowledge_items WHERE slug = ? AND status = 'published'`,
+  ).bind(slug).first<DetailRow>();
+  if (!row) return null;
+  const [knowledge] = await withTags(db, [row]);
+  return knowledge!;
 }

@@ -7,6 +7,7 @@ import { apiError, domainError } from "./http/errors";
 import { checkOrigin, noStore, withCsp } from "./http/security";
 import { adminKnowledgeRoutes } from "./routes/adminKnowledge";
 import { adminTaxonomyRoutes } from "./routes/adminTaxonomy";
+import { publicRoutes } from "./routes/public";
 
 // Room for 100 KB of Markdown even when JSON escaping expands it six times.
 const MAX_BODY_BYTES = 768 * 1024;
@@ -31,6 +32,7 @@ app.use("/api/*", bodyLimit({
 app.route("/api/v1/auth", authRoutes);
 app.route("/api/v1/admin", adminTaxonomyRoutes);
 app.route("/api/v1/admin", adminKnowledgeRoutes);
+app.route("/api/v1", publicRoutes);
 // "/api/*" also matches "/api" itself, but not "/apiary".
 app.all("/api/*", (c) => apiError(c, 404, "not_found", "Not found"));
 app.all("*", async (c) => withCsp(await c.env.ASSETS.fetch(c.req.raw)));

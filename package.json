@@ -1,0 +1,23 @@
+{
+  "name": "devspace",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*", "apps/*"],
+  "engines": { "node": ">=20.19" },
+  "scripts": {
+    "dev:web": "npm run dev -w @devspace/web",
+    "dev:worker": "npm run dev -w @devspace/worker",
+    "build": "npm run build -w @devspace/web",
+    "test": "npm run build && vitest run",
+    "lint": "eslint .",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^20.19.43",
+    "eslint": "^10.16.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "~4.1.0"
+  }
+}

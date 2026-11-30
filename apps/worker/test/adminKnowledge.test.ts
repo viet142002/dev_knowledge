@@ -55,6 +55,17 @@ describe("vòng đời qua API", () => {
     await admin("DELETE", "/tags/t2");
     expect((await publish(edited)).fields.tagIds).toEqual(["t1"]);
   });
+  it("tag bị xóa không còn trong bản nháp trả về, nên Save lại được", async () => {
+    const live = await publish(await create());
+    await ok(await save(live, { tagIds: ["t1", "t2"] }));
+    await admin("DELETE", "/tags/t2");
+    const reopened = await ok(await admin("GET", `/knowledge/${live.id}`));
+    expect(reopened.fields.tagIds).toEqual(["t1"]);
+    const saved = await ok(await admin("PATCH", `/knowledge/${live.id}`, {
+      updatedAt: reopened.updatedAt, fields: { ...reopened.fields, title: "Fixed typo" },
+    }));
+    expect(saved.fields).toMatchObject({ title: "Fixed typo", tagIds: ["t1"] });
+  });
 });
 
 describe("chống ghi đè và lỗi", () => {

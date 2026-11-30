@@ -5,10 +5,18 @@ import type { KnowledgeState } from "./knowledge";
 import type { Deps } from "./ports";
 
 export function knowledgeUseCases(deps: Deps) {
+  const existingTags = async (tagIds: string[]) => {
+    const known = new Set((await deps.tags.list()).map((tag) => tag.id));
+    return [...new Set(tagIds)].filter((tagId) => known.has(tagId));
+  };
+  // Deleting a tag unlinks it from items, but a draft payload keeps the ID. Drop it on read,
+  // otherwise the editor would send it back and every Save would be rejected.
   const get = async (id: string): Promise<KnowledgeState> => {
     const state = await deps.knowledge.get(id);
     if (!state) throw new DomainError("not_found", "Knowledge item not found");
-    return state;
+    if (!state.draft) return state;
+    const tagIds = await existingTags(state.draft.fields.tagIds);
+    return { ...state, draft: { ...state.draft, fields: { ...state.draft.fields, tagIds } } };
   };
   const assertSlugFree = async (slug: string, exceptId: string | null) => {
     if (await deps.knowledge.isSlugTaken(slug, exceptId)) {
@@ -21,11 +29,7 @@ export function knowledgeUseCases(deps: Deps) {
       throw new DomainError("validation", "Category does not exist", { categoryId: "Unknown category" });
     }
   };
-  const existingTags = async (tagIds: string[]) => {
-    const known = new Set((await deps.tags.list()).map((tag) => tag.id));
-    return [...new Set(tagIds)].filter((tagId) => known.has(tagId));
-  };
-  // A draft may still name a tag that was deleted afterwards; it is dropped, not an error.
+  // A tag deleted since it was chosen is dropped, not an error.
   const withExistingTags = async (state: KnowledgeState): Promise<KnowledgeState> => ({
     ...state,
     item: { ...state.item, tagIds: await existingTags(state.item.tagIds) },

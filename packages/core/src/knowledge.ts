@@ -21,7 +21,7 @@ export interface KnowledgeState {
   draft: KnowledgeDraft | null;
 }
 
-const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+export const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 function isWebUrl(value: string): boolean {
   try {

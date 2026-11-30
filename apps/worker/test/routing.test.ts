@@ -3,7 +3,9 @@ import { beforeEach, expect, it, vi } from "vitest";
 import app from "../src/index";
 
 const assets = { fetch: vi.fn(async () => new Response("shell")) };
-const call = (path: string, method = "GET") => app.request(path, { method }, { ...env, ASSETS: assets });
+const ORIGIN = "https://devspace.test";
+const call = (path: string, method = "GET") =>
+  app.request(path, { method, headers: { Origin: ORIGIN } }, { ...env, APP_ORIGIN: ORIGIN, ASSETS: assets });
 beforeEach(() => { assets.fetch.mockClear(); });
 
 it.each([["/api", "GET"], ["/api/v1/nope", "GET"], ["/api/v1/nope", "POST"]])(

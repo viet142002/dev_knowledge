@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+/* Dark mode follows the class set by public/theme.js, not only the OS setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  body {
+    @apply bg-white text-neutral-900 antialiased dark:bg-neutral-950 dark:text-neutral-100;
+  }
+}

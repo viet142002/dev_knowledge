@@ -1,0 +1,9 @@
+node_modules
+dist
+.wrangler
+.dev.vars
+worker-configuration.d.ts
+coverage
+*.log
+graphify-out
+.claude/settings.local.json

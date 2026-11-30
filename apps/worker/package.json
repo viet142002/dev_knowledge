@@ -4,15 +4,19 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev --port 8787",
-    "typecheck": "wrangler types && tsc -p tsconfig.json"
+    "typecheck": "wrangler types && tsc -p tsconfig.json",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate:local": "wrangler d1 migrations apply devspace --local"
   },
   "dependencies": {
     "@devspace/core": "*",
     "@devspace/shared": "*",
-    "hono": "^4.13.0"
+    "hono": "^4.13.0",
+    "drizzle-orm": "^0.45.4"
   },
   "devDependencies": {
     "@cloudflare/vitest-pool-workers": "0.15.1",
-    "wrangler": "4.86.0"
+    "wrangler": "4.86.0",
+    "drizzle-kit": "^0.31.11"
   }
 }

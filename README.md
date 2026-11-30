@@ -9,9 +9,7 @@ Hiện ở giai đoạn 2/8 (đăng nhập): domain rule, schema D1, Worker ph�
 
 ## Yêu cầu
 
-- Node `>=20.19` và npm 10.
-
-Node 20 đã hết hỗ trợ từ 30/04/2026. Để chạy trên Node 20, `wrangler` được ghim ở `4.86.0` và `@cloudflare/vitest-pool-workers` ở `0.15.1`. `npm audit` báo lỗ hổng ở các công cụ phát triển này (`npm audit --omit=dev` để xem riêng phần chạy thật). Không mở dev server ra mạng ngoài. Nên nâng Node trước khi deploy production.
+- Node `>=24.15` và npm 11 (`.nvmrc`).
 
 ## Chạy ở local
 

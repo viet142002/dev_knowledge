@@ -52,7 +52,7 @@ DevSpace là không gian làm việc cá nhân của một developer: thư việ
 
 ## 5. Cấu trúc dự án (đề xuất)
 
-Monorepo npm workspaces, chạy trên Node 20:
+Monorepo npm workspaces, chạy trên Node 24:
 
 | Package | Nội dung | Được phụ thuộc |
 |---|---|---|
@@ -213,7 +213,7 @@ Chung: bố cục input/output, Copy, Clear, Reset (về tùy chọn mặc đị
 ## 15. Kiểm thử và triển khai (đề xuất)
 
 - Vitest: rule và use case với repository in-memory; `normalizeText`, slug; logic của ba tool.
-- Worker integration test với D1 local (`@cloudflare/vitest-pool-workers`): auth, CSRF, cách ly bản nháp, publish, search, chèn meta.
+- Worker integration test với D1 local (`@cloudflare/vitest-plugin`): auth, CSRF, cách ly bản nháp, publish, search, chèn meta.
 - Component test cho renderer Markdown (XSS) và cảnh báo chưa lưu.
 - GitHub Actions chạy lint, typecheck, test. Deploy thủ công: apply migration rồi `wrangler deploy`.
 

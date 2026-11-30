@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Link, Outlet, ScrollRestoration } from "react-router";
 import { Breadcrumbs, useCrumbs } from "./Breadcrumbs";
+import { MobileNav } from "./MobileNav";
 import { NavLinks } from "./NavLinks";
 
 export function AppLayout() {
@@ -19,6 +20,7 @@ export function AppLayout() {
         Skip to content
       </a>
       <header className="flex h-14 items-center gap-3 border-b border-neutral-200 px-4 dark:border-neutral-800">
+        <MobileNav />
         <Link to="/" className="font-semibold">
           DevSpace
         </Link>

@@ -4,6 +4,12 @@ import { installMatchMedia } from "./matchMedia";
 import { loadThemeScript } from "./themeScript";
 
 window.scrollTo = () => {};
+// jsdom does not implement these two.
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.open = true; };
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+  this.open = false;
+  this.dispatchEvent(new Event("close"));
+};
 beforeEach(() => {
   installMatchMedia();
   document.documentElement.className = "";

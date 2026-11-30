@@ -87,6 +87,6 @@ describe("/api/v1/admin", () => {
     });
   it("owner đi qua được (chưa có route nên 404)", async () => {
     const token = await createSession(env.DB, Date.now());
-    expect((await call("/api/v1/admin/knowledge", { headers: cookie(token) })).status).toBe(404);
+    expect((await call("/api/v1/admin/nope", { headers: cookie(token) })).status).toBe(404);
   });
 });

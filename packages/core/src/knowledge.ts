@@ -31,12 +31,17 @@ function isWebUrl(value: string): boolean {
   }
 }
 
+// Store one canonical form: NFD input (common on macOS) takes more bytes for identical text.
+const nfc = (value: string) => value.normalize("NFC");
+const nfcOrNull = (value: string | null) => (value === null ? null : nfc(value));
+
 // Input may carry extra keys (e.g. a whole item), so copy only the editable ones.
 function pickFields(f: KnowledgeFields): KnowledgeFields {
   return {
-    title: f.title, slug: f.slug, summary: f.summary, type: f.type, contentMarkdown: f.contentMarkdown,
-    language: f.language, categoryId: f.categoryId, tagIds: [...f.tagIds], sourceUrl: f.sourceUrl,
-    seoTitle: f.seoTitle, seoDescription: f.seoDescription,
+    title: nfc(f.title), slug: f.slug, summary: nfc(f.summary), type: f.type,
+    contentMarkdown: nfc(f.contentMarkdown), language: f.language, categoryId: f.categoryId,
+    tagIds: [...f.tagIds], sourceUrl: f.sourceUrl,
+    seoTitle: nfcOrNull(f.seoTitle), seoDescription: nfcOrNull(f.seoDescription),
   };
 }
 
@@ -48,7 +53,7 @@ export function validateForSave(fields: KnowledgeFields): void {
   if (fields.sourceUrl !== null && !isWebUrl(fields.sourceUrl)) errors.sourceUrl = "Source URL must be http or https";
   if (Object.keys(errors).length > 0) throw new DomainError("validation", "Invalid knowledge fields", errors);
 
-  if (new TextEncoder().encode(fields.contentMarkdown).byteLength > MAX_CONTENT_BYTES) {
+  if (new TextEncoder().encode(nfc(fields.contentMarkdown)).byteLength > MAX_CONTENT_BYTES) {
     throw new DomainError("content_too_large", "Content exceeds 100 KB");
   }
 }

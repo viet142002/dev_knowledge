@@ -32,6 +32,17 @@ describe("validate", () => {
     // "ệ" chiếm 3 byte: 34134 ký tự = 102402 byte
     expect(code(() => k.validateForSave(fields({ contentMarkdown: "ệ".repeat(34134) })))).toBe("content_too_large");
   });
+  it("đo và lưu văn bản ở dạng NFC, nên gõ NFD không bị giới hạn thấp hơn", () => {
+    // NFC: 60000 byte. NFD: 100000+ byte nếu không chuẩn hóa.
+    const nfc = "ệ".repeat(21000).normalize("NFC");
+    const nfd = nfc.normalize("NFD");
+    const patch = { title: nfd.slice(0, 3), summary: nfd.slice(0, 3), contentMarkdown: nfd, seoTitle: nfd.slice(0, 3), seoDescription: nfd.slice(0, 3) };
+    const { item } = k.createKnowledge("id", fields(patch), 1);
+    expect(item.contentMarkdown).toBe(nfc);
+    for (const value of [item.title, item.summary, item.seoTitle, item.seoDescription]) {
+      expect(value).toBe(value?.normalize("NFC"));
+    }
+  });
 });
 
 describe("vòng đời", () => {

@@ -1,0 +1,4 @@
+# /assets/* skips the Worker, and a missing file there serves index.html, so it needs the CSP too.
+# Keep the value identical to the one in apps/worker/src/http/security.ts.
+/assets/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self'

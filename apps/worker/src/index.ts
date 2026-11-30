@@ -1,4 +1,6 @@
 import { Hono } from "hono";
+import { authRoutes } from "./auth/routes";
+import { requireOwner } from "./auth/session";
 import { apiError } from "./http/errors";
 import { checkOrigin, noStore } from "./http/security";
 
@@ -12,7 +14,9 @@ app.onError((err, c) => {
 app.use("/api/v1/auth/*", noStore);
 app.use("/api/v1/admin/*", noStore);
 app.use("*", checkOrigin);
+app.use("/api/v1/admin/*", requireOwner);
 
+app.route("/api/v1/auth", authRoutes);
 // "/api/*" also matches "/api" itself, but not "/apiary".
 app.all("/api/*", (c) => apiError(c, 404, "not_found", "Not found"));
 app.all("*", (c) => c.env.ASSETS.fetch(c.req.raw));

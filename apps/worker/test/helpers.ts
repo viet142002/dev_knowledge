@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import { createSession } from "../src/auth/session";
 import app from "../src/index";
 
 export const ORIGIN = "https://devspace.test";
@@ -13,3 +14,19 @@ export const testEnv = (patch: Partial<Env> = {}) => ({
 });
 export const call = (path: string, init: RequestInit = {}, patch: Partial<Env> = {}) =>
   app.request(path, init, testEnv(patch));
+
+// Storage persists between tests of a file. RESTRICT on categories is checked row by row,
+// so detach children before deleting.
+export const reset = () => env.DB.batch([
+  "DELETE FROM knowledge_items", "UPDATE categories SET parent_id = NULL", "DELETE FROM categories",
+  "DELETE FROM tags", "DELETE FROM sessions",
+].map((sql) => env.DB.prepare(sql)));
+
+export async function admin(method: string, path: string, body?: unknown) {
+  const token = await createSession(env.DB, Date.now());
+  return call(`/api/v1/admin${path}`, {
+    method,
+    headers: { Origin: ORIGIN, Cookie: `__Host-session=${token}`, "Content-Type": "application/json" },
+    body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body),
+  });
+}

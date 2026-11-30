@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { RouteObject } from "react-router";
 import { AppLayout } from "./layout/AppLayout";
 import { RouteError } from "./layout/RouteError";
+import { AdminPage } from "./modules/admin/AdminPage";
 import { SettingsPage } from "./modules/settings/SettingsPage";
 import { HomePage } from "./pages/HomePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
@@ -30,7 +31,7 @@ export const routes: RouteObject[] = [
       placeholder("favorites", "Favorites", "No favorites yet."),
       placeholder("tools", "Developer Tools", "No tools yet."),
       page("settings", "Settings", <SettingsPage />),
-      placeholder("admin", "Admin", "Coming soon."),
+      page("admin", "Admin", <AdminPage />),
       page("*", "Page not found", <NotFoundPage />),
     ],
   },

@@ -1,18 +1,21 @@
 import { NavLink } from "react-router";
+import { useAuth } from "../modules/auth/AuthProvider";
 
 const LINKS = [
   { to: "/", label: "Home" },
   { to: "/knowledge", label: "Knowledge" },
   { to: "/favorites", label: "Favorites" },
   { to: "/tools", label: "Developer Tools" },
+  { to: "/admin", label: "Admin", ownerOnly: true },
   { to: "/settings", label: "Settings" },
 ];
 
 export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+  const signedIn = useAuth().status === "signedIn";
   return (
     <nav aria-label="Main">
       <ul className="space-y-1">
-        {LINKS.map(({ to, label }) => (
+        {LINKS.filter((link) => signedIn || !link.ownerOnly).map(({ to, label }) => (
           <li key={to}>
             <NavLink
               to={to}

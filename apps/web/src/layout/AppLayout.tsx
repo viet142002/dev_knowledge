@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Link, Outlet, ScrollRestoration } from "react-router";
+import { AuthProvider } from "../modules/auth/AuthProvider";
 import { Breadcrumbs, useCrumbs } from "./Breadcrumbs";
 import { MobileNav } from "./MobileNav";
 import { NavLinks } from "./NavLinks";
@@ -12,7 +13,7 @@ export function AppLayout() {
   }, [title]);
 
   return (
-    <>
+    <AuthProvider>
       <a
         href="#content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10 focus:rounded focus:bg-neutral-900 focus:px-3 focus:py-2 focus:text-white dark:focus:bg-neutral-100 dark:focus:text-neutral-900"
@@ -37,6 +38,6 @@ export function AppLayout() {
         </main>
       </div>
       <ScrollRestoration />
-    </>
+    </AuthProvider>
   );
 }

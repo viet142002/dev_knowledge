@@ -15,6 +15,8 @@ beforeEach(() => {
   document.documentElement.className = "";
   document.documentElement.style.colorScheme = "";
   loadThemeScript();
+  // Signed out unless a test stubs its own API.
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ authenticated: false })));
 });
 afterEach(() => {
   cleanup();

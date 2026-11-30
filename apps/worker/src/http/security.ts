@@ -2,6 +2,16 @@ import type { MiddlewareHandler } from "hono";
 import { apiError } from "./errors";
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+const CONTENT_SECURITY_POLICY =
+  "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self'";
+
+export function withCsp(response: Response): Response {
+  if (!response.headers.get("content-type")?.includes("text/html")) return response;
+  // Headers of asset responses are immutable, so copy before setting.
+  const copy = new Response(response.body, response);
+  copy.headers.set("Content-Security-Policy", CONTENT_SECURITY_POLICY);
+  return copy;
+}
 
 export function appOrigin(env: Env): string {
   const url = new URL(env.APP_ORIGIN);

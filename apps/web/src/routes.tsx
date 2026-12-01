@@ -13,6 +13,7 @@ const AdminPage = lazy(() => import("./modules/admin/AdminPage").then((m) => ({ 
 const ArticleListPage = lazy(() => import("./modules/admin/ArticleListPage").then((m) => ({ default: m.ArticleListPage })));
 const EditorPage = lazy(() => import("./modules/admin/editor/EditorPage").then((m) => ({ default: m.EditorPage })));
 const CategoriesPage = lazy(() => import("./modules/admin/CategoriesPage").then((m) => ({ default: m.CategoriesPage })));
+const TagsPage = lazy(() => import("./modules/admin/TagsPage").then((m) => ({ default: m.TagsPage })));
 
 export interface RouteHandle {
   title: string;
@@ -53,6 +54,7 @@ export const routes: RouteObject[] = [
             ],
           },
           page("categories", "Categories", <CategoriesPage />),
+          page("tags", "Tags", <TagsPage />),
         ],
       },
       page("*", "Page not found", <NotFoundPage />),

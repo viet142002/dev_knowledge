@@ -1,0 +1,99 @@
+import type { TagDto } from "@devspace/shared";
+import { useState, type FormEvent } from "react";
+import { ApiError } from "../../api/client";
+import { ErrorNotice } from "../../api/ErrorNotice";
+import { BUTTON, Field } from "../../ui";
+import { useTags } from "../knowledge/taxonomy";
+import { useTaxonomyWrite } from "./useTaxonomyWrite";
+
+export function TagsPage() {
+  const tags = useTags();
+  const write = useTaxonomyWrite("tags");
+  const [editing, setEditing] = useState<TagDto | null>(null);
+  // A new key empties the form after something was created or saved.
+  const [formVersion, setFormVersion] = useState(0);
+  const errors = write.error instanceof ApiError ? write.error.fields : {};
+
+  const edit = (tag: TagDto | null) => {
+    write.reset();
+    setEditing(tag);
+  };
+  const clearForm = () => {
+    setEditing(null);
+    setFormVersion((version) => version + 1);
+  };
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const body = { name: String(data.get("name") ?? ""), slug: String(data.get("slug") ?? "") };
+    write.send(
+      editing ? { path: `/admin/tags/${editing.id}`, method: "PATCH", body } : { path: "/admin/tags", method: "POST", body },
+      clearForm,
+    );
+  };
+  const remove = (tag: TagDto) => {
+    if (!window.confirm(`Delete tag "${tag.name}"? It will be removed from every article.`)) return;
+    write.send({ path: `/admin/tags/${tag.id}`, method: "DELETE" }, () => {
+      if (editing?.id === tag.id) clearForm();
+    });
+  };
+
+  const input = (name: "name" | "slug", label: string) => (
+    <Field label={label} error={errors[name]}>
+      {(control) => (
+        <input
+          {...control}
+          name={name}
+          maxLength={50}
+          defaultValue={editing?.[name] ?? ""}
+          autoFocus={editing !== null && name === "name"}
+        />
+      )}
+    </Field>
+  );
+
+  return (
+    <>
+      <h1 className="text-2xl font-semibold">Tags</h1>
+      <div className="mt-4 space-y-6">
+        <ErrorNotice error={tags.error} onRetry={() => void tags.refetch()} />
+        <ErrorNotice error={write.error} />
+        {tags.isPending && <p>Loading…</p>}
+        {tags.data?.length === 0 && <p>No tags yet.</p>}
+        <ul className="space-y-2">
+          {tags.data?.map((tag) => (
+            <li key={tag.id} className="flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="font-medium break-words">{tag.name}</p>
+                <p className="text-sm break-words text-neutral-600 dark:text-neutral-400">{tag.slug}</p>
+              </div>
+              <div className="flex gap-1">
+                <button type="button" aria-label={`Edit ${tag.name}`} disabled={write.busy} onClick={() => edit(tag)} className={BUTTON}>
+                  Edit
+                </button>
+                <button type="button" aria-label={`Delete ${tag.name}`} disabled={write.busy} onClick={() => remove(tag)} className={BUTTON}>
+                  Delete
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <form key={editing?.id ?? `new-${formVersion}`} onSubmit={submit} className="space-y-3">
+          <h2 className="text-lg font-semibold">{editing ? "Edit tag" : "New tag"}</h2>
+          {input("name", "Name")}
+          {input("slug", "Slug")}
+          <div className="flex gap-2">
+            <button type="submit" disabled={write.busy} className={BUTTON}>
+              {editing ? "Save tag" : "Create tag"}
+            </button>
+            {editing && (
+              <button type="button" onClick={() => edit(null)} className={BUTTON}>
+                Cancel
+              </button>
+            )}
+          </div>
+        </form>
+      </div>
+    </>
+  );
+}

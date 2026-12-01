@@ -8,6 +8,7 @@ import "../src/modules/admin/ArticleListPage";
 import "../src/modules/admin/editor/EditorPage";
 import "../src/modules/admin/CategoriesPage";
 import "../src/modules/admin/TagsPage";
+import "../src/modules/markdown/Markdown";
 
 export function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });

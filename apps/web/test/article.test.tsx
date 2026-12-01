@@ -20,6 +20,8 @@ describe("trang đọc", () => {
     })) });
     renderAt("/knowledge/hello");
     await h1("Hello");
+    // The renderer loads lazily.
+    expect(await main().findByRole("heading", { level: 1, name: /^Heading/ })).toBeTruthy();
     expect(main().getByText(/<script>alert\(1\)<\/script>/)).toBeTruthy();
     expect(screen.getByRole("main").querySelector("script")).toBeNull();
     const source = main().getByRole("link", { name: "Source" });
@@ -35,7 +37,7 @@ describe("trang đọc", () => {
     expect(crumbs().getAllByRole("link").map((a) => a.getAttribute("href")))
       .toEqual(["/", "/knowledge", "/knowledge?category=web", "/knowledge?category=react"]);
     expect(crumbs().getByText("Hello").getAttribute("aria-current")).toBe("page");
-    expect(document.title).toBe("Hello SEO · DevSpace");
+    await waitFor(() => expect(document.title).toBe("Hello SEO · DevSpace"));
   });
   it("category tải lỗi vẫn đọc được bài", async () => {
     mockApi({ ...shell, "GET /categories": offline, "GET /knowledge/hello": json(published({ categoryId: "react" })) });

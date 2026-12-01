@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router";
 import { ApiError } from "../../api/client";
 import { ErrorNotice } from "../../api/ErrorNotice";
 import { usePageHeader, type PageHeader } from "../../layout/pageHeader";
+import { LazyMarkdown } from "../markdown/LazyMarkdown";
 import { formatDate } from "../../ui";
 import { categoryChain, useCategories } from "./taxonomy";
 import { useArticle } from "./useArticle";
@@ -73,8 +74,7 @@ export function ArticlePage() {
         ))}
         {isFavorite && <span>★ Favorite</span>}
       </p>
-      {/* Shown as typed until the Markdown renderer arrives (stage 5). */}
-      <div className="break-words whitespace-pre-wrap">{contentMarkdown}</div>
+      <LazyMarkdown content={contentMarkdown} />
       {sourceUrl && (
         <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-block underline">
           Source

@@ -1,10 +1,13 @@
 import type { CategoryDto, PublicKnowledge } from "@devspace/shared";
-import { Link, useParams } from "react-router";
+import { useCallback, useEffect, useState } from "react";
+import { Link, useLocation, useParams } from "react-router";
 import { ApiError } from "../../api/client";
 import { ErrorNotice } from "../../api/ErrorNotice";
 import { usePageHeader, type PageHeader } from "../../layout/pageHeader";
 import { LazyMarkdown } from "../markdown/LazyMarkdown";
+import type { Heading } from "../markdown/Markdown";
 import { formatDate } from "../../ui";
+import { TableOfContents } from "./TableOfContents";
 import { categoryChain, useCategories } from "./taxonomy";
 import { useArticle } from "./useArticle";
 
@@ -22,6 +25,15 @@ function headerFor(article: PublicKnowledge, categories: CategoryDto[]): PageHea
   };
 }
 
+/** The element an address like "#h-setup" points at; a malformed one points nowhere. */
+function hashTarget(hash: string): HTMLElement | null {
+  try {
+    return document.getElementById(decodeURIComponent(hash.slice(1)));
+  } catch {
+    return null;
+  }
+}
+
 export function ArticlePage() {
   const { slug = "" } = useParams();
   const article = useArticle(slug);
@@ -29,6 +41,17 @@ export function ArticlePage() {
   const categories = useCategories();
   // Checked before the data: a copy loaded earlier must go once the article is unpublished.
   const missing = article.error instanceof ApiError && article.error.status === 404;
+
+  const { hash } = useLocation();
+  // Kept with the slug, so one article never shows another's contents.
+  const [found, setFound] = useState<{ slug: string; headings: Heading[] } | null>(null);
+  const onHeadings = useCallback((headings: Heading[]) => setFound({ slug, headings }), [slug]);
+  const headings = found?.slug === slug ? found.headings : [];
+  const hasContents = headings.length >= 2;
+  // The browser could not scroll to the hash itself: the content arrived later. Clicks are the router's job.
+  useEffect(() => {
+    if (found) hashTarget(hash)?.scrollIntoView();
+  }, [found]);
 
   usePageHeader(
     missing
@@ -74,7 +97,15 @@ export function ArticlePage() {
         ))}
         {isFavorite && <span>★ Favorite</span>}
       </p>
-      <LazyMarkdown content={contentMarkdown} />
+      {/* The same tree with or without contents: remounting the renderer would report headings again. */}
+      <div data-wide={hasContents || undefined} className={hasContents ? "space-y-4 xl:grid xl:grid-cols-[minmax(0,1fr)_14rem] xl:gap-8 xl:space-y-0" : ""}>
+        <div className="xl:sticky xl:top-4 xl:order-2 xl:self-start">
+          <TableOfContents headings={headings} />
+        </div>
+        <div className="min-w-0">
+          <LazyMarkdown content={contentMarkdown} onHeadings={onHeadings} />
+        </div>
+      </div>
       {sourceUrl && (
         <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-block underline">
           Source

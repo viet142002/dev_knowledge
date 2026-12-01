@@ -47,7 +47,7 @@ export function AppLayout() {
             <NavLinks />
           </aside>
           <main id="content" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 md:px-8">
-            <div className="mx-auto max-w-3xl">
+            <div className="mx-auto max-w-3xl xl:has-[[data-wide]]:max-w-5xl">
               <Breadcrumbs crumbs={crumbs} />
               <PageHeaderContext value={setHeader}>
                 <Outlet />

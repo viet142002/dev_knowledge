@@ -8,6 +8,7 @@ import { loadThemeScript } from "./themeScript";
 configure({ asyncUtilTimeout: 5000 });
 
 window.scrollTo = () => {};
+Element.prototype.scrollIntoView ??= () => {};
 // jsdom does not implement these two.
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.open = true; };
 HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {

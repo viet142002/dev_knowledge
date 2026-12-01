@@ -1,15 +1,15 @@
 import { Link, useMatches } from "react-router";
 import type { RouteHandle } from "../routes";
 
-interface Crumb {
+export interface Crumb {
   title: string;
-  pathname: string;
+  to: string;
 }
 
 export function useCrumbs(): Crumb[] {
   return useMatches().flatMap(({ handle, pathname }) => {
     const title = (handle as RouteHandle | undefined)?.title;
-    return title ? [{ title, pathname }] : [];
+    return title ? [{ title, to: pathname }] : [];
   });
 }
 
@@ -23,13 +23,13 @@ export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
             Home
           </Link>
         </li>
-        {crumbs.map(({ title, pathname }, index) => (
-          <li key={pathname} className="flex gap-2">
+        {crumbs.map(({ title, to }, index) => (
+          <li key={to} className="flex gap-2">
             <span aria-hidden="true">/</span>
             {index === crumbs.length - 1 ? (
               <span aria-current="page">{title}</span>
             ) : (
-              <Link to={pathname} className="hover:underline">
+              <Link to={to} className="hover:underline">
                 {title}
               </Link>
             )}

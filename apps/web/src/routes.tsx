@@ -3,6 +3,7 @@ import type { RouteObject } from "react-router";
 import { AppLayout } from "./layout/AppLayout";
 import { RouteError } from "./layout/RouteError";
 import { AdminGate } from "./modules/admin/AdminGate";
+import { ArticlePage } from "./modules/knowledge/ArticlePage";
 import { FavoritesPage } from "./modules/knowledge/FavoritesPage";
 import { KnowledgeListPage } from "./modules/knowledge/KnowledgeListPage";
 import { SettingsPage } from "./modules/settings/SettingsPage";
@@ -39,7 +40,11 @@ export const routes: RouteObject[] = [
       {
         path: "knowledge",
         handle: { title: "Knowledge" } satisfies RouteHandle,
-        children: [{ index: true, element: <KnowledgeListPage /> }],
+        children: [
+          { index: true, element: <KnowledgeListPage /> },
+          // No title here: the article page sets its own breadcrumb.
+          { path: ":slug", element: <ArticlePage /> },
+        ],
       },
       page("favorites", "Favorites", <FavoritesPage />),
       placeholder("tools", "Developer Tools", "No tools yet."),

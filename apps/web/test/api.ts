@@ -1,4 +1,4 @@
-import type { AdminKnowledge, KnowledgeFields, KnowledgeSummary, Page } from "@devspace/shared";
+import type { AdminKnowledge, KnowledgeFields, KnowledgeSummary, Page, PublicKnowledge } from "@devspace/shared";
 import { vi } from "vitest";
 
 type Handler = (request: { url: URL; body: unknown }) => Response | Promise<Response>;
@@ -35,6 +35,9 @@ export const pageOf = <T>(items: T[], total = items.length, page = 1): Page<T> =
 export const summary = (patch: Partial<KnowledgeSummary> = {}): KnowledgeSummary => ({
   id: "k1", title: "Hello", slug: "hello", summary: "About hello", type: "hook", language: "typescript",
   categoryId: null, tags: [], isFavorite: false, updatedAt: 2, publishedAt: 1, ...patch,
+});
+export const published = (patch: Partial<PublicKnowledge> = {}): PublicKnowledge => ({
+  ...summary(), contentMarkdown: "Body", sourceUrl: null, seoTitle: null, seoDescription: null, createdAt: 1, ...patch,
 });
 /** What an empty library answers, for tests that do not care about the public pages. */
 export function publicDefault(url: string): Response {

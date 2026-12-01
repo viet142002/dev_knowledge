@@ -14,6 +14,18 @@ const useList = <T>(name: "categories" | "tags") =>
 export const useCategories = () => useList<CategoryDto>("categories");
 export const useTags = () => useList<TagDto>("tags");
 
+/** The category and its ancestors, root first. Stops at a missing parent or a repeat. */
+export function categoryChain(all: CategoryDto[], id: string | null): CategoryDto[] {
+  const byId = new Map(all.map((category) => [category.id, category]));
+  const chain: CategoryDto[] = [];
+  let next = id === null ? undefined : byId.get(id);
+  while (next && !chain.includes(next)) {
+    chain.unshift(next);
+    next = next.parentId === null ? undefined : byId.get(next.parentId);
+  }
+  return chain;
+}
+
 /** Parents before children, siblings in the API's order. A missing parent makes an entry a root. */
 export function categoryTree(all: CategoryDto[]): { category: CategoryDto; depth: number }[] {
   const ids = new Set(all.map((category) => category.id));

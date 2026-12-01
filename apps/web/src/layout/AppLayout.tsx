@@ -5,6 +5,7 @@ import { AuthProvider } from "../modules/auth/AuthProvider";
 import { Breadcrumbs, useCrumbs } from "./Breadcrumbs";
 import { MobileNav } from "./MobileNav";
 import { NavLinks } from "./NavLinks";
+import { PageHeaderContext, type PageHeader } from "./pageHeader";
 
 export function AppLayout() {
   // "always": an offline request must fail with a message, not wait silently for the network.
@@ -17,8 +18,11 @@ export function AppLayout() {
         },
       }),
   );
-  const crumbs = useCrumbs();
-  const title = crumbs.at(-1)?.title;
+  // A page that knows more than its route (an article) replaces the breadcrumb and title.
+  const [header, setHeader] = useState<PageHeader | null>(null);
+  const routeCrumbs = useCrumbs();
+  const crumbs = header?.crumbs ?? routeCrumbs;
+  const title = header?.documentTitle ?? crumbs.at(-1)?.title;
   useEffect(() => {
     document.title = title ? `${title} · DevSpace` : "DevSpace";
   }, [title]);
@@ -45,7 +49,9 @@ export function AppLayout() {
           <main id="content" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 md:px-8">
             <div className="mx-auto max-w-3xl">
               <Breadcrumbs crumbs={crumbs} />
-              <Outlet />
+              <PageHeaderContext value={setHeader}>
+                <Outlet />
+              </PageHeaderContext>
             </div>
           </main>
         </div>

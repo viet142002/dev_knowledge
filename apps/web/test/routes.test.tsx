@@ -21,7 +21,7 @@ describe("trang", () => {
     expect(await h1(heading)).toBeTruthy();
     expect(document.title).toBe(title);
   });
-  it.each(["/nope", "/knowledge/abc", "/tools/json"])("%s là trang không tìm thấy", async (path) => {
+  it.each(["/nope", "/knowledge/abc/def", "/tools/json"])("%s là trang không tìm thấy", async (path) => {
     renderAt(path);
     expect(await h1("Page not found")).toBeTruthy();
     expect(document.title).toBe("Page not found · DevSpace");

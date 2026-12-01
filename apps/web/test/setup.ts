@@ -8,6 +8,9 @@ import { loadThemeScript } from "./themeScript";
 configure({ asyncUtilTimeout: 5000 });
 
 window.scrollTo = () => {};
+// CodeMirror measures text; jsdom has no layout to measure.
+Range.prototype.getClientRects ??= () => Object.assign([], { item: () => null }) as unknown as DOMRectList;
+Range.prototype.getBoundingClientRect ??= () => ({ x: 0, y: 0, top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 }) as DOMRect;
 Element.prototype.scrollIntoView ??= () => {};
 // jsdom does not implement these two.
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.open = true; };

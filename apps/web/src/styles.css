@@ -83,3 +83,16 @@
     @apply border-neutral-300 dark:border-neutral-700;
   }
 }
+
+@layer components {
+  .markdown-editor .cm-editor {
+    @apply rounded border border-neutral-300 bg-white text-sm dark:border-neutral-700 dark:bg-neutral-950;
+  }
+  .markdown-editor .cm-editor:has([aria-invalid="true"]) {
+    @apply border-red-600;
+  }
+}
+/* Unlayered, to win over CodeMirror's light-theme colours; weight and italics stay. */
+.dark .markdown-editor .cm-line span {
+  color: inherit !important;
+}

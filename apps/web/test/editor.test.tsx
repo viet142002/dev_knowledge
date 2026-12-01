@@ -2,6 +2,7 @@ import type { KnowledgeFields } from "@devspace/shared";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { article, deferred, fail, json, mockApi, offline } from "./api";
+import { markdownText, typeMarkdown } from "./markdownEditor";
 import { renderAt } from "./render";
 
 const taxonomy = { "GET /categories": json([]), "GET /tags": json([]) };
@@ -98,10 +99,10 @@ describe("sửa bài", () => {
     ["413", fail(413, "content_too_large")], ["500", fail(500, "internal")],
   ])("Save lỗi (%s): giữ chữ, gửi lại được", async (_name, handler) => {
     await openExisting({ "PATCH /admin/knowledge/k1": handler });
-    type("Content (Markdown)", "typed text");
+    await typeMarkdown("typed text");
     fireEvent.click(button("Save"));
     expect(await screen.findByRole("alert")).toBeTruthy();
-    expect(box("Content (Markdown)").value).toBe("typed text");
+    expect(markdownText()).toBe("typed text");
     await waitFor(() => expect(button("Save").disabled).toBe(false));
     expect(unload()).toBe(true);
   });

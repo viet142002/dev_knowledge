@@ -5,6 +5,7 @@ import { api, ApiError } from "../../../api/client";
 import { ErrorNotice } from "../../../api/ErrorNotice";
 import { BUTTON, Field } from "../../../ui";
 import { categoryTree, useCategories, useTags } from "../../knowledge/taxonomy";
+import { EditorActions } from "./EditorActions";
 import { EMPTY_FIELDS, sameFields } from "./fields";
 import { useUnsavedWarning } from "./useUnsavedWarning";
 
@@ -19,17 +20,21 @@ export function Editor({ initial }: { initial: AdminKnowledge | null }) {
   const dirty = !sameFields(fields, saved);
   const { leave } = useUnsavedWarning(dirty);
 
-  const write = useMutation({ mutationFn: (request: () => Promise<AdminKnowledge>) => request() });
+  const write = useMutation({ mutationFn: (request: () => Promise<unknown>) => request() });
   // A ref because isPending reaches the screen too late to stop a second key press.
   const inFlight = useRef(false);
   const errors = write.error instanceof ApiError ? write.error.fields : {};
 
-  const send = (request: () => Promise<AdminKnowledge>, onSuccess: (response: AdminKnowledge) => void) => {
+  const send = <T,>(request: () => Promise<T>, onSuccess: (response: T) => void, onError?: (error: Error) => void) => {
     if (inFlight.current) return;
     inFlight.current = true;
     setNotice(null);
     // Callbacks given to mutate() are dropped once the editor is gone, so a late reply never navigates.
-    write.mutate(request, { onSuccess, onSettled: () => { inFlight.current = false; } });
+    write.mutate(request, {
+      onSuccess: (response) => onSuccess(response as T),
+      onError,
+      onSettled: () => { inFlight.current = false; },
+    });
   };
 
   /** Takes the server's answer without overwriting anything typed since the request left. */
@@ -38,6 +43,32 @@ export function Editor({ initial }: { initial: AdminKnowledge | null }) {
     setSaved(response.fields);
     setFields((current) => (sameFields(current, sent) ? response.fields : current));
   };
+  const replace = (response: AdminKnowledge) => {
+    setMeta(response);
+    setSaved(response.fields);
+    setFields(response.fields);
+  };
+
+  /** A tag or category deleted since the editor opened would be rejected forever: drop it and say so. */
+  const dropMissing = async (error: Error, sent: KnowledgeFields) => {
+    if (!(error instanceof ApiError) || error.status !== 400) return;
+    if (error.fields.tagIds) {
+      const result = await tags.refetch();
+      if (result.isError || !result.data) return;
+      const known = new Set(result.data.map((tag) => tag.id));
+      if (sent.tagIds.every((id) => known.has(id))) return;
+      setFields((current) => ({ ...current, tagIds: current.tagIds.filter((id) => known.has(id)) }));
+      write.reset();
+      setNotice("A selected tag no longer exists. It was removed; save again.");
+    } else if (error.fields.categoryId) {
+      const result = await categories.refetch();
+      if (result.isError || !result.data) return;
+      if (result.data.some((category) => category.id === sent.categoryId)) return;
+      setFields((current) => (current.categoryId === sent.categoryId ? { ...current, categoryId: null } : current));
+      write.reset();
+      setNotice("The selected category no longer exists. It was removed; save again.");
+    }
+  };
 
   const save = () => {
     if (meta && !dirty) return;
@@ -45,14 +76,54 @@ export function Editor({ initial }: { initial: AdminKnowledge | null }) {
     send(
       () =>
         meta
-          ? api(`/admin/knowledge/${meta.id}`, { method: "PATCH", body: { updatedAt: meta.updatedAt, fields: sent } })
-          : api("/admin/knowledge", { method: "POST", body: sent }),
+          ? api<AdminKnowledge>(`/admin/knowledge/${meta.id}`, { method: "PATCH", body: { updatedAt: meta.updatedAt, fields: sent } })
+          : api<AdminKnowledge>("/admin/knowledge", { method: "POST", body: sent }),
       (response) => {
         if (!meta) return leave(`/admin/knowledge/${response.id}`, { replace: true });
         apply(response, sent);
         setNotice("Saved");
       },
+      (error) => void dropMissing(error, sent),
     );
+  };
+
+  /** The actions of an existing article. Every write sends the version being edited, except favorite. */
+  const actions = ({ id, updatedAt, isFavorite }: AdminKnowledge) => {
+    const path = `/admin/knowledge/${id}`;
+    const change = (url: string, method: "POST" | "DELETE", body: object, done: string) => {
+      const sent = fields;
+      send(
+        () => api<AdminKnowledge>(url, { method, body }),
+        (response) => {
+          apply(response, sent);
+          setNotice(done);
+        },
+        (error) => void dropMissing(error, sent),
+      );
+    };
+    return {
+      onPublish: () => change(`${path}/publish`, "POST", { updatedAt, fields }, "Changes published"),
+      onUnpublish: () => change(`${path}/unpublish`, "POST", { updatedAt }, "Unpublished"),
+      onDiscard: () => {
+        if (window.confirm("Discard the saved draft and any unsaved changes? The published version stays.")) {
+          change(`${path}/draft`, "DELETE", { updatedAt }, "Changes discarded");
+        }
+      },
+      onDelete: () => {
+        if (!window.confirm(`Delete "${saved.title}" permanently?`)) return;
+        send(() => api(path, { method: "DELETE", body: { updatedAt } }), () => leave("/admin/knowledge"));
+      },
+      // Only the flag is taken: adopting the newer version here would let the next Save overwrite another tab.
+      onFavorite: () =>
+        send(
+          () => api<AdminKnowledge>(`${path}/favorite`, { method: "PUT", body: { isFavorite: !isFavorite } }),
+          (response) => setMeta((current) => current && { ...current, isFavorite: response.isFavorite }),
+        ),
+    };
+  };
+  const loadLatest = (id: string) => {
+    if (!window.confirm("Replace your text with the latest saved version?")) return;
+    send(() => api<AdminKnowledge>(`/admin/knowledge/${id}`), replace);
   };
 
   useEffect(() => {
@@ -95,11 +166,17 @@ export function Editor({ initial }: { initial: AdminKnowledge | null }) {
           <button type="submit" disabled={write.isPending || (meta !== null && !dirty)} className={BUTTON}>
             Save
           </button>
+          {meta && <EditorActions meta={meta} dirty={dirty} busy={write.isPending} {...actions(meta)} />}
           <p role="status" className="text-sm">
             {notice}
           </p>
         </div>
         <ErrorNotice error={write.error} />
+        {meta && write.error instanceof ApiError && write.error.code === "conflict" && (
+          <button type="button" onClick={() => loadLatest(meta.id)} className={BUTTON}>
+            Load latest version
+          </button>
+        )}
       </div>
       {/* Locked only while creating: the new article's page replaces this form and would drop later typing. */}
       <fieldset disabled={!meta && write.isPending} className="space-y-4">

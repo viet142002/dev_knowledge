@@ -2,7 +2,11 @@
 
 Không gian làm việc cá nhân cho developer: thư viện kiến thức công khai và bộ công cụ chạy trong trình duyệt.
 
-Hiện ở giai đoạn 4b/8 (trang quản lý): owner quản lý bài, category và tag tại `/admin`; API quản lý và đọc bài; đăng nhập owner bằng GitHub; layout, điều hướng và theme. Editor là ô text, chưa có preview Markdown (giai đoạn 5). Trang đọc công khai làm ở 4c; chưa có search và tool.
+Hiện ở giai đoạn 4c/8 (trang đọc công khai): ai cũng đọc được bài đã publish tại `/knowledge`, `/knowledge/<slug>` và `/favorites`; owner quản lý bài, category và tag tại `/admin`; đăng nhập owner bằng GitHub; layout, điều hướng và theme. Nội dung bài hiện nguyên văn Markdown và editor chưa có preview (giai đoạn 5); chưa có search và tool.
+
+- Bài publish với slug `getting-started` hiện thành link "Getting Started" trong điều hướng Knowledge.
+- Icon của category chọn trong danh sách ở `apps/web/src/modules/knowledge/categoryIcons.ts`; tên khác thì không vẽ.
+- Trình duyệt cache API public 60 giây, nên bài vừa publish hay unpublish có thể đổi chậm tới 60 giây.
 
 - [Yêu cầu (FRD)](docs/FRD.md)
 - [Thiết kế](docs/superpowers/specs/2026-11-30-devspace-design.md)

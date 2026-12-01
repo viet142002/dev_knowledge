@@ -1,0 +1,33 @@
+import { BUTTON } from "../ui";
+import { ApiError } from "./client";
+
+function message(error: unknown): string {
+  if (!(error instanceof ApiError)) return "Something went wrong. Try again.";
+  if (error.status === 0) return "Could not reach the server. Check your connection and try again.";
+  if (error.status === 401) return "Your session has expired.";
+  if (error.code === "conflict") {
+    return "This article was changed somewhere else. Your text is still here: copy anything you need, then load the latest version.";
+  }
+  if (error.status >= 500 || error.code === "internal") return "Something went wrong. Try again.";
+  return error.message;
+}
+
+export function ErrorNotice({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+  if (error === null || error === undefined) return null;
+  return (
+    <div role="alert" className="space-y-2 text-sm text-red-700 dark:text-red-400">
+      <p>{message(error)}</p>
+      {error instanceof ApiError && error.status === 401 && (
+        // A new tab, so whatever is typed here survives signing in again.
+        <a href="/api/v1/auth/github" target="_blank" rel="noopener" className="inline-block underline">
+          Sign in again
+        </a>
+      )}
+      {onRetry && (
+        <button type="button" onClick={onRetry} className={BUTTON}>
+          Try again
+        </button>
+      )}
+    </div>
+  );
+}

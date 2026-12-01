@@ -23,11 +23,13 @@ export function Editor({ initial }: { initial: AdminKnowledge | null }) {
   const write = useMutation({ mutationFn: (request: () => Promise<unknown>) => request() });
   // A ref because isPending reaches the screen too late to stop a second key press.
   const inFlight = useRef(false);
+  const writes = useRef(0);
   const errors = write.error instanceof ApiError ? write.error.fields : {};
 
   const send = <T,>(request: () => Promise<T>, onSuccess: (response: T) => void, onError?: (error: Error) => void) => {
     if (inFlight.current) return;
     inFlight.current = true;
+    writes.current += 1;
     setNotice(null);
     // Callbacks given to mutate() are dropped once the editor is gone, so a late reply never navigates.
     write.mutate(request, {
@@ -52,9 +54,12 @@ export function Editor({ initial }: { initial: AdminKnowledge | null }) {
   /** A tag or category deleted since the editor opened would be rejected forever: drop it and say so. */
   const dropMissing = async (error: Error, sent: KnowledgeFields) => {
     if (!(error instanceof ApiError) || error.status !== 400) return;
+    // A write started during the reload owns the screen now; reset() would cut it off and nothing could be saved again.
+    const failed = writes.current;
+    const superseded = () => writes.current !== failed;
     if (error.fields.tagIds) {
       const result = await tags.refetch();
-      if (result.isError || !result.data) return;
+      if (superseded() || result.isError || !result.data) return;
       const known = new Set(result.data.map((tag) => tag.id));
       if (sent.tagIds.every((id) => known.has(id))) return;
       setFields((current) => ({ ...current, tagIds: current.tagIds.filter((id) => known.has(id)) }));
@@ -62,7 +67,7 @@ export function Editor({ initial }: { initial: AdminKnowledge | null }) {
       setNotice("A selected tag no longer exists. It was removed; save again.");
     } else if (error.fields.categoryId) {
       const result = await categories.refetch();
-      if (result.isError || !result.data) return;
+      if (superseded() || result.isError || !result.data) return;
       if (result.data.some((category) => category.id === sent.categoryId)) return;
       setFields((current) => (current.categoryId === sent.categoryId ? { ...current, categoryId: null } : current));
       write.reset();

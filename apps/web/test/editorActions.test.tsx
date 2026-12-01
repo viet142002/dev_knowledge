@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { article, deferred, fail, json, mockApi, noContent, pageOf } from "./api";
 import { renderAt } from "./render";
@@ -125,6 +125,31 @@ describe("dữ liệu đã đổi ở nơi khác", () => {
     fireEvent.click(button("Save"));
     await waitFor(() => expect(server.sent("PATCH /admin/knowledge/k1")).toHaveLength(2));
     expect(server.sent("PATCH /admin/knowledge/k1")[1]!.body).toMatchObject({ fields: { tagIds: ["a"], title: "New" } });
+  });
+  it("Save lại khi danh sách tag còn đang tải: editor vẫn lưu được về sau", async () => {
+    const tags = [{ id: "a", name: "Alpha", slug: "alpha" }, { id: "b", name: "Beta", slug: "beta" }];
+    const { server } = await open(article({}, { tagIds: ["a", "b"] }), {
+      "GET /tags": json(tags), "PATCH /admin/knowledge/k1": fail(400, "validation", { tagIds: "Unknown tag" }),
+    });
+    await screen.findByRole("checkbox", { name: "Beta" });
+    const reload = deferred();
+    const second = deferred();
+    server.routes["GET /tags"] = reload.handler;
+    type("Title", "New");
+    fireEvent.click(button("Save"));
+    await screen.findByText("Unknown tag");
+    server.routes["PATCH /admin/knowledge/k1"] = second.handler;
+    await waitFor(() => expect(button("Save").disabled).toBe(false));
+    fireEvent.click(button("Save"));
+    await waitFor(() => expect(server.sent("PATCH /admin/knowledge/k1")).toHaveLength(2));
+    await act(async () => reload.resolve(Response.json([tags[0]])));
+    await act(async () => second.resolve(Response.json(article({ updatedAt: 200 }, { title: "New", tagIds: ["a"] }))));
+    await screen.findByText("Saved");
+    type("Title", "Later");
+    await waitFor(() => expect(button("Save").disabled).toBe(false));
+    fireEvent.click(button("Save"));
+    await waitFor(() => expect(server.sent("PATCH /admin/knowledge/k1")).toHaveLength(3));
+    expect(server.sent("PATCH /admin/knowledge/k1")[2]!.body).toMatchObject({ updatedAt: 200 });
   });
   it("category đã bị xóa: bỏ chọn và báo", async () => {
     const category = { id: "c", name: "Cat", slug: "cat", parentId: null, description: "", icon: null, sortOrder: 0 };

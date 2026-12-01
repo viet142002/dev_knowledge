@@ -1,48 +1,64 @@
+import type { AdminKnowledgeSummary, Page } from "@devspace/shared";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { Link } from "react-router";
+import { api } from "../../api/client";
+import { ErrorNotice } from "../../api/ErrorNotice";
+import { BUTTON } from "../../ui";
 import { useAuth } from "../auth/AuthProvider";
 
-const BUTTON =
-  "inline-block rounded border border-neutral-300 px-3 py-2 text-sm hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-900";
+const useList = (params: string) =>
+  useQuery({
+    queryKey: ["admin", "list", params],
+    queryFn: () => api<Page<AdminKnowledgeSummary>>(`/admin/knowledge?${params}`),
+  });
 
 export function AdminPage() {
-  const { status, retry, signOut } = useAuth();
+  const { signOut } = useAuth();
   const [signOutFailed, setSignOutFailed] = useState(false);
   const handleSignOut = async () => {
     setSignOutFailed(false);
     setSignOutFailed(!(await signOut()));
   };
+  const published = useList("status=published&pageSize=1");
+  const drafts = useList("status=draft&pageSize=1");
+  const recent = useList("pageSize=5");
+  const failed = [published, drafts, recent].filter((query) => query.isError);
 
   return (
     <>
       <h1 className="text-2xl font-semibold">Admin</h1>
-      <div className="mt-4 space-y-3">
-        {status === "loading" && <p>Checking sign-in…</p>}
-        {status === "signedOut" && (
-          // A plain link: sign-in needs a full page load, not a client route.
-          <a href="/api/v1/auth/github" className={BUTTON}>
-            Sign in with GitHub
-          </a>
+      <div className="mt-4 space-y-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <p>You are signed in.</p>
+          <button type="button" onClick={handleSignOut} className={BUTTON}>
+            Sign out
+          </button>
+        </div>
+        {signOutFailed && (
+          <p role="alert" className="text-red-700 dark:text-red-400">
+            Sign out failed. Try again.
+          </p>
         )}
-        {status === "signedIn" && (
-          <>
-            <p>You are signed in.</p>
-            <button type="button" onClick={handleSignOut} className={BUTTON}>
-              Sign out
-            </button>
-            {signOutFailed && (
-              <p role="alert" className="text-red-700 dark:text-red-400">
-                Sign out failed. Try again.
-              </p>
-            )}
-          </>
-        )}
-        {status === "error" && (
-          <>
-            <p>Could not check sign-in.</p>
-            <button type="button" onClick={retry} className={BUTTON}>
-              Try again
-            </button>
-          </>
+        <ErrorNotice error={failed[0]?.error} onRetry={() => failed.forEach((query) => void query.refetch())} />
+        {published.data && <p>Published: {published.data.total}</p>}
+        {drafts.data && <p>Drafts: {drafts.data.total}</p>}
+        <Link to="/admin/knowledge/new" className={BUTTON}>
+          New article
+        </Link>
+        {recent.data && recent.data.items.length > 0 && (
+          <section>
+            <h2 className="text-lg font-semibold">Recently updated</h2>
+            <ul className="mt-2 space-y-1">
+              {recent.data.items.map((item) => (
+                <li key={item.id}>
+                  <Link to={`/admin/knowledge/${item.id}`} className="underline">
+                    {item.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
       </div>
     </>

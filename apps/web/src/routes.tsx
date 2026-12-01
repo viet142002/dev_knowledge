@@ -1,12 +1,15 @@
-import type { ReactNode } from "react";
+import { lazy, type ReactNode } from "react";
 import type { RouteObject } from "react-router";
 import { AppLayout } from "./layout/AppLayout";
 import { RouteError } from "./layout/RouteError";
-import { AdminPage } from "./modules/admin/AdminPage";
+import { AdminGate } from "./modules/admin/AdminGate";
 import { SettingsPage } from "./modules/settings/SettingsPage";
 import { HomePage } from "./pages/HomePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
+
+// Admin pages stay out of the bundle every visitor downloads.
+const AdminPage = lazy(() => import("./modules/admin/AdminPage").then((m) => ({ default: m.AdminPage })));
 
 export interface RouteHandle {
   title: string;
@@ -31,7 +34,12 @@ export const routes: RouteObject[] = [
       placeholder("favorites", "Favorites", "No favorites yet."),
       placeholder("tools", "Developer Tools", "No tools yet."),
       page("settings", "Settings", <SettingsPage />),
-      page("admin", "Admin", <AdminPage />),
+      {
+        path: "admin",
+        Component: AdminGate,
+        handle: { title: "Admin" } satisfies RouteHandle,
+        children: [{ index: true, element: <AdminPage /> }],
+      },
       page("*", "Page not found", <NotFoundPage />),
     ],
   },

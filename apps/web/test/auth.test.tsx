@@ -10,7 +10,9 @@ const offline: Reply = async () => { throw new TypeError("offline"); };
 const api = (me: Reply, logout: Reply = loggedOut) => {
   const mock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     void init;
-    return String(input).endsWith("/logout") ? logout() : me();
+    const url = String(input);
+    if (url.includes("/admin/")) return Response.json({ items: [], page: 1, pageSize: 20, total: 0 });
+    return url.endsWith("/logout") ? logout() : me();
   });
   vi.stubGlobal("fetch", mock);
   return mock;
@@ -42,7 +44,7 @@ describe("đăng nhập", () => {
     await screen.findByRole("link", { name: "Admin" });
     await act(() => router.navigate("/knowledge"));
     await act(() => router.navigate("/admin"));
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls.filter(([url]) => url === "/api/v1/auth/me")).toHaveLength(1);
   });
   it.each<[string, Reply]>([
     ["mất mạng", offline],

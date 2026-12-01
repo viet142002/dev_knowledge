@@ -1,14 +1,13 @@
 import { KNOWLEDGE_TYPES, PROGRAMMING_LANGUAGES, slugify, type AdminKnowledge, type KnowledgeFields } from "@devspace/shared";
-import type { EditorView } from "@codemirror/view";
 import { useMutation } from "@tanstack/react-query";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, ApiError } from "../../../api/client";
 import { ErrorNotice } from "../../../api/ErrorNotice";
 import { BUTTON, Field } from "../../../ui";
 import { categoryTree, useCategories, useTags } from "../../knowledge/taxonomy";
+import { ContentField } from "./ContentField";
 import { EditorActions } from "./EditorActions";
 import { EMPTY_FIELDS, sameFields } from "./fields";
-import { MarkdownEditor } from "./MarkdownEditor";
 import { useUnsavedWarning } from "./useUnsavedWarning";
 
 export function Editor({ initial }: { initial: AdminKnowledge | null }) {
@@ -17,8 +16,6 @@ export function Editor({ initial }: { initial: AdminKnowledge | null }) {
   const [fields, setFields] = useState(saved);
   const [slugTouched, setSlugTouched] = useState(initial !== null);
   const [notice, setNotice] = useState<string | null>(null);
-  const contentId = useId();
-  const contentView = useRef<EditorView>(null);
   const categories = useCategories();
   const tags = useTags();
   const dirty = !sameFields(fields, saved);
@@ -272,25 +269,12 @@ export function Editor({ initial }: { initial: AdminKnowledge | null }) {
             <textarea {...control} rows={2} value={fields.summary} maxLength={1000} onChange={(e) => set("summary", e.target.value)} />
           )}
         </Field>
-        <div className="space-y-1">
-          <span id={contentId} onClick={() => contentView.current?.focus()} className="block text-sm font-medium">
-            Content (Markdown)
-          </span>
-          <MarkdownEditor
-            viewRef={contentView}
-            value={fields.contentMarkdown}
-            onChange={(value) => set("contentMarkdown", value)}
-            disabled={!meta && write.isPending}
-            labelledBy={contentId}
-            invalid={errors.contentMarkdown !== undefined}
-            describedBy={errors.contentMarkdown ? `${contentId}-error` : undefined}
-          />
-          {errors.contentMarkdown && (
-            <p id={`${contentId}-error`} className="text-sm text-red-700 dark:text-red-400">
-              {errors.contentMarkdown}
-            </p>
-          )}
-        </div>
+        <ContentField
+          value={fields.contentMarkdown}
+          onChange={(value) => set("contentMarkdown", value)}
+          disabled={!meta && write.isPending}
+          error={errors.contentMarkdown}
+        />
         {text("sourceUrl", "Source URL", 2000)}
         {text("seoTitle", "SEO title", 200)}
         {text("seoDescription", "SEO description", 500)}

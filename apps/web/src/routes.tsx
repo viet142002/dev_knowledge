@@ -3,6 +3,7 @@ import type { RouteObject } from "react-router";
 import { AppLayout } from "./layout/AppLayout";
 import { RouteError } from "./layout/RouteError";
 import { AdminGate } from "./modules/admin/AdminGate";
+import { FavoritesPage } from "./modules/knowledge/FavoritesPage";
 import { KnowledgeListPage } from "./modules/knowledge/KnowledgeListPage";
 import { SettingsPage } from "./modules/settings/SettingsPage";
 import { HomePage } from "./pages/HomePage";
@@ -40,7 +41,7 @@ export const routes: RouteObject[] = [
         handle: { title: "Knowledge" } satisfies RouteHandle,
         children: [{ index: true, element: <KnowledgeListPage /> }],
       },
-      placeholder("favorites", "Favorites", "No favorites yet."),
+      page("favorites", "Favorites", <FavoritesPage />),
       placeholder("tools", "Developer Tools", "No tools yet."),
       page("settings", "Settings", <SettingsPage />),
       {

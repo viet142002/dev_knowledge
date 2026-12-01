@@ -11,6 +11,7 @@ import { PlaceholderPage } from "./pages/PlaceholderPage";
 // Admin pages stay out of the bundle every visitor downloads.
 const AdminPage = lazy(() => import("./modules/admin/AdminPage").then((m) => ({ default: m.AdminPage })));
 const ArticleListPage = lazy(() => import("./modules/admin/ArticleListPage").then((m) => ({ default: m.ArticleListPage })));
+const EditorPage = lazy(() => import("./modules/admin/editor/EditorPage").then((m) => ({ default: m.EditorPage })));
 
 export interface RouteHandle {
   title: string;
@@ -44,7 +45,11 @@ export const routes: RouteObject[] = [
           {
             path: "knowledge",
             handle: { title: "Articles" } satisfies RouteHandle,
-            children: [{ index: true, element: <ArticleListPage /> }],
+            children: [
+              { index: true, element: <ArticleListPage /> },
+              page("new", "New article", <EditorPage />),
+              page(":id", "Edit article", <EditorPage />),
+            ],
           },
         ],
       },

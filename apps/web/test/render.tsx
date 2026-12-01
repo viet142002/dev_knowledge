@@ -5,6 +5,7 @@ import { routes } from "../src/routes";
 // Lazy pages: loaded up front so the first findBy* in a test does not wait for the transform.
 import "../src/modules/admin/AdminPage";
 import "../src/modules/admin/ArticleListPage";
+import "../src/modules/admin/editor/EditorPage";
 
 export function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });

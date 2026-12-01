@@ -1,8 +1,9 @@
 import type { CategoryDto } from "@devspace/shared";
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { ApiError } from "../../api/client";
 import { ErrorNotice } from "../../api/ErrorNotice";
 import { BUTTON, Field } from "../../ui";
+import { CATEGORY_ICONS } from "../knowledge/categoryIcons";
 import { categoryTree, useCategories } from "../knowledge/taxonomy";
 import { useTaxonomyWrite } from "./useTaxonomyWrite";
 
@@ -13,6 +14,7 @@ export function CategoriesPage() {
   // A new key empties the form after something was created or saved.
   const [formVersion, setFormVersion] = useState(0);
   const errors = write.error instanceof ApiError ? write.error.fields : {};
+  const iconList = useId();
 
   const all = categories.data ?? [];
   const tree = categoryTree(all);
@@ -109,6 +111,7 @@ export function CategoriesPage() {
           name={name}
           maxLength={maxLength}
           defaultValue={editing?.[name] ?? ""}
+          list={name === "icon" ? iconList : undefined}
           autoFocus={editing !== null && name === "name"}
         />
       )}
@@ -143,6 +146,11 @@ export function CategoriesPage() {
           </Field>
           {input("description", "Description", 500)}
           {input("icon", "Icon", 50)}
+          <datalist id={iconList}>
+            {Object.keys(CATEGORY_ICONS).map((name) => (
+              <option key={name} value={name} />
+            ))}
+          </datalist>
           <div className="flex gap-2">
             <button type="submit" disabled={write.busy} className={BUTTON}>
               {editing ? "Save category" : "Create category"}

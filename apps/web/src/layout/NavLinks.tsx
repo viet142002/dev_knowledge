@@ -1,5 +1,6 @@
-import { NavLink } from "react-router";
+import { NavLink, useLocation } from "react-router";
 import { useAuth } from "../modules/auth/AuthProvider";
+import { KnowledgeNav } from "../modules/knowledge/KnowledgeNav";
 
 const LINKS = [
   { to: "/", label: "Home" },
@@ -12,26 +13,31 @@ const LINKS = [
 
 export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const signedIn = useAuth().status === "signedIn";
+  const { pathname } = useLocation();
+  const inKnowledge = pathname === "/favorites" || pathname === "/knowledge" || pathname.startsWith("/knowledge/");
   return (
-    <nav aria-label="Main">
-      <ul className="space-y-1">
-        {LINKS.filter((link) => signedIn || !link.ownerOnly).map(({ to, label }) => (
-          <li key={to}>
-            <NavLink
-              to={to}
-              end={to === "/"}
-              onClick={onNavigate}
-              className={({ isActive }) =>
-                `block rounded px-3 py-2 text-sm hover:bg-neutral-100 dark:hover:bg-neutral-900 ${
-                  isActive ? "bg-neutral-100 font-medium dark:bg-neutral-900" : "text-neutral-600 dark:text-neutral-400"
-                }`
-              }
-            >
-              {label}
-            </NavLink>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <>
+      <nav aria-label="Main">
+        <ul className="space-y-1">
+          {LINKS.filter((link) => signedIn || !link.ownerOnly).map(({ to, label }) => (
+            <li key={to}>
+              <NavLink
+                to={to}
+                end={to === "/"}
+                onClick={onNavigate}
+                className={({ isActive }) =>
+                  `block rounded px-3 py-2 text-sm hover:bg-neutral-100 dark:hover:bg-neutral-900 ${
+                    isActive ? "bg-neutral-100 font-medium dark:bg-neutral-900" : "text-neutral-600 dark:text-neutral-400"
+                  }`
+                }
+              >
+                {label}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      {inKnowledge && <KnowledgeNav onNavigate={onNavigate} />}
+    </>
   );
 }

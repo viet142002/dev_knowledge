@@ -1,4 +1,4 @@
-import type { AdminKnowledge, KnowledgeFields, Page } from "@devspace/shared";
+import type { AdminKnowledge, KnowledgeFields, KnowledgeSummary, Page } from "@devspace/shared";
 import { vi } from "vitest";
 
 type Handler = (request: { url: URL; body: unknown }) => Response | Promise<Response>;
@@ -32,6 +32,20 @@ export function deferred() {
   return { handler: (() => promise) satisfies Handler, resolve };
 }
 export const pageOf = <T>(items: T[], total = items.length, page = 1): Page<T> => ({ items, page, pageSize: 20, total });
+export const summary = (patch: Partial<KnowledgeSummary> = {}): KnowledgeSummary => ({
+  id: "k1", title: "Hello", slug: "hello", summary: "About hello", type: "hook", language: "typescript",
+  categoryId: null, tags: [], isFavorite: false, updatedAt: 2, publishedAt: 1, ...patch,
+});
+/** What an empty library answers, for tests that do not care about the public pages. */
+export function publicDefault(url: string): Response {
+  const path = new URL(url, "http://localhost").pathname.replace("/api/v1", "");
+  if (path === "/categories" || path === "/tags") return Response.json([]);
+  if (path === "/knowledge") return Response.json(pageOf([]));
+  if (path.startsWith("/knowledge/")) {
+    return Response.json({ error: { code: "not_found", message: "Not found" } }, { status: 404 });
+  }
+  return Response.json({ authenticated: false });
+}
 export const article = (patch: Partial<AdminKnowledge> = {}, fields: Partial<KnowledgeFields> = {}): AdminKnowledge => ({
   id: "k1", status: "draft", isFavorite: false, hasDraft: false, createdAt: 1, updatedAt: 100,
   publishedAt: null, publishedSlug: null, ...patch,

@@ -5,6 +5,25 @@ export const BUTTON =
 export const INPUT =
   "block w-full rounded border border-neutral-300 bg-white px-3 py-2 text-sm aria-invalid:border-red-600 dark:border-neutral-700 dark:bg-neutral-950";
 
+const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium" });
+export const formatDate = (ms: number) => dateFormat.format(ms);
+
+export function Pagination({ page, pages, onChange }: { page: number; pages: number; onChange(page: number): void }) {
+  return (
+    <div className="flex items-center gap-3">
+      <button type="button" disabled={page <= 1} onClick={() => onChange(page - 1)} className={BUTTON}>
+        Previous
+      </button>
+      <p className="text-sm">
+        Page {page} of {pages}
+      </p>
+      <button type="button" disabled={page >= pages} onClick={() => onChange(page + 1)} className={BUTTON}>
+        Next
+      </button>
+    </div>
+  );
+}
+
 interface Control {
   id: string;
   "aria-invalid": boolean;

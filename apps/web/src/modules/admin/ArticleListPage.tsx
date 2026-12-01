@@ -4,10 +4,9 @@ import type { FormEvent } from "react";
 import { Link, useSearchParams } from "react-router";
 import { api } from "../../api/client";
 import { ErrorNotice } from "../../api/ErrorNotice";
-import { BUTTON, INPUT } from "../../ui";
+import { BUTTON, formatDate, INPUT, Pagination } from "../../ui";
 
 const STATUS_LABEL = { draft: "Draft", published: "Published" };
-const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium" });
 
 /** The filters in the URL, with anything the API would reject dropped. */
 function readFilters(params: URLSearchParams) {
@@ -101,7 +100,7 @@ export function ArticleListPage() {
                       <span>{item.type}</span>
                       <span>{STATUS_LABEL[item.status]}</span>
                       {item.hasDraft && <span>Unpublished changes</span>}
-                      <span>{dateFormat.format(item.updatedAt)}</span>
+                      <span>{formatDate(item.updatedAt)}</span>
                     </p>
                   </div>
                   <button
@@ -117,17 +116,7 @@ export function ArticleListPage() {
                 </li>
               ))}
             </ul>
-            <div className="flex items-center gap-3">
-              <button type="button" disabled={page <= 1} onClick={() => filter({ page: page - 1 })} className={BUTTON}>
-                Previous
-              </button>
-              <p className="text-sm">
-                Page {list.data.page} of {pages}
-              </p>
-              <button type="button" disabled={page >= pages} onClick={() => filter({ page: page + 1 })} className={BUTTON}>
-                Next
-              </button>
-            </div>
+            <Pagination page={list.data.page} pages={pages} onChange={(next) => filter({ page: next })} />
           </>
         )}
       </div>

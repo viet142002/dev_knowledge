@@ -3,6 +3,7 @@ import type { RouteObject } from "react-router";
 import { AppLayout } from "./layout/AppLayout";
 import { RouteError } from "./layout/RouteError";
 import { AdminGate } from "./modules/admin/AdminGate";
+import { KnowledgeListPage } from "./modules/knowledge/KnowledgeListPage";
 import { SettingsPage } from "./modules/settings/SettingsPage";
 import { HomePage } from "./pages/HomePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
@@ -34,7 +35,11 @@ export const routes: RouteObject[] = [
     ErrorBoundary: RouteError,
     children: [
       { index: true, Component: HomePage },
-      placeholder("knowledge", "Knowledge", "No articles yet."),
+      {
+        path: "knowledge",
+        handle: { title: "Knowledge" } satisfies RouteHandle,
+        children: [{ index: true, element: <KnowledgeListPage /> }],
+      },
       placeholder("favorites", "Favorites", "No favorites yet."),
       placeholder("tools", "Developer Tools", "No tools yet."),
       page("settings", "Settings", <SettingsPage />),

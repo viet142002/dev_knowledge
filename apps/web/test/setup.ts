@@ -1,5 +1,6 @@
 import { cleanup, configure } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
+import { publicDefault } from "./api";
 import { installMatchMedia } from "./matchMedia";
 import { loadThemeScript } from "./themeScript";
 
@@ -18,8 +19,8 @@ beforeEach(() => {
   document.documentElement.className = "";
   document.documentElement.style.colorScheme = "";
   loadThemeScript();
-  // Signed out unless a test stubs its own API.
-  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ authenticated: false })));
+  // Signed out and an empty library unless a test stubs its own API.
+  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => publicDefault(String(input))));
 });
 afterEach(() => {
   cleanup();

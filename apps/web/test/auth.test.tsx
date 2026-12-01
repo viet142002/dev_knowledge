@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { publicDefault } from "./api";
 import { renderAt } from "./render";
 
 type Reply = () => Promise<Response>;
@@ -12,6 +13,7 @@ const api = (me: Reply, logout: Reply = loggedOut) => {
     void init;
     const url = String(input);
     if (url.includes("/admin/")) return Response.json({ items: [], page: 1, pageSize: 20, total: 0 });
+    if (!url.includes("/auth/")) return publicDefault(url);
     return url.endsWith("/logout") ? logout() : me();
   });
   vi.stubGlobal("fetch", mock);

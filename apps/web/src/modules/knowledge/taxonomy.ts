@@ -3,9 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "../../api/client";
 
 // These public lists are browser-cached for 60 s; "reload" goes past the cache and refreshes it,
-// so something just added or removed shows at once.
+// so something just added or removed shows at once. Admin writes invalidate the copy held here.
 const useList = <T>(name: "categories" | "tags") =>
-  useQuery({ queryKey: ["taxonomy", name], queryFn: () => api<T[]>(`/${name}`, { cache: "reload" }) });
+  useQuery({
+    queryKey: ["taxonomy", name],
+    queryFn: () => api<T[]>(`/${name}`, { cache: "reload" }),
+    staleTime: 60_000,
+  });
 
 export const useCategories = () => useList<CategoryDto>("categories");
 export const useTags = () => useList<TagDto>("tags");

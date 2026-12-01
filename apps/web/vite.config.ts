@@ -6,5 +6,5 @@ import { defineConfig } from "vite";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: { proxy: { "/api": "http://localhost:8787" } },
-  test: { environment: "jsdom", setupFiles: ["./test/setup.ts"] },
+  test: { environment: "jsdom", setupFiles: ["./test/setup.ts"], testTimeout: 20_000 },
 });

@@ -1,7 +1,7 @@
 import { slugify } from "@devspace/shared";
 import type { Element, Nodes, Root } from "hast";
 
-const textOf = (node: Nodes): string =>
+export const textOf = (node: Nodes): string =>
   node.type === "text" ? node.value : "children" in node ? node.children.map(textOf).join("") : "";
 
 /** Gives each heading an ID. The "h-" prefix keeps a heading like "Content" off the page's own IDs. */

@@ -42,6 +42,12 @@ describe("cú pháp", () => {
     expect(boxes.map((b) => [b.checked, b.disabled])).toEqual([[true, true], [false, true]]);
     for (const selector of ["del", "strong", "em", "code", "blockquote"]) expect(root.querySelector(selector)).toBeTruthy();
   });
+  it("khối code có nút Copy, code inline thì không", () => {
+    const root = show("```ts\nconst a = 1;\n```\n\n`x`");
+    expect(screen.getAllByRole("button", { name: "Copy" })).toHaveLength(1);
+    expect(root.querySelector("pre")!.textContent).toBe("const a = 1;");
+    expect(root.querySelector("p > code")!.textContent).toBe("x");
+  });
   it("link ngoài mở tab mới, link trong app thì không", () => {
     show("[out](https://a.test) [in](/knowledge/x) [slashes](//evil.test/x)");
     const out = screen.getByRole("link", { name: "out" });

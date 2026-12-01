@@ -60,6 +60,12 @@
     @apply overflow-x-auto rounded border border-neutral-200 bg-neutral-50 p-3 font-mono text-sm dark:border-neutral-800 dark:bg-neutral-900;
     overflow-wrap: normal;
   }
+  .markdown pre span {
+    color: var(--shiki-light);
+  }
+  .dark .markdown pre span {
+    color: var(--shiki-dark);
+  }
   .markdown-table {
     overflow-x: auto;
   }

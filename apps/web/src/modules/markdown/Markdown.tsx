@@ -2,7 +2,8 @@ import { useEffect, useRef } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import { Link } from "react-router";
 import remarkGfm from "remark-gfm";
-import { rehypeHeadingIds } from "./headings";
+import { CodeBlock } from "./CodeBlock";
+import { rehypeHeadingIds, textOf } from "./headings";
 import { safeUrl } from "./urls";
 
 export interface Heading {
@@ -67,6 +68,13 @@ const components: Components = {
   },
   img({ src, alt, ...props }) {
     return src ? <img {...dom(props)} src={src} alt={alt ?? ""} loading="lazy" /> : <span>{alt}</span>;
+  },
+  pre({ node, children }) {
+    const code = node?.children.find((child) => child.type === "element" && child.tagName === "code");
+    if (code?.type !== "element") return <pre>{children}</pre>;
+    const classes = Array.isArray(code.properties.className) ? code.properties.className.map(String) : [];
+    const language = classes.find((name) => name.startsWith("language-"))?.slice("language-".length) ?? null;
+    return <CodeBlock code={textOf(code).replace(/\n$/, "")} language={language} />;
   },
   table(props) {
     return (

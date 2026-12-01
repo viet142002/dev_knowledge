@@ -6,6 +6,7 @@ import { routes } from "../src/routes";
 import "../src/modules/admin/AdminPage";
 import "../src/modules/admin/ArticleListPage";
 import "../src/modules/admin/editor/EditorPage";
+import "../src/modules/admin/CategoriesPage";
 
 export function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });

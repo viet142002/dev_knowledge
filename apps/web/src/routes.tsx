@@ -12,6 +12,7 @@ import { PlaceholderPage } from "./pages/PlaceholderPage";
 const AdminPage = lazy(() => import("./modules/admin/AdminPage").then((m) => ({ default: m.AdminPage })));
 const ArticleListPage = lazy(() => import("./modules/admin/ArticleListPage").then((m) => ({ default: m.ArticleListPage })));
 const EditorPage = lazy(() => import("./modules/admin/editor/EditorPage").then((m) => ({ default: m.EditorPage })));
+const CategoriesPage = lazy(() => import("./modules/admin/CategoriesPage").then((m) => ({ default: m.CategoriesPage })));
 
 export interface RouteHandle {
   title: string;
@@ -51,6 +52,7 @@ export const routes: RouteObject[] = [
               page(":id", "Edit article", <EditorPage />),
             ],
           },
+          page("categories", "Categories", <CategoriesPage />),
         ],
       },
       page("*", "Page not found", <NotFoundPage />),

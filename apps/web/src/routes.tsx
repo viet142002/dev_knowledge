@@ -10,6 +10,7 @@ import { PlaceholderPage } from "./pages/PlaceholderPage";
 
 // Admin pages stay out of the bundle every visitor downloads.
 const AdminPage = lazy(() => import("./modules/admin/AdminPage").then((m) => ({ default: m.AdminPage })));
+const ArticleListPage = lazy(() => import("./modules/admin/ArticleListPage").then((m) => ({ default: m.ArticleListPage })));
 
 export interface RouteHandle {
   title: string;
@@ -38,7 +39,14 @@ export const routes: RouteObject[] = [
         path: "admin",
         Component: AdminGate,
         handle: { title: "Admin" } satisfies RouteHandle,
-        children: [{ index: true, element: <AdminPage /> }],
+        children: [
+          { index: true, element: <AdminPage /> },
+          {
+            path: "knowledge",
+            handle: { title: "Articles" } satisfies RouteHandle,
+            children: [{ index: true, element: <ArticleListPage /> }],
+          },
+        ],
       },
       page("*", "Page not found", <NotFoundPage />),
     ],

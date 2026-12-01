@@ -1,6 +1,6 @@
 import { EditorSelection } from "@codemirror/state";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { article, fail, json, mockApi } from "./api";
 import { editorView, markdownText, typeMarkdown } from "./markdownEditor";
 import { renderAt } from "./render";
@@ -51,6 +51,27 @@ describe("chế độ xem và toolbar", () => {
     fireEvent.change(screen.getByRole("combobox", { name: "Code language" }), { target: { value: "typescript" } });
     fireEvent.click(button("Code block"));
     expect(markdownText()).toContain("```typescript\n");
+  });
+  it("Markdown làm renderer sập: chữ còn nguyên và vẫn lưu được", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const deep = `${"> ".repeat(20_000)}x`;
+    const server = await open({ "PATCH /admin/knowledge/k1": json(article({ updatedAt: 200 }, { contentMarkdown: deep })) });
+    await typeMarkdown(deep);
+    fireEvent.click(button("Preview"));
+    expect((await screen.findByRole("alert")).textContent).toContain("could not be formatted");
+    fireEvent.click(button("Edit"));
+    expect(markdownText()).toBe(deep);
+    fireEvent.click(button("Save"));
+    await screen.findByText("Saved");
+    expect(server.sent("PATCH /admin/knowledge/k1")).toHaveLength(1);
+  }, 60_000);
+  it("Split đợi ngừng gõ rồi mới render lại", async () => {
+    await open();
+    fireEvent.click(button("Split"));
+    await waitFor(() => expect(document.querySelector(".markdown")).not.toBeNull());
+    await typeMarkdown("**later**");
+    expect(document.querySelector(".markdown strong")).toBeNull();
+    await waitFor(() => expect(document.querySelector(".markdown strong")?.textContent).toBe("later"));
   });
   it("lỗi nội dung vẫn thấy khi Preview", async () => {
     await open({ "PATCH /admin/knowledge/k1": fail(413, "content_too_large", { contentMarkdown: "Too large" }) });

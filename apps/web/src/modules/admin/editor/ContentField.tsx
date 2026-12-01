@@ -1,6 +1,6 @@
 import type { EditorView } from "@codemirror/view";
 import { PROGRAMMING_LANGUAGES } from "@devspace/shared";
-import { useDeferredValue, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { BUTTON, INPUT } from "../../../ui";
 import { LazyMarkdown } from "../../markdown/LazyMarkdown";
 import { format, type FormatAction } from "./format";
@@ -12,6 +12,16 @@ const ACTIONS: [FormatAction, string][] = [
   ["bold", "Bold"], ["italic", "Italic"], ["heading", "Heading"], ["link", "Link"], ["list", "List"],
   ["table", "Table"], ["code", "Code block"],
 ];
+
+/** The value as it was once it had stopped changing for `delay` milliseconds. */
+function useSettled(value: string, delay: number): string {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(value), delay);
+    return () => clearTimeout(timer);
+  }, [value, delay]);
+  return settled;
+}
 
 interface Props {
   value: string;
@@ -27,8 +37,9 @@ export function ContentField({ value, onChange, disabled, error }: Props) {
   const view = useRef<EditorView>(null);
   const [mode, setMode] = useState<(typeof MODES)[number]>("Edit");
   const [language, setLanguage] = useState("");
-  // Typing stays smooth while a long article renders behind it.
-  const preview = useDeferredValue(value);
+  // A long article takes too long to render on every key press, so a split view waits for a pause.
+  const settled = useSettled(value, 250);
+  const preview = mode === "Split" ? settled : value;
   const editing = mode !== "Preview";
 
   const apply = (action: FormatAction) => {

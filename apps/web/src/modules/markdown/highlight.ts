@@ -42,6 +42,10 @@ export interface Token {
   htmlStyle?: Record<string, string>;
 }
 
+// Tokenizing runs on the main thread and its cost grows much faster than the text: a 100 KB line takes minutes.
+const MAX_CODE_LENGTH = 30_000;
+const MAX_LINE_LENGTH = 1_000;
+
 let shared: Promise<HighlighterCore> | undefined;
 
 async function create() {
@@ -57,6 +61,7 @@ async function create() {
 
 /** One array of tokens per line. */
 export async function highlight(code: string, language: ProgrammingLanguage): Promise<Token[][]> {
+  if (code.length > MAX_CODE_LENGTH) return code.split(/\r?\n/).map((content) => (content ? [{ content }] : []));
   // A failed download must not be remembered, so that a later block can try again.
   shared ??= create().catch((error: unknown) => {
     shared = undefined;
@@ -68,5 +73,6 @@ export async function highlight(code: string, language: ProgrammingLanguage): Pr
     lang: language,
     themes: { light: "github-light", dark: "github-dark" },
     defaultColor: false,
+    tokenizeMaxLineLength: MAX_LINE_LENGTH,
   }).tokens;
 }

@@ -2,7 +2,7 @@
 
 Không gian làm việc cá nhân cho developer: thư viện kiến thức công khai và bộ công cụ chạy trong trình duyệt.
 
-Hiện ở giai đoạn 4a/8 (API kiến thức): API quản lý và đọc bài, category, tag; đăng nhập owner bằng GitHub; layout, điều hướng và theme. Giao diện quản lý và trang đọc làm ở 4b; chưa có search và tool.
+Hiện ở giai đoạn 4b/8 (trang quản lý): owner quản lý bài, category và tag tại `/admin`; API quản lý và đọc bài; đăng nhập owner bằng GitHub; layout, điều hướng và theme. Editor là ô text, chưa có preview Markdown (giai đoạn 5). Trang đọc công khai làm ở 4c; chưa có search và tool.
 
 - [Yêu cầu (FRD)](docs/FRD.md)
 - [Thiết kế](docs/superpowers/specs/2026-11-30-devspace-design.md)
@@ -34,6 +34,7 @@ npm run dev:web      # http://localhost:5173, proxy /api sang 8787
 1. GitHub → Settings → Developer settings → OAuth Apps → New OAuth App. Homepage URL `http://localhost:8787`, Authorization callback URL `http://localhost:8787/api/v1/auth/github/callback`.
 2. Copy `apps/worker/.dev.vars.example` thành `apps/worker/.dev.vars` rồi điền Client ID, Client secret và `OWNER_GITHUB_ID` (field `id` ở `https://api.github.com/users/<username>`). Không commit file này.
 3. Chạy `npm run dev:worker`, mở `http://localhost:8787/admin` rồi bấm "Sign in with GitHub".
+4. Sau khi đăng nhập, `/admin` có dashboard, danh sách bài, editor (Ctrl/Cmd+S để lưu), category và tag. Hết phiên khi đang sửa thì đăng nhập lại ở tab mới rồi lưu tiếp.
 
 Nếu dùng Vite dev server thì đổi `APP_ORIGIN` và hai URL của OAuth App sang cổng 5173. Production dùng một OAuth App riêng (giai đoạn 8).
 

@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { article, deferred, fail, json, mockApi } from "./api";
-import { editorBox, markdownText, typeMarkdown } from "./markdownEditor";
+import { editorBox, editorView, markdownText, typeMarkdown } from "./markdownEditor";
 import { renderAt } from "./render";
 
 const taxonomy = { "GET /categories": json([]), "GET /tags": json([]) };
@@ -74,6 +74,12 @@ describe("editor Markdown", () => {
     const message = await screen.findByText("Content is required");
     expect(editorBox().getAttribute("aria-invalid")).toBe("true");
     expect(editorBox().getAttribute("aria-describedby")).toBe(message.id);
+  });
+  it("Enter ở cuối mục danh sách tạo mục tiếp theo", async () => {
+    await open(article({}, { contentMarkdown: "- a" }));
+    act(() => editorView().dispatch({ selection: { anchor: 3 } }));
+    fireEvent.keyDown(editorBox(), { key: "Enter", keyCode: 13 });
+    expect(markdownText()).toBe("- a\n- ");
   });
   it("bấm nhãn thì focus editor", async () => {
     await open();

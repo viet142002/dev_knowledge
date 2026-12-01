@@ -1,5 +1,5 @@
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
-import { markdown } from "@codemirror/lang-markdown";
+import { markdownKeymap, markdownLanguage } from "@codemirror/lang-markdown";
 import { defaultHighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { Annotation, Compartment, EditorState } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
@@ -47,8 +47,9 @@ export function MarkdownEditor({ value, onChange, disabled, labelledBy, invalid,
         extensions: [
           history(),
           // No Tab binding: Tab must still leave the editor.
-          keymap.of([...defaultKeymap, ...historyKeymap]),
-          markdown(),
+          keymap.of([...markdownKeymap, ...defaultKeymap, ...historyKeymap]),
+          // The language alone (GFM): markdown() would also bundle the HTML, CSS and JavaScript parsers.
+          markdownLanguage,
           syntaxHighlighting(defaultHighlightStyle),
           EditorView.lineWrapping,
           theme,

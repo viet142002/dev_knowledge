@@ -126,3 +126,23 @@ describe("meta của trang public", () => {
     expect([res.status, await res.text()]).toEqual([200, SHELL]);
   });
 });
+
+// The real assets binding (the built web app), not a stub: catches a change in the asset config
+// that would make the shell stop being a 200 for these paths.
+describe("với assets thật", () => {
+  it("bài published: 200, meta mới và script của app còn nguyên", async () => {
+    const res = await call("/knowledge/debounce");
+    const html = await res.text();
+    expect(res.status).toBe(200);
+    expect(html).toContain("<title>SEO Debounce · DevSpace</title>");
+    expect(html).toMatch(/<script type="module"[^>]* src="\/assets\/[^"]+\.js"/);
+    expect(res.headers.get("content-type")).toContain("text/html");
+  });
+  it("slug lạ: 404, noindex, script của app còn nguyên", async () => {
+    const res = await call("/knowledge/khong-co");
+    const html = await res.text();
+    expect(res.status).toBe(404);
+    expect(html).toContain('<meta name="robots" content="noindex">');
+    expect(html).toMatch(/<script type="module"[^>]* src="\/assets\/[^"]+\.js"/);
+  });
+});

@@ -68,6 +68,10 @@ describe("resolvePageMeta", () => {
   ])("%s: dấu / cuối và chữ hoa ở phần tĩnh không ảnh hưởng", async (path, canonical) => {
     expect(await meta(path)).toMatchObject({ canonical, status: 200 });
   });
+  it("slug viết dưới dạng %-encoded vẫn có canonical sạch, một URL cho một bài", async () => {
+    const result = await meta("/knowledge/%64ebounce");
+    expect(result).toMatchObject({ status: 200, canonical: `${ORIGIN}/knowledge/debounce` });
+  });
   it("slug phân biệt chữ hoa", async () => {
     expect(await meta("/knowledge/Debounce")).toMatchObject({ status: 404 });
   });

@@ -35,7 +35,7 @@ SEO phía Worker. Không prerender nội dung bài (giới hạn đã chấp nh�
 2. `seo_title` hay `seo_description` chứa `"`, `<`, `&`, `</title><script>`: không phá được thẻ, không chèn được phần tử; CSP vẫn gắn. Test ở Task 2.
 3. Trình duyệt gửi `If-None-Match` hay `If-Modified-Since` của shell khi vào slug khác: không được trả 304 mất meta, và không có `ETag` cũ của shell trên response đã đổi nội dung; response không bị cache dùng chung. Test ở Task 2.
 4. `/knowledge?q=x`, `/knowledge?type=hook`, `/knowledge/abc/` (dấu `/` cuối), `/Knowledge/abc`: chỉ có `q` mới `noindex`; canonical của `/knowledge` bỏ query; dấu `/` cuối vẫn tra đúng slug. Test ở Task 1.
-5. File không phải HTML (`/theme.js`, `/assets/*`), HEAD request, và response `ASSETS` không phải 200: đi qua nguyên vẹn, không đụng D1. Test ở Task 2.
+5. File không phải HTML (`/theme.js`, `/assets/*`) và response `ASSETS` không phải 200 đi qua nguyên vẹn; đường dẫn không thuộc danh sách không đụng D1; HEAD nhận cùng meta và status như GET. Test ở Task 1 và 2.
 
 ## Quyết định của plan (cần duyệt)
 

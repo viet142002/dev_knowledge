@@ -71,7 +71,7 @@ Endpoint `/admin/...` (bài, trạng thái, category, tag, `POST /admin/search/r
 - Worker đặt `title`, description, canonical và Open Graph vào HTML của `/`, `/knowledge`, `/knowledge/<slug>` và `/tools` (bài dùng `seo_title`/`seo_description` nếu có). Xem thử: `curl -s http://localhost:8787/knowledge/<slug>`.
 - Slug không tồn tại hoặc chưa publish: trang SPA với status 404 và `noindex`. `/admin`, `/settings` và `/knowledge?q=` cũng `noindex`. Mọi response `/api/*` gửi `X-Robots-Tag: noindex`.
 - `/sitemap.xml` liệt kê trang chủ, `/knowledge` và bài đã publish; `/robots.txt` cho phép crawl và trỏ tới sitemap. URL tuyệt đối lấy từ `APP_ORIGIN`, nên đặt đúng giá trị khi deploy.
-- Trang HTML luôn `no-cache` (không có ETag) vì cùng một shell phục vụ mọi trang; cache 60 giây chỉ áp dụng cho API public.
+- Trang có meta (`/`, `/knowledge`, `/knowledge/<slug>`, `/tools`, `/admin`, `/settings`) luôn `no-cache` và không có ETag, vì cùng một shell phục vụ mọi trang; trang khác giữ header của shell. Cache 60 giây chỉ áp dụng cho API public.
 - Giới hạn đã chấp nhận: bot mạng xã hội thấy meta, nội dung bài chỉ có sau khi chạy JavaScript. Tool và `/tools/<slug>` vào meta và sitemap ở giai đoạn 7.
 
 ## Kiểm tra

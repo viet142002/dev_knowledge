@@ -49,8 +49,7 @@ export async function resolvePageMeta(db: D1Database, origin: string, url: URL):
   const match = /^\/knowledge\/([^/]+)$/i.exec(path);
   if (!match) return null;
   const rawSlug = match[1]!;
-  const canonical = `${origin}/knowledge/${rawSlug}`;
-  const notFound = page(origin, `/knowledge/${rawSlug}`, `Article not found · ${SITE}`, { canonical, noindex: true, status: 404 });
+  const notFound = page(origin, `/knowledge/${rawSlug}`, `Article not found · ${SITE}`, { noindex: true, status: 404 });
 
   let slug: string;
   try {
@@ -65,7 +64,8 @@ export async function resolvePageMeta(db: D1Database, origin: string, url: URL):
   ).bind(slug).first<ArticleRow>();
   if (!row) return notFound;
   const ogTitle = row.seoTitle || row.title;
-  return page(origin, `/knowledge/${rawSlug}`, `${ogTitle} · ${SITE}`, {
+  // Built from the decoded slug, so /knowledge/%64ebounce does not become a second canonical URL.
+  return page(origin, `/knowledge/${encodeURIComponent(slug)}`, `${ogTitle} · ${SITE}`, {
     ogTitle,
     description: row.seoDescription || row.summary || DEFAULT_DESCRIPTION,
     ogType: "article",

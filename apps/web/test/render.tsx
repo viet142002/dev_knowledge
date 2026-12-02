@@ -9,6 +9,7 @@ import "../src/modules/admin/editor/EditorPage";
 import "../src/modules/admin/CategoriesPage";
 import "../src/modules/admin/TagsPage";
 import "../src/modules/markdown/Markdown";
+import "../src/modules/search/CommandPalette";
 
 export function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });

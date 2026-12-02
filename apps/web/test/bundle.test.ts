@@ -25,3 +25,12 @@ it("phần tải ban đầu dưới 250 KB gzip", () => {
   const bytes = files.reduce((sum, file) => sum + gzipSync(readFileSync(resolve(dist, file))).length, 0);
   expect(bytes).toBeLessThan(250 * 1024);
 });
+
+it("cmdk nằm ngoài bundle đầu, trong một chunk riêng", () => {
+  const html = readFileSync(resolve(dist, "index.html"), "utf8");
+  const initial = new Set([...html.matchAll(/(?:src|href)="\/assets\/([^"]+\.js)"/g)].map((match) => match[1]!));
+  const hasCmdk = (name: string) => readFileSync(resolve(dist, "assets", name), "utf8").includes("cmdk-input");
+  const scripts = assets().filter((name) => name.endsWith(".js"));
+  expect([...initial].filter(hasCmdk)).toEqual([]);
+  expect(scripts.filter((name) => !initial.has(name)).some(hasCmdk)).toBe(true);
+});

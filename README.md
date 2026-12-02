@@ -2,7 +2,7 @@
 
 Không gian làm việc cá nhân cho developer: thư viện kiến thức công khai và bộ công cụ chạy trong trình duyệt.
 
-Hiện ở giai đoạn 6a/8 (search backend): ai cũng đọc được bài đã publish tại `/knowledge`, `/knowledge/<slug>` và `/favorites`; owner quản lý bài, category và tag tại `/admin`; đăng nhập owner bằng GitHub; layout, điều hướng và theme. `GET /knowledge?q=` đã tìm được; chưa có ô tìm kiếm trên giao diện, SEO và tool.
+Hiện ở giai đoạn 6b/8 (giao diện tìm kiếm): ai cũng đọc được bài đã publish tại `/knowledge`, `/knowledge/<slug>` và `/favorites`; owner quản lý bài, category và tag tại `/admin`; đăng nhập owner bằng GitHub; layout, điều hướng và theme. Có ô tìm và command palette; chưa có SEO và tool.
 
 - Bài publish với slug `getting-started` hiện thành link "Getting Started" trong điều hướng Knowledge.
 - Icon của category chọn trong danh sách ở `apps/web/src/modules/knowledge/categoryIcons.ts`; tên khác thì không vẽ.
@@ -62,6 +62,7 @@ Endpoint `/admin/...` (bài, trạng thái, category, tag, `POST /admin/search/r
 
 - Index (`knowledge_fts`) chỉ chứa bài đã publish (title, summary, toàn bộ Markdown) và được cập nhật cùng lúc với mỗi lần ghi bài. Sửa bản nháp không đổi kết quả tìm.
 - Text và query cùng được chuẩn hóa: bỏ dấu, `đ` thành `d`, chữ thường, `useDebounce` còn được tách thành `use` và `debounce`. Mỗi từ khớp theo tiền tố và phải khớp tất cả các từ.
+- Giao diện: `/knowledge?q=` là trang kết quả đầy đủ (có `q` thì xếp theo độ liên quan, không chọn Sort). Ctrl/Cmd+K hoặc nút Search ở header mở command palette: bài lấy từ API sau khi gõ xong 250 ms, category, tag và trang lọc ngay trên trình duyệt (cũng không dấu); dòng "Search for …" dẫn tới trang kết quả. Palette chưa có nhóm Tools tới giai đoạn 7.
 - Nút "Rebuild search index" ở `/admin` dựng lại toàn bộ index (10 bài mỗi request). Bấm một lần sau khi nâng cấp lên giai đoạn 6a (bài đã publish từ trước chưa có trong index), và sau khi khôi phục database hoặc khi nghi index lệch. Nếu một lượt bị dừng giữa chừng thì index còn thiếu bài cho tới khi bấm lại và chạy hết.
 - Backup: xóa bảng `knowledge_fts`, chạy `wrangler d1 export`, tạo lại bảng bằng câu `CREATE VIRTUAL TABLE` trong `apps/worker/migrations/0001_search_fts.sql`, rồi bấm Rebuild. Search không chạy trong khoảng này.
 

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router";
-import { ApiError } from "../../../api/client";
+import { ApiError } from "../../../api/httpClient";
 import { ErrorNotice } from "../../../api/ErrorNotice";
 import { adminQueries } from "../../../api/queries";
 import { useCategories, useTags } from "../../knowledge/taxonomy";

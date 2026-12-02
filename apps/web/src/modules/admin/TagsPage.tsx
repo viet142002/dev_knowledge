@@ -1,7 +1,8 @@
 import type { TagDto } from "@devspace/shared";
 import { useState, type FormEvent } from "react";
-import { ApiError } from "../../api/client";
 import { ErrorNotice } from "../../api/ErrorNotice";
+import { ApiError } from "../../api/httpClient";
+import { adminService } from "../../api/services/admin";
 import { BUTTON, Field } from "../../ui";
 import { useTags } from "../knowledge/taxonomy";
 import { useTaxonomyWrite } from "./useTaxonomyWrite";
@@ -27,13 +28,13 @@ export function TagsPage() {
     const data = new FormData(event.currentTarget);
     const body = { name: String(data.get("name") ?? ""), slug: String(data.get("slug") ?? "") };
     write.send(
-      editing ? { path: `/admin/tags/${editing.id}`, method: "PATCH", body } : { path: "/admin/tags", method: "POST", body },
+      () => (editing ? adminService.tags.update(editing.id, body) : adminService.tags.create(body)),
       clearForm,
     );
   };
   const remove = (tag: TagDto) => {
     if (!window.confirm(`Delete tag "${tag.name}"? It will be removed from every article.`)) return;
-    write.send({ path: `/admin/tags/${tag.id}`, method: "DELETE" }, () => {
+    write.send(() => adminService.tags.remove(tag.id), () => {
       if (editing?.id === tag.id) clearForm();
     });
   };

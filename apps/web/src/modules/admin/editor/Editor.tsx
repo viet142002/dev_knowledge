@@ -1,8 +1,9 @@
 import { KNOWLEDGE_TYPES, PROGRAMMING_LANGUAGES, slugify, type AdminKnowledge, type KnowledgeFields } from "@devspace/shared";
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { api, ApiError } from "../../../api/client";
 import { ErrorNotice } from "../../../api/ErrorNotice";
+import { ApiError } from "../../../api/httpClient";
+import { adminService } from "../../../api/services/admin";
 import { BUTTON, Field } from "../../../ui";
 import { categoryTree, useCategories, useTags } from "../../knowledge/taxonomy";
 import { ContentField } from "./ContentField";
@@ -82,8 +83,8 @@ export function Editor({ initial }: { initial: AdminKnowledge | null }) {
     send(
       () =>
         meta
-          ? api<AdminKnowledge>(`/admin/knowledge/${meta.id}`, { method: "PATCH", body: { updatedAt: meta.updatedAt, fields: sent } })
-          : api<AdminKnowledge>("/admin/knowledge", { method: "POST", body: sent }),
+          ? adminService.knowledge.save(meta.id, { updatedAt: meta.updatedAt, fields: sent })
+          : adminService.knowledge.create(sent),
       (response) => {
         if (!meta) return leave(`/admin/knowledge/${response.id}`, { replace: true });
         apply(response, sent);
@@ -95,11 +96,10 @@ export function Editor({ initial }: { initial: AdminKnowledge | null }) {
 
   /** The actions of an existing article. Every write sends the version being edited, except favorite. */
   const actions = ({ id, updatedAt, isFavorite }: AdminKnowledge) => {
-    const path = `/admin/knowledge/${id}`;
-    const change = (url: string, method: "POST" | "DELETE", body: object, done: string) => {
+    const change = (action: () => Promise<AdminKnowledge>, done: string) => {
       const sent = fields;
       send(
-        () => api<AdminKnowledge>(url, { method, body }),
+        action,
         (response) => {
           apply(response, sent);
           setNotice(done);
@@ -108,28 +108,28 @@ export function Editor({ initial }: { initial: AdminKnowledge | null }) {
       );
     };
     return {
-      onPublish: () => change(`${path}/publish`, "POST", { updatedAt, fields }, "Changes published"),
-      onUnpublish: () => change(`${path}/unpublish`, "POST", { updatedAt }, "Unpublished"),
+      onPublish: () => change(() => adminService.knowledge.publish(id, { updatedAt, fields }), "Changes published"),
+      onUnpublish: () => change(() => adminService.knowledge.unpublish(id, { updatedAt }), "Unpublished"),
       onDiscard: () => {
         if (window.confirm("Discard the saved draft and any unsaved changes? The published version stays.")) {
-          change(`${path}/draft`, "DELETE", { updatedAt }, "Changes discarded");
+          change(() => adminService.knowledge.discardDraft(id, { updatedAt }), "Changes discarded");
         }
       },
       onDelete: () => {
         if (!window.confirm(`Delete "${saved.title}" permanently?`)) return;
-        send(() => api(path, { method: "DELETE", body: { updatedAt } }), () => leave("/admin/knowledge"));
+        send(() => adminService.knowledge.remove(id, { updatedAt }), () => leave("/admin/knowledge"));
       },
       // Only the flag is taken: adopting the newer version here would let the next Save overwrite another tab.
       onFavorite: () =>
         send(
-          () => api<AdminKnowledge>(`${path}/favorite`, { method: "PUT", body: { isFavorite: !isFavorite } }),
+          () => adminService.knowledge.setFavorite(id, !isFavorite),
           (response) => setMeta((current) => current && { ...current, isFavorite: response.isFavorite }),
         ),
     };
   };
   const loadLatest = (id: string) => {
     if (!window.confirm("Replace your text with the latest saved version?")) return;
-    send(() => api<AdminKnowledge>(`/admin/knowledge/${id}`), replace);
+    send(() => adminService.knowledge.get(id), replace);
   };
 
   useEffect(() => {

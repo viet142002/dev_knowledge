@@ -2,10 +2,10 @@ import { KNOWLEDGE_STATUSES, type AdminKnowledgeSummary } from "@devspace/shared
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { FormEvent } from "react";
 import { Link, useSearchParams } from "react-router";
-import { api } from "../../api/client";
 import { ErrorNotice } from "../../api/ErrorNotice";
 import { adminQueries } from "../../api/queries";
 import { keys } from "../../api/queryKeys";
+import { adminService } from "../../api/services/admin";
 import { BUTTON, formatDate, INPUT, Pagination } from "../../ui";
 
 const STATUS_LABEL = { draft: "Draft", published: "Published" };
@@ -24,8 +24,7 @@ export function ArticleListPage() {
   const queryClient = useQueryClient();
   const list = useQuery(adminQueries.list({ status, q: q || undefined, page }));
   const favorite = useMutation({
-    mutationFn: ({ id, isFavorite }: AdminKnowledgeSummary) =>
-      api(`/admin/knowledge/${id}/favorite`, { method: "PUT", body: { isFavorite: !isFavorite } }),
+    mutationFn: ({ id, isFavorite }: AdminKnowledgeSummary) => adminService.knowledge.setFavorite(id, !isFavorite),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.admin.lists() }),
   });
 

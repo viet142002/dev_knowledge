@@ -2,10 +2,9 @@ import type { ReindexResult } from "@devspace/shared";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router";
-import { api } from "../../api/client";
 import { ErrorNotice } from "../../api/ErrorNotice";
 import { adminQueries } from "../../api/queries";
-import type { AdminListParams } from "../../api/services/admin";
+import { adminService, type AdminListParams } from "../../api/services/admin";
 import { BUTTON } from "../../ui";
 import { useAuth } from "../auth/AuthProvider";
 
@@ -16,7 +15,7 @@ async function rebuildIndex(): Promise<number> {
   let indexed = 0;
   let cursor: string | null = null;
   do {
-    const batch: ReindexResult = await api("/admin/search/reindex", { method: "POST", body: { cursor } });
+    const batch: ReindexResult = await adminService.search.reindex(cursor);
     indexed += batch.indexed;
     cursor = batch.cursor;
   } while (cursor !== null);

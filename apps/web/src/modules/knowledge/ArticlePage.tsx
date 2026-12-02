@@ -1,7 +1,7 @@
 import type { CategoryDto, PublicKnowledge } from "@devspace/shared";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
-import { ApiError } from "../../api/client";
+import { ApiError } from "../../api/httpClient";
 import { ErrorNotice } from "../../api/ErrorNotice";
 import { usePageHeader, type PageHeader } from "../../layout/pageHeader";
 import { LazyMarkdown } from "../markdown/LazyMarkdown";

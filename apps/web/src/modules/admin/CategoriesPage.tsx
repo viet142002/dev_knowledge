@@ -1,7 +1,8 @@
 import type { CategoryDto } from "@devspace/shared";
 import { useId, useState, type FormEvent } from "react";
-import { ApiError } from "../../api/client";
 import { ErrorNotice } from "../../api/ErrorNotice";
+import { ApiError } from "../../api/httpClient";
+import { adminService } from "../../api/services/admin";
 import { BUTTON, Field } from "../../ui";
 import { CATEGORY_ICONS } from "../knowledge/categoryIcons";
 import { categoryTree, useCategories } from "../knowledge/taxonomy";
@@ -46,20 +47,18 @@ export function CategoriesPage() {
       icon: value("icon") || null,
     };
     write.send(
-      editing
-        ? { path: `/admin/categories/${editing.id}`, method: "PATCH", body }
-        : { path: "/admin/categories", method: "POST", body },
+      () => (editing ? adminService.categories.update(editing.id, body) : adminService.categories.create(body)),
       clearForm,
     );
   };
   const move = (siblings: CategoryDto[], from: number, to: number) => {
     const ids = siblings.map((category) => category.id);
     [ids[from], ids[to]] = [ids[to]!, ids[from]!];
-    write.send({ path: "/admin/categories/reorder", method: "PUT", body: { ids } });
+    write.send(() => adminService.categories.reorder(ids));
   };
   const remove = (category: CategoryDto) => {
     if (!window.confirm(`Delete category "${category.name}"?`)) return;
-    write.send({ path: `/admin/categories/${category.id}`, method: "DELETE" }, () => {
+    write.send(() => adminService.categories.remove(category.id), () => {
       if (editing?.id === category.id) clearForm();
     });
   };

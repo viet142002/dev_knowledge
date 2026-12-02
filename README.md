@@ -50,6 +50,8 @@ Nếu dùng Vite dev server thì đổi `APP_ORIGIN` và hai URL của OAuth App
 
 Tiền tố `/api/v1`. Kiểu request và response ở `packages/shared/src/api.ts`.
 
+Phía web (`apps/web/src/api/`) mọi lời gọi đi qua một đường: `httpClient.ts` (timeout đọc 15 giây, ghi 30 giây; chỉ `GET` được thử lại tối đa 2 lần khi lỗi mạng, timeout, 429, 502, 503, 504; hủy được bằng `AbortSignal`) → `services/*` (hàm có kiểu) → `queries.ts` (`queryOptions`, key ở `queryKeys.ts`). Đường dẫn chỉ khai báo ở `endpoints.ts`. Ghi không bao giờ tự thử lại vì đã có kiểm tra phiên bản `updatedAt`; `test/architecture.test.ts` giữ ranh giới này.
+
 | Public (không cần đăng nhập, cache trình duyệt 60 giây) | Nội dung |
 |---|---|
 | `GET /knowledge` | Bài đã publish; lọc `type`, `category`, `tag` (lặp được), `language`, `favorite`; `q`; `sort`, `page`, `pageSize`. Có `q` thì xếp theo độ liên quan, bỏ qua `sort` |

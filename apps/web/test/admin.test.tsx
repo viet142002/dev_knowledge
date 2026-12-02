@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { json, mockApi, offline, pageOf } from "./api";
+import { fail, json, mockApi, offline, pageOf } from "./api";
 import { renderAt } from "./render";
 
 const summary = { id: "k1", title: "Hello", slug: "hello", type: "note", status: "draft",
@@ -36,5 +36,45 @@ describe("cổng admin", () => {
     server.routes["GET /admin/knowledge"] = list;
     fireEvent.click(retry);
     expect(await screen.findByText("Published: 7")).toBeTruthy();
+  });
+});
+
+describe("dựng lại index tìm kiếm", () => {
+  const steps = [{ indexed: 10, cursor: "a" }, { indexed: 4, cursor: null }];
+  it("gọi lặp tới khi hết cursor", async () => {
+    let n = 0;
+    const server = mockApi({ "GET /admin/knowledge": list, "POST /admin/search/reindex": () => Response.json(steps[n++]) });
+    renderAt("/admin");
+    fireEvent.click(await screen.findByRole("button", { name: "Rebuild search index" }));
+    expect(await screen.findByText("Search index rebuilt: 14 articles")).toBeTruthy();
+    expect(server.sent("POST /admin/search/reindex").map((call) => call.body)).toEqual([{ cursor: null }, { cursor: "a" }]);
+  });
+  it("khóa nút khi đang chạy", async () => {
+    let release!: (response: Response) => void;
+    mockApi({
+      "GET /admin/knowledge": list,
+      "POST /admin/search/reindex": () => new Promise<Response>((done) => { release = done; }),
+    });
+    renderAt("/admin");
+    fireEvent.click(await screen.findByRole("button", { name: "Rebuild search index" }));
+    const busy = await screen.findByRole("button", { name: "Rebuilding…" });
+    expect((busy as HTMLButtonElement).disabled).toBe(true);
+    release(Response.json({ indexed: 0, cursor: null }));
+    expect(await screen.findByText("Search index rebuilt: 0 articles")).toBeTruthy();
+  });
+  it("lỗi giữa chừng: báo lỗi, thử lại bắt đầu từ đầu", async () => {
+    let n = 0;
+    const server = mockApi({
+      "GET /admin/knowledge": list,
+      "POST /admin/search/reindex": () => (n++ === 1 ? fail(500, "internal")({ url: new URL("http://x"), body: null })
+        : Response.json(n === 1 ? steps[0] : { indexed: 3, cursor: null })),
+    });
+    renderAt("/admin");
+    fireEvent.click(await screen.findByRole("button", { name: "Rebuild search index" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("Search index rebuilt: 3 articles")).toBeTruthy();
+    expect(server.sent("POST /admin/search/reindex").map((call) => call.body)).toEqual([
+      { cursor: null }, { cursor: "a" }, { cursor: null },
+    ]);
   });
 });

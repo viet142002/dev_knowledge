@@ -1,5 +1,5 @@
-import type { AdminKnowledgeSummary, Page } from "@devspace/shared";
-import { useQuery } from "@tanstack/react-query";
+import type { AdminKnowledgeSummary, Page, ReindexResult } from "@devspace/shared";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router";
 import { api } from "../../api/client";
@@ -13,7 +13,20 @@ const useList = (params: string) =>
     queryFn: () => api<Page<AdminKnowledgeSummary>>(`/admin/knowledge?${params}`),
   });
 
+/** The server indexes a few articles per request, so keep asking until it has no cursor left. */
+async function rebuildIndex(): Promise<number> {
+  let indexed = 0;
+  let cursor: string | null = null;
+  do {
+    const batch: ReindexResult = await api("/admin/search/reindex", { method: "POST", body: { cursor } });
+    indexed += batch.indexed;
+    cursor = batch.cursor;
+  } while (cursor !== null);
+  return indexed;
+}
+
 export function AdminPage() {
+  const rebuild = useMutation({ mutationFn: rebuildIndex });
   const { signOut } = useAuth();
   const [signOutFailed, setSignOutFailed] = useState(false);
   const handleSignOut = async () => {
@@ -46,6 +59,13 @@ export function AdminPage() {
         <Link to="/admin/knowledge/new" className={BUTTON}>
           New article
         </Link>
+        <div className="space-y-2">
+          <button type="button" onClick={() => rebuild.mutate()} disabled={rebuild.isPending} className={BUTTON}>
+            {rebuild.isPending ? "Rebuilding…" : "Rebuild search index"}
+          </button>
+          {rebuild.isSuccess && <p role="status">Search index rebuilt: {rebuild.data} {rebuild.data === 1 ? "article" : "articles"}</p>}
+          <ErrorNotice error={rebuild.error} onRetry={() => rebuild.mutate()} />
+        </div>
         {recent.data && recent.data.items.length > 0 && (
           <section>
             <h2 className="text-lg font-semibold">Recently updated</h2>

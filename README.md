@@ -2,7 +2,7 @@
 
 Không gian làm việc cá nhân cho developer: thư viện kiến thức công khai và bộ công cụ chạy trong trình duyệt.
 
-Hiện ở giai đoạn 5/8 (Markdown và editor): ai cũng đọc được bài đã publish tại `/knowledge`, `/knowledge/<slug>` và `/favorites`; owner quản lý bài, category và tag tại `/admin`; đăng nhập owner bằng GitHub; layout, điều hướng và theme. Chưa có search và tool.
+Hiện ở giai đoạn 6a/8 (search backend): ai cũng đọc được bài đã publish tại `/knowledge`, `/knowledge/<slug>` và `/favorites`; owner quản lý bài, category và tag tại `/admin`; đăng nhập owner bằng GitHub; layout, điều hướng và theme. `GET /knowledge?q=` đã tìm được; chưa có ô tìm kiếm trên giao diện, SEO và tool.
 
 - Bài publish với slug `getting-started` hiện thành link "Getting Started" trong điều hướng Knowledge.
 - Icon của category chọn trong danh sách ở `apps/web/src/modules/knowledge/categoryIcons.ts`; tên khác thì không vẽ.
@@ -52,11 +52,18 @@ Tiền tố `/api/v1`. Kiểu request và response ở `packages/shared/src/api.
 
 | Public (không cần đăng nhập, cache trình duyệt 60 giây) | Nội dung |
 |---|---|
-| `GET /knowledge` | Bài đã publish; lọc `type`, `category`, `tag` (lặp được), `language`, `favorite`; `sort`, `page`, `pageSize`. `q` chưa có tác dụng tới giai đoạn 6 |
+| `GET /knowledge` | Bài đã publish; lọc `type`, `category`, `tag` (lặp được), `language`, `favorite`; `q`; `sort`, `page`, `pageSize`. Có `q` thì xếp theo độ liên quan, bỏ qua `sort` |
 | `GET /knowledge/:slug` | Một bài đã publish |
 | `GET /categories`, `GET /tags` | Danh sách |
 
-Endpoint `/admin/...` (bài, trạng thái, category, tag) cần cookie session; request ghi cần thêm header `Origin` khớp `APP_ORIGIN`. Mỗi lần ghi bài gửi kèm `updatedAt` đang biết, lệch thì trả 409.
+Endpoint `/admin/...` (bài, trạng thái, category, tag, `POST /admin/search/reindex`) cần cookie session; request ghi cần thêm header `Origin` khớp `APP_ORIGIN`. Mỗi lần ghi bài gửi kèm `updatedAt` đang biết, lệch thì trả 409.
+
+## Tìm kiếm
+
+- Index (`knowledge_fts`) chỉ chứa bài đã publish (title, summary, toàn bộ Markdown) và được cập nhật cùng lúc với mỗi lần ghi bài. Sửa bản nháp không đổi kết quả tìm.
+- Text và query cùng được chuẩn hóa: bỏ dấu, `đ` thành `d`, chữ thường, `useDebounce` còn được tách thành `use` và `debounce`. Mỗi từ khớp theo tiền tố và phải khớp tất cả các từ.
+- Nút "Rebuild search index" ở `/admin` dựng lại toàn bộ index (10 bài mỗi request). Dùng sau khi khôi phục database hoặc khi nghi index lệch.
+- Backup: xóa bảng `knowledge_fts`, chạy `wrangler d1 export`, tạo lại bảng bằng câu `CREATE VIRTUAL TABLE` trong `apps/worker/migrations/0001_search_fts.sql`, rồi bấm Rebuild. Search không chạy trong khoảng này.
 
 ## Kiểm tra
 

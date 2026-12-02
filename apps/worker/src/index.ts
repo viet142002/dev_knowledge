@@ -35,6 +35,11 @@ app.onError((err, c) => {
   return apiError(c, 500, "internal", "Internal error");
 });
 
+// Pages call the API to render, so it may be crawled; its JSON must not be indexed.
+app.use("/api/*", async (c, next) => {
+  await next();
+  c.header("X-Robots-Tag", "noindex");
+});
 app.use("/api/v1/auth/*", noStore);
 app.use("/api/v1/admin/*", noStore);
 app.use("*", checkOrigin);

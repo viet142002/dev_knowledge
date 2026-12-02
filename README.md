@@ -2,7 +2,7 @@
 
 Không gian làm việc cá nhân cho developer: thư viện kiến thức công khai và bộ công cụ chạy trong trình duyệt.
 
-Hiện ở giai đoạn 6b/8 (giao diện tìm kiếm): ai cũng đọc được bài đã publish tại `/knowledge`, `/knowledge/<slug>` và `/favorites`; owner quản lý bài, category và tag tại `/admin`; đăng nhập owner bằng GitHub; layout, điều hướng và theme. Có ô tìm và command palette; chưa có SEO và tool.
+Hiện ở giai đoạn 6/8 (tìm kiếm và SEO): ai cũng đọc được bài đã publish tại `/knowledge`, `/knowledge/<slug>` và `/favorites`; owner quản lý bài, category và tag tại `/admin`; đăng nhập owner bằng GitHub; layout, điều hướng và theme. Có ô tìm, command palette và SEO; chưa có tool.
 
 - Bài publish với slug `getting-started` hiện thành link "Getting Started" trong điều hướng Knowledge.
 - Icon của category chọn trong danh sách ở `apps/web/src/modules/knowledge/categoryIcons.ts`; tên khác thì không vẽ.
@@ -65,6 +65,14 @@ Endpoint `/admin/...` (bài, trạng thái, category, tag, `POST /admin/search/r
 - Giao diện: `/knowledge?q=` là trang kết quả đầy đủ (có `q` thì xếp theo độ liên quan, không chọn Sort). Ctrl/Cmd+K hoặc nút Search ở header mở command palette: bài lấy từ API sau khi gõ xong 250 ms, category, tag và trang lọc ngay trên trình duyệt (cũng không dấu); dòng "Search for …" dẫn tới trang kết quả. Palette chưa có nhóm Tools tới giai đoạn 7.
 - Nút "Rebuild search index" ở `/admin` dựng lại toàn bộ index (10 bài mỗi request). Bấm một lần sau khi nâng cấp lên giai đoạn 6a (bài đã publish từ trước chưa có trong index), và sau khi khôi phục database hoặc khi nghi index lệch. Nếu một lượt bị dừng giữa chừng thì index còn thiếu bài cho tới khi bấm lại và chạy hết.
 - Backup: xóa bảng `knowledge_fts`, chạy `wrangler d1 export`, tạo lại bảng bằng câu `CREATE VIRTUAL TABLE` trong `apps/worker/migrations/0001_search_fts.sql`, rồi bấm Rebuild. Search không chạy trong khoảng này.
+
+## SEO
+
+- Worker đặt `title`, description, canonical và Open Graph vào HTML của `/`, `/knowledge`, `/knowledge/<slug>` và `/tools` (bài dùng `seo_title`/`seo_description` nếu có). Xem thử: `curl -s http://localhost:8787/knowledge/<slug>`.
+- Slug không tồn tại hoặc chưa publish: trang SPA với status 404 và `noindex`. `/admin`, `/settings` và `/knowledge?q=` cũng `noindex`. Mọi response `/api/*` gửi `X-Robots-Tag: noindex`.
+- `/sitemap.xml` liệt kê trang chủ, `/knowledge` và bài đã publish; `/robots.txt` cho phép crawl và trỏ tới sitemap. URL tuyệt đối lấy từ `APP_ORIGIN`, nên đặt đúng giá trị khi deploy.
+- Trang HTML luôn `no-cache` (không có ETag) vì cùng một shell phục vụ mọi trang; cache 60 giây chỉ áp dụng cho API public.
+- Giới hạn đã chấp nhận: bot mạng xã hội thấy meta, nội dung bài chỉ có sau khi chạy JavaScript. Tool và `/tools/<slug>` vào meta và sitemap ở giai đoạn 7.
 
 ## Kiểm tra
 

@@ -19,3 +19,18 @@ export function indexStatements(db: D1Database, item: Indexable): D1PreparedStat
   }
   return statements;
 }
+
+/** FTS5 MATCH expression: every word is quoted (so no operator survives) and matches by prefix. */
+export function matchQuery(q: string): string | null {
+  const words = normalizeText(q).split(" ").filter(Boolean);
+  return words.length > 0 ? words.map((word) => `"${word}"*`).join(" ") : null;
+}
+
+/** Ids of published items matching the expression, most relevant first; title outweighs summary, summary body. */
+export async function rankedIds(db: D1Database, match: string): Promise<string[]> {
+  const { results } = await db.prepare(
+    `SELECT knowledge_id AS id FROM knowledge_fts WHERE knowledge_fts MATCH ?
+     ORDER BY bm25(knowledge_fts, 0, 10, 5, 1), knowledge_id`,
+  ).bind(match).all<{ id: string }>();
+  return results.map((row) => row.id);
+}

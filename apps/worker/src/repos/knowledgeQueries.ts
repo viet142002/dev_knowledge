@@ -2,6 +2,7 @@ import {
   foldText, type AdminKnowledgeSummary, type AdminListQuery, type KnowledgeSummary, type Page,
   type PublicKnowledge, type PublicListQuery, type TagDto,
 } from "@devspace/shared";
+import { matchQuery, rankedIds } from "./search";
 import { categoryRepository } from "./taxonomy";
 
 const paginate = <T>(all: T[], { page, pageSize }: { page: number; pageSize: number }): Page<T> => ({
@@ -93,12 +94,18 @@ export async function listPublicKnowledge(db: D1Database, query: PublicListQuery
     );
   }
 
+  // A search replaces the sort: items come back in the order of relevance.
+  const match = matchQuery(query.q ?? "");
+  const ranked = match ? await rankedIds(db, match) : null;
+  if (ranked) where("id IN (SELECT value FROM json_each(?))", JSON.stringify(ranked));
+
   // Only ids and titles for every match; the full rows are read for one page.
   const { results: matches } = await db.prepare(
     `SELECT id, title FROM knowledge_items WHERE ${conditions.join(" AND ")} ORDER BY ${ORDER[query.sort]}`,
   ).bind(...values).all<{ id: string; title: string }>();
   // The sort is stable, so equal titles keep the id order.
-  if (query.sort === "title") matches.sort((a, b) => vietnamese.compare(a.title, b.title));
+  if (ranked) matches.sort((a, b) => ranked.indexOf(a.id) - ranked.indexOf(b.id));
+  else if (query.sort === "title") matches.sort((a, b) => vietnamese.compare(a.title, b.title));
   const page = paginate(matches, query);
 
   // The subquery hides json_each's own "id" column, which would make "id" ambiguous.

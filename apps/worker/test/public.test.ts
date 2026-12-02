@@ -49,7 +49,6 @@ describe("danh sách public", () => {
     ["?tag=hooks&tag=hooks", ["zeta", "dong"]],
     ["?tag=async&category=web&favorite=true", ["dong"]],
     ["?pageSize=2&page=2", ["an"]],
-    ["?q=anything", ["zeta", "dong", "an"]],
   ])("%s", async (query, expected) => {
     expect(await slugs(query)).toEqual(expected);
   });

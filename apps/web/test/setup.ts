@@ -1,5 +1,6 @@
 import { cleanup, configure } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
+import { httpConfig } from "../src/api/httpClient";
 import { publicDefault } from "./api";
 import { installMatchMedia } from "./matchMedia";
 import { loadThemeScript } from "./themeScript";
@@ -19,6 +20,8 @@ HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
   this.dispatchEvent(new Event("close"));
 };
 beforeEach(() => {
+  // Retrying would double every failing request a test counts, and wait for nothing.
+  httpConfig.retryDelaysMs = [];
   installMatchMedia();
   document.documentElement.className = "";
   document.documentElement.style.colorScheme = "";

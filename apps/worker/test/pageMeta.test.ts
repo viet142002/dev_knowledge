@@ -27,6 +27,7 @@ beforeEach(async () => {
 describe("resolvePageMeta", () => {
   it.each([
     ["/", "DevSpace", `${ORIGIN}/`],
+    ["/about", "About · DevSpace", `${ORIGIN}/about`],
     ["/knowledge", "Knowledge · DevSpace", `${ORIGIN}/knowledge`],
     ["/tools", "Developer Tools · DevSpace", `${ORIGIN}/tools`],
   ])("%s có title và canonical", async (path, title, canonical) => {

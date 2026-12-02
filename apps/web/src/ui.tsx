@@ -1,9 +1,33 @@
 import { useId, type ReactNode } from "react";
 
-export const BUTTON =
-  "inline-block rounded border border-neutral-300 px-3 py-2 text-sm hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-900";
+const BUTTON_BASE =
+  "inline-block rounded-md border px-3 py-2 text-sm enabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50";
+export const BUTTON = `${BUTTON_BASE} border-control hover:bg-surface`;
+export const BUTTON_PRIMARY = `${BUTTON_BASE} border-accent bg-accent font-medium text-on-accent hover:opacity-90`;
+export const BUTTON_DANGER = `${BUTTON_BASE} border-control text-danger hover:border-danger hover:bg-danger/10`;
+export const CHIP = "inline-block rounded-full bg-surface px-2.5 py-0.5 text-xs text-muted";
+export const CHIP_LINK = `${CHIP} hover:bg-line hover:text-fg`;
 export const INPUT =
-  "block w-full rounded border border-neutral-300 bg-white px-3 py-2 text-sm aria-invalid:border-red-600 dark:border-neutral-700 dark:bg-neutral-950";
+  "block w-full rounded-md border border-control bg-canvas px-3 py-2 text-sm aria-invalid:border-danger";
+
+const NAMES: Record<string, string> = {
+  javascript: "JavaScript", typescript: "TypeScript", jsx: "JSX", tsx: "TSX", html: "HTML", css: "CSS",
+  json: "JSON", yaml: "YAML", sql: "SQL", php: "PHP", csharp: "C#", cpp: "C++",
+};
+/** A type or language as people write it; the stored value stays lowercase. */
+export const displayName = (value: string) => NAMES[value] ?? value.charAt(0).toUpperCase() + value.slice(1);
+
+/** Placeholder rows that hold the space of what is coming. */
+export function Loading() {
+  return (
+    <div className="space-y-3 py-3">
+      <p className="sr-only">Loading…</p>
+      {["w-2/3", "w-full", "w-5/6"].map((width) => (
+        <div key={width} aria-hidden="true" className={`h-4 animate-pulse rounded bg-line ${width}`} />
+      ))}
+    </div>
+  );
+}
 
 const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium" });
 export const formatDate = (ms: number) => dateFormat.format(ms);
@@ -42,7 +66,7 @@ export function Field({ label, error, children }: { label: string; error?: strin
       </label>
       {children({ id, "aria-invalid": error !== undefined, "aria-describedby": errorId, className: INPUT })}
       {error && (
-        <p id={errorId} className="text-sm text-red-700 dark:text-red-400">
+        <p id={errorId} className="text-sm text-danger">
           {error}
         </p>
       )}

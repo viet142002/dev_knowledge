@@ -77,3 +77,18 @@ describe("Settings", () => {
     expect(radio("Light").checked).toBe(false);
   });
 });
+
+describe("nút theme trên header", () => {
+  it("xoay System, Light, Dark và radio ở Settings đi theo", async () => {
+    renderAt("/settings");
+    await screen.findByRole("group", { name: "Theme" });
+    const radio = (name: string) => screen.getByRole("radio", { name }) as HTMLInputElement;
+    fireEvent.click(screen.getByRole("button", { name: "Theme: System" }));
+    expect(radio("Light").checked).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Theme: Light" }));
+    expect(radio("Dark").checked).toBe(true);
+    expect(isDark()).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Theme: Dark" }));
+    expect(radio("System").checked).toBe(true);
+  });
+});

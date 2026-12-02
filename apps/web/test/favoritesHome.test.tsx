@@ -30,6 +30,8 @@ describe("trang chủ", () => {
     expect((await main().findByRole("link", { name: "Hello" })).getAttribute("href")).toBe("/knowledge/hello");
     expect(main().getByRole("link", { name: "All knowledge" }).getAttribute("href")).toBe("/knowledge");
     expect(server.sent("GET /knowledge")[0]!.url.searchParams.get("pageSize")).toBe("5");
+    expect(main().getByRole("link", { name: "About DevSpace" }).getAttribute("href")).toBe("/about");
+    expect(main().getByText(summary().summary)).toBeTruthy();
   });
   it("lỗi tải vẫn còn trang, thử lại được", async () => {
     const server = mockApi({ "GET /knowledge": offline });

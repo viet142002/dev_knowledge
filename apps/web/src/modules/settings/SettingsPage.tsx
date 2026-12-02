@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useTheme } from "../../layout/ThemeButton";
 
 const OPTIONS: { value: Theme; label: string }[] = [
   { value: "light", label: "Light" },
@@ -7,21 +7,17 @@ const OPTIONS: { value: Theme; label: string }[] = [
 ];
 
 export function SettingsPage() {
-  const [theme, setTheme] = useState(() => window.devspaceTheme.get());
-  const choose = (next: Theme) => {
-    window.devspaceTheme.set(next);
-    setTheme(next);
-  };
+  const theme = useTheme();
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">Settings</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
       <fieldset className="mt-6">
         <legend className="font-medium">Theme</legend>
         <div className="mt-2 space-y-1">
           {OPTIONS.map(({ value, label }) => (
             <label key={value} className="flex items-center gap-2 py-1">
-              <input type="radio" name="theme" value={value} checked={theme === value} onChange={() => choose(value)} />
+              <input type="radio" name="theme" value={value} checked={theme === value} onChange={() => window.devspaceTheme.set(value)} />
               {label}
             </label>
           ))}

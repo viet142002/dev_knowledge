@@ -15,7 +15,7 @@ export function TableOfContents({ headings }: { headings: Heading[] }) {
         <ul className="mt-2">
           {headings.map(({ id, text, level }) => (
             <li key={id} style={{ paddingLeft: `${(level - top) * 0.75}rem` }}>
-              <Link to={{ hash: id }} className="block py-1 break-words text-neutral-600 hover:underline dark:text-neutral-400">
+              <Link to={{ hash: id }} className="block py-1 break-words text-muted hover:text-accent">
                 {text}
               </Link>
             </li>

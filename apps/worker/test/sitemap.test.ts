@@ -28,7 +28,7 @@ describe("sitemap.xml", () => {
     const { xml, res } = await sitemap();
     expect(res.status).toBe(200);
     expect(locs(xml)).toEqual([
-      `${ORIGIN}/`, `${ORIGIN}/knowledge`, `${ORIGIN}/knowledge/new`, `${ORIGIN}/knowledge/old`,
+      `${ORIGIN}/`, `${ORIGIN}/about`, `${ORIGIN}/knowledge`, `${ORIGIN}/knowledge/new`, `${ORIGIN}/knowledge/old`,
     ]);
     expect(xml).toContain("<lastmod>2026-06-07T08:09:10.000Z</lastmod>");
     expect(xml).toContain("<lastmod>2026-01-02T00:00:00.000Z</lastmod>");
@@ -41,7 +41,7 @@ describe("sitemap.xml", () => {
     await run("INSERT INTO knowledge_drafts (knowledge_id,payload,updated_at) VALUES ('live',?,9)",
       JSON.stringify({ title: "DRAFT TITLE", slug: "secret-new-slug" }));
     const { xml } = await sitemap();
-    expect(locs(xml)).toEqual([`${ORIGIN}/`, `${ORIGIN}/knowledge`, `${ORIGIN}/knowledge/live`]);
+    expect(locs(xml)).toEqual([`${ORIGIN}/`, `${ORIGIN}/about`, `${ORIGIN}/knowledge`, `${ORIGIN}/knowledge/live`]);
     expect(xml).not.toMatch(/DRAFT|draft-slug|secret-new-slug/);
   });
   it("lưu bản nháp của bài published không đổi lastmod", async () => {
@@ -71,7 +71,7 @@ describe("sitemap.xml", () => {
     expect(xml).toContain("<loc>https://devspace.test/knowledge/a%26b%3Cc%3E</loc>");
   });
   it("thư viện rỗng: vẫn là XML hợp lệ với hai URL tĩnh", async () => {
-    expect(locs((await sitemap()).xml)).toEqual([`${ORIGIN}/`, `${ORIGIN}/knowledge`]);
+    expect(locs((await sitemap()).xml)).toEqual([`${ORIGIN}/`, `${ORIGIN}/about`, `${ORIGIN}/knowledge`]);
   });
   it("header, và không đi qua ASSETS", async () => {
     const { res, assets } = await sitemap();

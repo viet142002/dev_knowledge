@@ -35,6 +35,8 @@
         // not persisted
       }
       apply();
+      // Tells every control that shows the theme (header button, Settings).
+      window.dispatchEvent(new window.Event("devspace:theme"));
     },
   };
 })();

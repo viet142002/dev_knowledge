@@ -19,6 +19,8 @@ export function applyMeta(response: Response, meta: PageMeta): Response {
   if (response.status !== 200 || !response.headers.get("content-type")?.includes("text/html")) return response;
   const rewritten = new HTMLRewriter()
     .on("title", { element: (title) => void title.setInnerContent(meta.title) })
+    // The shell's own description is for pages without meta; here it would be a second one.
+    .on('meta[name="description"]', { element: (element) => void element.remove() })
     .on("head", { element: (head) => void head.append(tags(meta), { html: true }) })
     .transform(response);
   // The same shell serves every page, so its validators and lifetime must not outlive this content.

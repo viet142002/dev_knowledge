@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { ErrorNotice } from "../../api/ErrorNotice";
 import type { ListParams } from "../../api/services/knowledge";
-import { BUTTON, INPUT } from "../../ui";
+import { BUTTON, BUTTON_PRIMARY, displayName, INPUT } from "../../ui";
 import { readFilters, SORTS, toParams, type ListFilters } from "./filters";
 import { KnowledgeList } from "./KnowledgeList";
 import { categoryTree, useCategories, useTags } from "./taxonomy";
@@ -48,7 +48,7 @@ export function KnowledgeListPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">Knowledge</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Knowledge</h1>
       <div className="mt-4 space-y-4">
         <form
           role="search"
@@ -60,20 +60,20 @@ export function KnowledgeListPage() {
         >
           {/* Uncontrolled; the key makes a new URL replace what was typed. */}
           <input key={q ?? ""} type="search" name="q" defaultValue={q} aria-label="Search articles" className={INPUT} />
-          <button type="submit" className={BUTTON}>
+          <button type="submit" className={BUTTON_PRIMARY}>
             Search
           </button>
         </form>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {select("Type", type ?? "", (value) => change({ type: KNOWLEDGE_TYPES.find((t) => t === value) }), [
             ["", "All"],
-            ...KNOWLEDGE_TYPES.map((value): [string, string] => [value, value]),
+            ...KNOWLEDGE_TYPES.map((value): [string, string] => [value, displayName(value)]),
           ])}
           {select(
             "Language",
             language ?? "",
             (value) => change({ language: PROGRAMMING_LANGUAGES.find((l) => l === value) }),
-            [["", "All"], ...PROGRAMMING_LANGUAGES.map((value): [string, string] => [value, value])],
+            [["", "All"], ...PROGRAMMING_LANGUAGES.map((value): [string, string] => [value, displayName(value)])],
           )}
           {select("Category", category ?? "", (value) => change({ category: value || undefined }), [
             ["", "All"],
@@ -81,7 +81,7 @@ export function KnowledgeListPage() {
             ...(category && !selected ? [[category, unknown(categories.data, category)] as [string, string]] : []),
           ])}
           {q ? (
-            <p className="self-end pb-2 text-sm text-neutral-600 dark:text-neutral-400">Sorted by relevance</p>
+            <p className="self-end pb-2 text-sm text-muted">Sorted by relevance</p>
           ) : (
             select("Sort", sort, (value) => change({ sort: value as ListFilters["sort"] }), Object.entries(SORTS))
           )}
@@ -115,7 +115,7 @@ export function KnowledgeListPage() {
         {selected?.description && (
           <div>
             <h2 className="text-lg font-semibold">{selected.name}</h2>
-            <p className="text-neutral-600 dark:text-neutral-400">{selected.description}</p>
+            <p className="text-muted">{selected.description}</p>
           </div>
         )}
         <KnowledgeList

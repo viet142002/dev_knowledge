@@ -61,7 +61,7 @@ export function ContentField({ value, onChange, disabled, error }: Props) {
               type="button"
               aria-pressed={mode === name}
               onClick={() => setMode(name)}
-              className={`${BUTTON} ${mode === name ? "bg-neutral-100 font-medium dark:bg-neutral-900" : ""}`}
+              className={`${BUTTON} ${mode === name ? "bg-surface font-medium" : ""}`}
             >
               {name}
             </button>
@@ -101,13 +101,13 @@ export function ContentField({ value, onChange, disabled, error }: Props) {
           />
         </div>
         {mode !== "Edit" && (
-          <div role="region" aria-label="Preview" className="min-w-0 rounded border border-neutral-300 p-3 dark:border-neutral-700">
+          <div role="region" aria-label="Preview" className="min-w-0 rounded-md border border-line p-3">
             {preview.trim() ? <LazyMarkdown content={preview} /> : <p>Nothing to preview.</p>}
           </div>
         )}
       </div>
       {error && (
-        <p id={errorId} className="text-sm text-red-700 dark:text-red-400">
+        <p id={errorId} className="text-sm text-danger">
           {error}
         </p>
       )}

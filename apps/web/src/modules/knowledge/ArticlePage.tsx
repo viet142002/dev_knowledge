@@ -1,4 +1,5 @@
 import type { CategoryDto, PublicKnowledge } from "@devspace/shared";
+import { Star } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import { ApiError } from "../../api/httpClient";
@@ -6,7 +7,7 @@ import { ErrorNotice } from "../../api/ErrorNotice";
 import { usePageHeader, type PageHeader } from "../../layout/pageHeader";
 import { LazyMarkdown } from "../markdown/LazyMarkdown";
 import type { Heading } from "../markdown/Markdown";
-import { formatDate } from "../../ui";
+import { CHIP, CHIP_LINK, displayName, formatDate, Loading } from "../../ui";
 import { TableOfContents } from "./TableOfContents";
 import { categoryChain, useCategories } from "./taxonomy";
 import { useArticle } from "./useArticle";
@@ -67,8 +68,8 @@ export function ArticlePage() {
   if (missing) {
     return (
       <>
-        <h1 className="text-2xl font-semibold">Article not found</h1>
-        <Link to="/knowledge" className="mt-4 inline-block underline">
+        <h1 className="text-3xl font-semibold tracking-tight">Article not found</h1>
+        <Link to="/knowledge" className="mt-4 inline-block text-accent underline">
           Back to knowledge
         </Link>
       </>
@@ -76,30 +77,35 @@ export function ArticlePage() {
   }
   if (!article.data) {
     if (article.error) return <ErrorNotice error={article.error} onRetry={() => void article.refetch()} />;
-    return <p>Loading…</p>;
+    return <Loading />;
   }
 
   const { title, summary, type, language, publishedAt, updatedAt, tags, isFavorite, contentMarkdown, sourceUrl } =
     article.data;
   return (
     <article className="space-y-4">
-      <h1 className="text-2xl font-semibold break-words">{title}</h1>
-      {summary && <p className="break-words text-neutral-600 dark:text-neutral-400">{summary}</p>}
-      <p className="flex flex-wrap gap-x-3 text-sm text-neutral-600 dark:text-neutral-400">
-        <span>{type}</span>
-        {language && <span>{language}</span>}
+      <h1 className="text-3xl font-semibold tracking-tight break-words">{title}</h1>
+      {summary && <p className="break-words text-muted">{summary}</p>}
+      <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
+        <span className={CHIP}>{displayName(type)}</span>
+        {language && <span className={CHIP}>{displayName(language)}</span>}
         <span>Published {formatDate(publishedAt)}</span>
         <span>Updated {formatDate(updatedAt)}</span>
         {tags.map((tag) => (
-          <Link key={tag.id} to={`/knowledge?tag=${tag.slug}`} className="underline">
+          <Link key={tag.id} to={`/knowledge?tag=${tag.slug}`} className={CHIP_LINK}>
             {tag.name}
           </Link>
         ))}
-        {isFavorite && <span>★ Favorite</span>}
+        {isFavorite && (
+          <span className="inline-flex items-center gap-1">
+            <Star aria-hidden="true" size={14} className="fill-current text-accent" />
+            Favorite
+          </span>
+        )}
       </p>
       {/* The same tree with or without contents: remounting the renderer would report headings again. */}
       <div data-wide={hasContents || undefined} className={hasContents ? "space-y-4 xl:grid xl:grid-cols-[minmax(0,1fr)_14rem] xl:gap-8 xl:space-y-0" : ""}>
-        <div className="xl:sticky xl:top-4 xl:order-2 xl:self-start">
+        <div className="xl:sticky xl:top-18 xl:order-2 xl:self-start">
           <TableOfContents headings={headings} />
         </div>
         <div className="min-w-0">
@@ -107,7 +113,7 @@ export function ArticlePage() {
         </div>
       </div>
       {sourceUrl && (
-        <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-block underline">
+        <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-block text-accent underline">
           Source
         </a>
       )}

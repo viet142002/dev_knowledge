@@ -1,7 +1,7 @@
 const escapeXml = (value: string) =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 
-/** Public URLs only: the two fixed pages and every published article. Tools join in stage 7. */
+/** Public URLs only: the three fixed pages and every published article. Tools join in stage 7. */
 export async function sitemapXml(db: D1Database, origin: string): Promise<string> {
   // shortcut: one file holds at most 50,000 URLs (the protocol's limit); split into an index if the library outgrows it.
   const { results } = await db.prepare(
@@ -13,6 +13,7 @@ export async function sitemapXml(db: D1Database, origin: string): Promise<string
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     url("/"),
+    url("/about"),
     url("/knowledge"),
     ...results.map((row) => url(`/knowledge/${encodeURIComponent(row.slug)}`, row.updatedAt)),
     "</urlset>",

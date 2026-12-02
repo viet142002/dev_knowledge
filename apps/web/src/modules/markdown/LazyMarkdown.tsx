@@ -43,7 +43,7 @@ class Boundary extends Component<Props, { failed: boolean }> {
     }
     return (
       <div className="space-y-2">
-        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+        <p role="alert" className="text-sm text-danger">
           This text could not be formatted, so it is shown as written.
         </p>
         <button type="button" onClick={this.retry} className={BUTTON}>

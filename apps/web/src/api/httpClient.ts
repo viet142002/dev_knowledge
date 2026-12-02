@@ -59,7 +59,11 @@ async function attempt(url: string, init: RequestInit, timeoutMs: number, caller
   }, timeoutMs);
   try {
     const response = await fetch(url, { ...init, signal: controller.signal });
-    const data = response.status === 204 ? undefined : await response.json().catch(() => null);
+    const data = response.status === 204 ? undefined : await response.json().catch((error: unknown) => {
+          // An abort mid-body is a timeout or a caller abort, not a malformed body.
+          if (controller.signal.aborted) throw error;
+          return null;
+        });
     return { data, status: response.status, ok: response.ok };
   } catch {
     if (caller?.aborted) throw caller.reason;

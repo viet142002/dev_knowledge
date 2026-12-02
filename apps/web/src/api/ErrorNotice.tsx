@@ -4,6 +4,9 @@ import { ApiError } from "./httpClient";
 
 function message(error: unknown): string {
   if (!(error instanceof ApiError)) return "Something went wrong. Try again.";
+  if (error.code === "timeout") {
+    return "The server took too long to respond. If you were saving, reload before trying again: the change may have gone through.";
+  }
   if (error.status === 0) return "Could not reach the server. Check your connection and try again.";
   if (error.status === 401) return "Your session has expired.";
   if (error.code === "conflict") {

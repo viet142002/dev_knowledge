@@ -116,6 +116,43 @@ describe("request: timeout", () => {
   });
 });
 
+/** Headers arrive at once; the body never does and only ends when the signal aborts. */
+const stalledBody = () =>
+  vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+    const body = new ReadableStream({
+      start(controller) {
+        init?.signal?.addEventListener("abort", () => controller.error(init.signal!.reason ?? new DOMException("aborted", "AbortError")));
+      },
+    });
+    return new Response(body, { status: 200, headers: { "content-type": "application/json" } });
+  });
+
+describe("request: body đang đọc", () => {
+  it("timeout khi đọc body: ApiError timeout, không phải internal", async () => {
+    httpConfig.retryDelaysMs = [];
+    httpConfig.readTimeoutMs = 20;
+    vi.stubGlobal("fetch", stalledBody());
+    expect(await failure()).toMatchObject({ status: 0, code: "timeout" });
+  });
+  it("GET timeout khi đọc body được retry", async () => {
+    httpConfig.readTimeoutMs = 20;
+    const fetch = stalledBody();
+    vi.stubGlobal("fetch", fetch);
+    await failure();
+    expect(fetch).toHaveBeenCalledTimes(3);
+  });
+  it("người gọi hủy khi đang đọc body: ném reason", async () => {
+    vi.stubGlobal("fetch", stalledBody());
+    const controller = new AbortController();
+    const pending = failure("/x", { signal: controller.signal });
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    controller.abort(new Error("stale"));
+    const error = await pending;
+    expect(error).not.toBeInstanceOf(ApiError);
+    expect((error as Error).message).toBe("stale");
+  });
+});
+
 describe("request: người gọi hủy", () => {
   it("đang fetch: ném reason, không retry, không phải ApiError", async () => {
     const fetch = vi.fn(hang);

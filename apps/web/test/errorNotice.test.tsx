@@ -11,6 +11,7 @@ describe("ErrorNotice", () => {
   });
   it.each([
     [new ApiError(0, "network", "x"), /Could not reach the server/],
+    [new ApiError(0, "timeout", "x"), /took too long.*reload/s],
     [new ApiError(409, "conflict", "x"), /changed somewhere else/],
     [new ApiError(500, "internal", "x"), /Something went wrong/],
     [new ApiError(409, "category_in_use", "Category still has items"), /Category still has items/],

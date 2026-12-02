@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { authService } from "../../api/services/auth";
 
 export type AuthStatus = "loading" | "signedIn" | "signedOut" | "error";
 
@@ -13,11 +14,7 @@ const AuthContext = createContext<Auth | null>(null);
 
 async function fetchStatus(): Promise<AuthStatus> {
   try {
-    const response = await fetch("/api/v1/auth/me");
-    if (!response.ok) return "error";
-    const body = (await response.json()) as { authenticated?: unknown } | null;
-    if (typeof body?.authenticated !== "boolean") return "error";
-    return body.authenticated ? "signedIn" : "signedOut";
+    return (await authService.me()) ? "signedIn" : "signedOut";
   } catch {
     return "error";
   }
@@ -43,8 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
   const signOut = async () => {
     try {
-      const response = await fetch("/api/v1/auth/logout", { method: "POST" });
-      if (!response.ok) return false;
+      await authService.logout();
     } catch {
       return false;
     }

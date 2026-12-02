@@ -1,5 +1,6 @@
 import { BUTTON } from "../ui";
-import { ApiError } from "./client";
+import { endpoints } from "./endpoints";
+import { ApiError } from "./httpClient";
 
 function message(error: unknown): string {
   if (!(error instanceof ApiError)) return "Something went wrong. Try again.";
@@ -19,7 +20,7 @@ export function ErrorNotice({ error, onRetry }: { error: unknown; onRetry?: () =
       <p>{message(error)}</p>
       {error instanceof ApiError && error.status === 401 && (
         // A new tab, so whatever is typed here survives signing in again.
-        <a href="/api/v1/auth/github" target="_blank" rel="noopener" className="inline-block underline">
+        <a href={endpoints.loginUrl} target="_blank" rel="noopener" className="inline-block underline">
           Sign in again
         </a>
       )}

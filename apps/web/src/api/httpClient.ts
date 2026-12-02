@@ -1,3 +1,5 @@
+import { API_BASE } from "./endpoints";
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -97,7 +99,7 @@ export async function request<T>(path: string, { method = "GET", body, cache, si
   for (let tried = 0; ; tried++) {
     signal?.throwIfAborted();
     const outcome = await attempt(
-      `/api/v1${path}`, init, read ? httpConfig.readTimeoutMs : httpConfig.writeTimeoutMs, signal,
+      `${API_BASE}${path}`, init, read ? httpConfig.readTimeoutMs : httpConfig.writeTimeoutMs, signal,
     );
     const status = outcome instanceof ApiError ? 0 : outcome.status;
     const transient = outcome instanceof ApiError || RETRY_STATUS.has(status);

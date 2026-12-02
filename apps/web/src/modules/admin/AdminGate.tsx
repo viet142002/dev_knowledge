@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { NavLink, Outlet } from "react-router";
+import { endpoints } from "../../api/endpoints";
 import { BUTTON } from "../../ui";
 import { useAuth } from "../auth/AuthProvider";
 
@@ -22,7 +23,7 @@ export function AdminGate() {
           {status === "loading" && <p>Checking sign-in…</p>}
           {status === "signedOut" && (
             // A plain link: sign-in needs a full page load, not a client route.
-            <a href="/api/v1/auth/github" className={BUTTON}>
+            <a href={endpoints.loginUrl} className={BUTTON}>
               Sign in with GitHub
             </a>
           )}

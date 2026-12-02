@@ -38,7 +38,7 @@ describe("đăng nhập", () => {
     fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
     expect(await screen.findByRole("link", { name: "Sign in with GitHub" })).toBeTruthy();
     expect(adminLink()).toBeNull();
-    expect(fetchMock).toHaveBeenCalledWith("/api/v1/auth/logout", { method: "POST" });
+    expect(fetchMock).toHaveBeenCalledWith("/api/v1/auth/logout", expect.objectContaining({ method: "POST" }));
   });
   it("chỉ gọi /me một lần khi chuyển trang", async () => {
     const fetchMock = api(signedIn);

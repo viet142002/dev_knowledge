@@ -4,6 +4,7 @@ export const SORTS = { published: "Newest", updated: "Recently updated", title: 
 type Sort = keyof typeof SORTS;
 
 export interface ListFilters {
+  q?: string;
   type?: KnowledgeType;
   category?: string;
   tags: string[];
@@ -15,12 +16,15 @@ export interface ListFilters {
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const isSlug = (value: string) => value.length <= 200 && SLUG.test(value);
 const MAX_TAGS = 10;
+// The API rejects a longer q.
+const MAX_QUERY = 200;
 
 /** The filters in the URL, with anything the API would reject dropped. */
 export function readFilters(params: URLSearchParams): ListFilters {
   const category = params.get("category") ?? "";
   const page = Number(params.get("page") ?? 1);
   return {
+    q: params.get("q")?.trim().slice(0, MAX_QUERY) || undefined,
     type: KNOWLEDGE_TYPES.find((value) => value === params.get("type")),
     category: isSlug(category) ? category : undefined,
     tags: [...new Set(params.getAll("tag").filter(isSlug))].slice(0, MAX_TAGS),
@@ -31,8 +35,9 @@ export function readFilters(params: URLSearchParams): ListFilters {
 }
 
 /** The shortest query string for these filters: defaults are left out. */
-export function toParams({ type, category, tags, language, sort, page }: ListFilters): URLSearchParams {
+export function toParams({ q, type, category, tags, language, sort, page }: ListFilters): URLSearchParams {
   const params = new URLSearchParams();
+  if (q) params.set("q", q);
   if (type) params.set("type", type);
   if (category) params.set("category", category);
   for (const tag of tags) params.append("tag", tag);

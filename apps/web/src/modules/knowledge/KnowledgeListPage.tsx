@@ -10,7 +10,7 @@ import { categoryTree, useCategories, useTags } from "./taxonomy";
 export function KnowledgeListPage() {
   const [params, setParams] = useSearchParams();
   const filters = readFilters(params);
-  const { type, category, tags: chosen, language, sort, page } = filters;
+  const { q, type, category, tags: chosen, language, sort, page } = filters;
   const categories = useCategories();
   const tags = useTags();
   // Open when the page arrives with tags chosen; after that the reader decides.
@@ -49,6 +49,20 @@ export function KnowledgeListPage() {
     <>
       <h1 className="text-2xl font-semibold">Knowledge</h1>
       <div className="mt-4 space-y-4">
+        <form
+          role="search"
+          className="flex gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            change({ q: String(new FormData(event.currentTarget).get("q") ?? "").trim() || undefined });
+          }}
+        >
+          {/* Uncontrolled; the key makes a new URL replace what was typed. */}
+          <input key={q ?? ""} type="search" name="q" defaultValue={q} aria-label="Search articles" className={INPUT} />
+          <button type="submit" className={BUTTON}>
+            Search
+          </button>
+        </form>
         <div className="grid gap-3 sm:grid-cols-2">
           {select("Type", type ?? "", (value) => change({ type: KNOWLEDGE_TYPES.find((t) => t === value) }), [
             ["", "All"],
@@ -65,11 +79,10 @@ export function KnowledgeListPage() {
             ...tree.map(({ category: c, depth }): [string, string] => [c.slug, "  ".repeat(depth) + c.name]),
             ...(category && !selected ? [[category, unknown(categories.data, category)] as [string, string]] : []),
           ])}
-          {select(
-            "Sort",
-            sort,
-            (value) => change({ sort: value as ListFilters["sort"] }),
-            Object.entries(SORTS),
+          {q ? (
+            <p className="self-end pb-2 text-sm text-neutral-600 dark:text-neutral-400">Sorted by relevance</p>
+          ) : (
+            select("Sort", sort, (value) => change({ sort: value as ListFilters["sort"] }), Object.entries(SORTS))
           )}
         </div>
         <details open={tagsOpen}>
@@ -89,7 +102,7 @@ export function KnowledgeListPage() {
             ))}
           </div>
         </details>
-        {(type || category || chosen.length > 0 || language) && (
+        {(q || type || category || chosen.length > 0 || language) && (
           <button type="button" onClick={() => setParams({})} className={BUTTON}>
             Clear filters
           </button>
@@ -106,7 +119,7 @@ export function KnowledgeListPage() {
         )}
         <KnowledgeList
           search={search.toString()}
-          emptyText="No articles found."
+          emptyText={q ? `No articles match “${q}”.` : "No articles found."}
           onPage={(next) => change({ page: next })}
         />
       </div>

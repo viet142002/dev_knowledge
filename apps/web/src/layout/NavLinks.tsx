@@ -2,7 +2,7 @@ import { NavLink, useLocation } from "react-router";
 import { useAuth } from "../modules/auth/AuthProvider";
 import { KnowledgeNav } from "../modules/knowledge/KnowledgeNav";
 
-const LINKS = [
+export const NAV_LINKS = [
   { to: "/", label: "Home" },
   { to: "/knowledge", label: "Knowledge" },
   { to: "/favorites", label: "Favorites" },
@@ -19,7 +19,7 @@ export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
     <>
       <nav aria-label="Main">
         <ul className="space-y-1">
-          {LINKS.filter((link) => signedIn || !link.ownerOnly).map(({ to, label }) => (
+          {NAV_LINKS.filter((link) => signedIn || !link.ownerOnly).map(({ to, label }) => (
             <li key={to}>
               <NavLink
                 to={to}

@@ -1,16 +1,11 @@
-import type { KnowledgeSummary, Page } from "@devspace/shared";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
-import { api } from "../api/client";
 import { ErrorNotice } from "../api/ErrorNotice";
+import { publicQueries } from "../api/queries";
 import { PlaceholderPage } from "./PlaceholderPage";
 
 export function HomePage() {
-  const recent = useQuery({
-    queryKey: ["public", "recent"],
-    queryFn: () => api<Page<KnowledgeSummary>>("/knowledge?pageSize=5"),
-    staleTime: 60_000,
-  });
+  const recent = useQuery(publicQueries.list({ pageSize: 5 }));
 
   return (
     <>

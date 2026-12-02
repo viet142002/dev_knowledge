@@ -1,17 +1,15 @@
-import type { AdminKnowledgeSummary, Page, ReindexResult } from "@devspace/shared";
+import type { ReindexResult } from "@devspace/shared";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router";
 import { api } from "../../api/client";
 import { ErrorNotice } from "../../api/ErrorNotice";
+import { adminQueries } from "../../api/queries";
+import type { AdminListParams } from "../../api/services/admin";
 import { BUTTON } from "../../ui";
 import { useAuth } from "../auth/AuthProvider";
 
-const useList = (params: string) =>
-  useQuery({
-    queryKey: ["admin", "list", params],
-    queryFn: () => api<Page<AdminKnowledgeSummary>>(`/admin/knowledge?${params}`),
-  });
+const useList = (params: AdminListParams) => useQuery(adminQueries.list(params));
 
 /** The server indexes a few articles per request, so keep asking until it has no cursor left. */
 async function rebuildIndex(): Promise<number> {
@@ -33,9 +31,9 @@ export function AdminPage() {
     setSignOutFailed(false);
     setSignOutFailed(!(await signOut()));
   };
-  const published = useList("status=published&pageSize=1");
-  const drafts = useList("status=draft&pageSize=1");
-  const recent = useList("pageSize=5");
+  const published = useList({ status: "published", pageSize: 1 });
+  const drafts = useList({ status: "draft", pageSize: 1 });
+  const recent = useList({ pageSize: 5 });
   const failed = [published, drafts, recent].filter((query) => query.isError);
 
   return (

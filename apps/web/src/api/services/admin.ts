@@ -8,6 +8,7 @@ export interface AdminListParams {
   status?: KnowledgeStatus;
   q?: string;
   page?: number;
+  pageSize?: number;
 }
 
 /** Every write but favorite names the version it was made from; the API refuses a stale one. */

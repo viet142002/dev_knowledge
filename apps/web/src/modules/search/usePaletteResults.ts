@@ -1,6 +1,6 @@
-import { normalizeText, type KnowledgeSummary, type Page } from "@devspace/shared";
+import { normalizeText } from "@devspace/shared";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "../../api/client";
+import { publicQueries } from "../../api/queries";
 import { NAV_LINKS } from "../../layout/NavLinks";
 import { useAuth } from "../auth/AuthProvider";
 import { useCategories, useTags } from "../knowledge/taxonomy";
@@ -20,10 +20,8 @@ export function usePaletteResults(query: string) {
   // A term of punctuation only has nothing to search for.
   const searchable = normalizeText(term) !== "";
   const list = useQuery({
-    queryKey: ["palette", settled],
-    queryFn: () => api<Page<KnowledgeSummary>>(`/knowledge?${new URLSearchParams({ q: settled, pageSize: "8" })}`),
+    ...publicQueries.list({ q: settled, pageSize: 8 }),
     enabled: normalizeText(settled) !== "",
-    staleTime: 60_000,
   });
 
   // Results of an earlier term are never shown under a newer one.

@@ -1,8 +1,8 @@
-import type { AdminKnowledge } from "@devspace/shared";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router";
-import { api, ApiError } from "../../../api/client";
+import { ApiError } from "../../../api/client";
 import { ErrorNotice } from "../../../api/ErrorNotice";
+import { adminQueries } from "../../../api/queries";
 import { useCategories, useTags } from "../../knowledge/taxonomy";
 import { Editor } from "./Editor";
 
@@ -10,14 +10,7 @@ import { Editor } from "./Editor";
 export function EditorPage() {
   const { id } = useParams();
   // The editor takes this once; a fresh copy is read every time an article is opened.
-  const item = useQuery({
-    queryKey: ["admin", "item", id],
-    queryFn: () => api<AdminKnowledge>(`/admin/knowledge/${encodeURIComponent(id!)}`),
-    enabled: id !== undefined,
-    gcTime: 0,
-    staleTime: Infinity,
-    refetchOnReconnect: false,
-  });
+  const item = useQuery({ ...adminQueries.item(id ?? ""), enabled: id !== undefined });
   const categories = useCategories();
   const tags = useTags();
 

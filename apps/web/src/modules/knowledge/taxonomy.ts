@@ -1,18 +1,10 @@
-import type { CategoryDto, TagDto } from "@devspace/shared";
+import type { CategoryDto } from "@devspace/shared";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "../../api/client";
+import { taxonomyQueries } from "../../api/queries";
 
-// These public lists are browser-cached for 60 s; "reload" goes past the cache and refreshes it,
-// so something just added or removed shows at once. Admin writes invalidate the copy held here.
-const useList = <T>(name: "categories" | "tags") =>
-  useQuery({
-    queryKey: ["taxonomy", name],
-    queryFn: () => api<T[]>(`/${name}`, { cache: "reload" }),
-    staleTime: 60_000,
-  });
-
-export const useCategories = () => useList<CategoryDto>("categories");
-export const useTags = () => useList<TagDto>("tags");
+// Admin writes invalidate the copy held here.
+export const useCategories = () => useQuery(taxonomyQueries.categories());
+export const useTags = () => useQuery(taxonomyQueries.tags());
 
 /** The category and its ancestors, root first. Stops at a missing parent or a repeat. */
 export function categoryChain(all: CategoryDto[], id: string | null): CategoryDto[] {

@@ -2,6 +2,7 @@ import { KNOWLEDGE_TYPES, PROGRAMMING_LANGUAGES } from "@devspace/shared";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { ErrorNotice } from "../../api/ErrorNotice";
+import type { ListParams } from "../../api/services/knowledge";
 import { BUTTON, INPUT } from "../../ui";
 import { readFilters, SORTS, toParams, type ListFilters } from "./filters";
 import { KnowledgeList } from "./KnowledgeList";
@@ -18,8 +19,8 @@ export function KnowledgeListPage() {
 
   /** Changing a filter goes back to the first page. */
   const change = (next: Partial<ListFilters>) => setParams(toParams({ ...filters, page: 1, ...next }));
-  const search = toParams(filters);
-  search.set("page", String(page));
+  // Sort is left out when it is the default, as in the address bar.
+  const listParams: ListParams = { q, type, category, tags: chosen, language, sort: sort === "published" ? undefined : sort, page };
 
   const tree = categoryTree(categories.data ?? []);
   const selected = categories.data?.find(({ slug }) => slug === category);
@@ -118,7 +119,7 @@ export function KnowledgeListPage() {
           </div>
         )}
         <KnowledgeList
-          search={search.toString()}
+          params={listParams}
           emptyText={q ? `No articles match “${q}”.` : "No articles found."}
           onPage={(next) => change({ page: next })}
         />

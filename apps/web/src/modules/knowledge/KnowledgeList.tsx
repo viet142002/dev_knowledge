@@ -1,19 +1,14 @@
-import type { KnowledgeSummary, Page } from "@devspace/shared";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
-import { api } from "../../api/client";
 import { ErrorNotice } from "../../api/ErrorNotice";
+import { publicQueries } from "../../api/queries";
+import type { ListParams } from "../../api/services/knowledge";
 import { formatDate, Pagination } from "../../ui";
 import { useCategories } from "./taxonomy";
 
-/** One page of published articles. `search` is the query string sent to the API. */
-export function KnowledgeList({ search, emptyText, onPage }: { search: string; emptyText: string; onPage(page: number): void }) {
-  // No cache option: the browser may reuse the response for the 60 s the API allows.
-  const list = useQuery({
-    queryKey: ["public", "list", search],
-    queryFn: () => api<Page<KnowledgeSummary>>(`/knowledge?${search}`),
-    staleTime: 60_000,
-  });
+/** One page of published articles. `params` are the filters sent to the API. */
+export function KnowledgeList({ params, emptyText, onPage }: { params: ListParams; emptyText: string; onPage(page: number): void }) {
+  const list = useQuery(publicQueries.list(params));
   const categories = useCategories();
 
   return (

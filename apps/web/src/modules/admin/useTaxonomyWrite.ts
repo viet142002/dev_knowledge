@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef } from "react";
 import { api } from "../../api/client";
+import { keys } from "../../api/queryKeys";
 
 interface Request {
   path: string;
@@ -16,7 +17,7 @@ export function useTaxonomyWrite(name: "categories" | "tags") {
     mutationFn: ({ path, method, body }: Request) => api(path, { method, body }),
     // After a failure too: the usual cause is that the list on screen is out of date.
     onSettled: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["taxonomy", name] });
+      await queryClient.invalidateQueries({ queryKey: keys.taxonomy[name]() });
       inFlight.current = false;
     },
   });

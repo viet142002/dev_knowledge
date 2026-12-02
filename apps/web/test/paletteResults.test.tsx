@@ -132,3 +132,16 @@ describe("usePaletteResults", () => {
     expect(text("pages")).not.toContain("Admin");
   });
 });
+
+describe("tìm kiếm bị thay thế", () => {
+  it("gõ tiếp thì request của lần gõ trước bị hủy", async () => {
+    const first = deferred();
+    const server = mockApi({ ...base(), "GET /knowledge": ({ url }) => (url.searchParams.get("q") === "ab" ? first.handler() : Response.json(pageOf([]))) });
+    const view = mount("ab");
+    await waitFor(() => expect(server.sent("GET /knowledge")).toHaveLength(1));
+    view.rerender("abc");
+    await waitFor(() => expect(server.sent("GET /knowledge")).toHaveLength(2));
+    expect(server.sent("GET /knowledge")[0]!.init?.signal?.aborted).toBe(true);
+    expect(server.sent("GET /knowledge")[1]!.init?.signal?.aborted).toBe(false);
+  });
+});

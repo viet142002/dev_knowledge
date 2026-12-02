@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Search } from "lucide-react";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, Outlet, ScrollRestoration } from "react-router";
 import { AuthProvider } from "../modules/auth/AuthProvider";
 import { Breadcrumbs, useCrumbs } from "./Breadcrumbs";
@@ -9,31 +9,57 @@ import { NavLinks } from "./NavLinks";
 import { PageHeaderContext, type PageHeader } from "./pageHeader";
 
 // Loaded the first time it opens: cmdk stays out of the bundle every visitor downloads.
-const CommandPalette = lazy(() =>
-  import("../modules/search/CommandPalette").then((m) => ({ default: m.CommandPalette })),
-);
+const loadPalette = () =>
+  lazy(() => import("../modules/search/CommandPalette").then((m) => ({ default: m.CommandPalette })));
+let CommandPalette = loadPalette();
+
+/**
+ * A chunk that no longer downloads (a deploy replaced it, the network dropped) must not reach the
+ * route's error screen, which would throw away an open editor.
+ */
+class PaletteBoundary extends Component<{ onFailure(): void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch() {
+    // A lazy component remembers a failed download, so it takes a new one to try again.
+    CommandPalette = loadPalette();
+    this.props.onFailure();
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
 const SHORTCUT = /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘K" : "Ctrl K";
 
 export function AppLayout() {
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [paletteLoaded, setPaletteLoaded] = useState(false);
+  const [paletteFailed, setPaletteFailed] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
-  const openPalette = () => {
-    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    setPaletteLoaded(true);
+  // Some browsers do not focus a button when it is clicked, so the caller names the opener.
+  const openPalette = (from: Element | null) => {
+    opener.current = from instanceof HTMLElement ? from : null;
+    setPaletteFailed(false);
     setPaletteOpen(true);
   };
-  const closePalette = () => {
-    setPaletteOpen(false);
-    opener.current?.focus();
-  };
+  const closePalette = () => setPaletteOpen(false);
+  // After the dialog is gone: while it is open, everything outside it cannot take focus.
+  useEffect(() => {
+    if (!paletteOpen) opener.current?.focus();
+  }, [paletteOpen]);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || event.key.toLowerCase() !== "k") return;
+      // Held down, typed during IME composition, or already used by a field (CodeMirror on a Mac).
+      if (event.repeat || event.isComposing || event.defaultPrevented) return;
       // Also stops the browser's own Ctrl+K (focus the address bar's search) from taking it.
       event.preventDefault();
       if (paletteOpen) closePalette();
-      else openPalette();
+      else openPalette(document.activeElement);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -75,7 +101,7 @@ export function AppLayout() {
           <button
             type="button"
             aria-label="Open search"
-            onClick={openPalette}
+            onClick={(event) => openPalette(event.currentTarget)}
             className="ml-auto flex items-center gap-2 rounded border border-neutral-300 px-3 py-1.5 text-sm hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-900"
           >
             <Search aria-hidden="true" size={16} />
@@ -83,10 +109,26 @@ export function AppLayout() {
             <kbd aria-hidden="true" className="hidden text-xs text-neutral-600 sm:inline dark:text-neutral-400">{SHORTCUT}</kbd>
           </button>
         </header>
-        {paletteLoaded && (
-          <Suspense fallback={null}>
-            <CommandPalette open={paletteOpen} onClose={closePalette} />
-          </Suspense>
+        {paletteFailed && (
+          <div role="alert" className="flex items-center gap-3 border-b border-neutral-200 px-4 py-2 text-sm text-red-700 dark:border-neutral-800 dark:text-red-400">
+            <p>Search could not be loaded. Check your connection and try again.</p>
+            <button type="button" onClick={() => setPaletteFailed(false)} className="underline">
+              Dismiss
+            </button>
+          </div>
+        )}
+        {/* Mounted only while open, so the box is empty the next time. */}
+        {paletteOpen && (
+          <PaletteBoundary
+            onFailure={() => {
+              setPaletteOpen(false);
+              setPaletteFailed(true);
+            }}
+          >
+            <Suspense fallback={null}>
+              <CommandPalette open onClose={closePalette} />
+            </Suspense>
+          </PaletteBoundary>
         )}
         <div className="flex">
           <aside className="hidden w-56 shrink-0 border-r border-neutral-200 p-3 md:block md:min-h-[calc(100dvh-3.5rem)] dark:border-neutral-800">

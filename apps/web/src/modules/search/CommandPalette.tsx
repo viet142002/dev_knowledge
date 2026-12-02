@@ -7,7 +7,7 @@ const ITEM =
   "cursor-pointer rounded px-3 py-2 text-sm break-words data-[selected=true]:bg-neutral-100 dark:data-[selected=true]:bg-neutral-900";
 const HEADING = "[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:text-neutral-600 dark:[&_[cmdk-group-heading]]:text-neutral-400";
 
-/** Closed means unmounted, so the box is empty again the next time it opens. */
+/** The layout mounts this only while it is open, so the box is empty each time it opens. */
 export function CommandPalette({ open, onClose }: { open: boolean; onClose(): void }) {
   const [query, setQuery] = useState("");
   const dialog = useRef<HTMLDialogElement | null>(null);
@@ -52,12 +52,11 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose(): vo
       }}
       className="fixed top-[10vh] left-1/2 m-0 w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 rounded-lg border border-neutral-200 bg-white p-0 text-neutral-900 backdrop:bg-black/50 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100"
     >
-      <Command shouldFilter={false} loop label="Search" className="p-2">
+      <Command shouldFilter={false} loop label="Search knowledge, categories, tags and pages" className="p-2">
         <Command.Input
           value={query}
           onValueChange={setQuery}
           placeholder="Search…"
-          aria-label="Search knowledge, categories, tags and pages"
           className="mb-2 block w-full rounded border border-neutral-300 bg-white px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-950"
         />
         <Command.List className="max-h-[60vh] overflow-y-auto">

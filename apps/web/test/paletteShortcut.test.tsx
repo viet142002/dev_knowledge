@@ -67,4 +67,54 @@ describe("mở command palette", () => {
     await waitFor(() => expect(router.state.location.pathname).toBe("/favorites"));
     await waitFor(() => expect(palette()).toBeNull());
   });
+  it("mở lại thì ô nhập rỗng, kể cả sau khi chọn một dòng", async () => {
+    stub();
+    renderAt("/");
+    await screen.findByRole("heading", { name: "DevSpace" });
+    fireEvent.click(trigger());
+    fireEvent.change(await screen.findByRole("combobox"), { target: { value: "debounce" } });
+    fireEvent(screen.getByRole("dialog", { name: "Search" }), new Event("close"));
+    await waitFor(() => expect(palette()).toBeNull());
+    fireEvent.click(trigger());
+    expect((await screen.findByRole("combobox") as HTMLInputElement).value).toBe("");
+  });
+  it("đóng bằng Ctrl+K lần nữa: focus về phần tử đã mở nó", async () => {
+    stub();
+    renderAt("/");
+    await screen.findByRole("heading", { name: "DevSpace" });
+    trigger().focus();
+    press({ key: "k", ctrlKey: true });
+    await screen.findByRole("dialog", { name: "Search" });
+    press({ key: "k", ctrlKey: true });
+    await waitFor(() => expect(palette()).toBeNull());
+    expect(document.activeElement).toBe(trigger());
+  });
+  it("bấm chuột (trình duyệt không focus nút) rồi đóng: focus vẫn về nút", async () => {
+    stub();
+    renderAt("/");
+    await screen.findByRole("heading", { name: "DevSpace" });
+    fireEvent.click(trigger());
+    fireEvent(await screen.findByRole("dialog", { name: "Search" }), new Event("close"));
+    await waitFor(() => expect(palette()).toBeNull());
+    expect(document.activeElement).toBe(trigger());
+  });
+  it("giữ phím (repeat), đang gõ IME, hoặc phím đã bị xử lý thì không mở", async () => {
+    stub();
+    renderAt("/");
+    await screen.findByRole("heading", { name: "DevSpace" });
+    expect(press({ key: "k", ctrlKey: true, repeat: true }).defaultPrevented).toBe(false);
+    expect(press({ key: "k", ctrlKey: true, isComposing: true }).defaultPrevented).toBe(false);
+    const handled = new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true, cancelable: true });
+    document.body.addEventListener("keydown", (event) => event.preventDefault(), { once: true });
+    act(() => void document.body.dispatchEvent(handled));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(palette()).toBeNull();
+  });
+  it("ô nhập có tên truy cập đúng", async () => {
+    stub();
+    renderAt("/");
+    await screen.findByRole("heading", { name: "DevSpace" });
+    fireEvent.click(trigger());
+    expect(await screen.findByRole("combobox", { name: "Search knowledge, categories, tags and pages" })).toBeTruthy();
+  });
 });

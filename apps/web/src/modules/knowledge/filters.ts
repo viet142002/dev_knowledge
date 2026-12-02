@@ -1,4 +1,4 @@
-import { KNOWLEDGE_TYPES, PROGRAMMING_LANGUAGES, type KnowledgeType, type ProgrammingLanguage } from "@devspace/shared";
+import { KNOWLEDGE_TYPES, normalizeText, PROGRAMMING_LANGUAGES, type KnowledgeType, type ProgrammingLanguage } from "@devspace/shared";
 
 export const SORTS = { published: "Newest", updated: "Recently updated", title: "Title" } as const;
 type Sort = keyof typeof SORTS;
@@ -23,8 +23,10 @@ const MAX_QUERY = 200;
 export function readFilters(params: URLSearchParams): ListFilters {
   const category = params.get("category") ?? "";
   const page = Number(params.get("page") ?? 1);
+  // The server ignores a q with nothing to search for, so the page must not claim to be a search.
+  const q = params.get("q")?.trim().slice(0, MAX_QUERY) ?? "";
   return {
-    q: params.get("q")?.trim().slice(0, MAX_QUERY) || undefined,
+    q: normalizeText(q) === "" ? undefined : q,
     type: KNOWLEDGE_TYPES.find((value) => value === params.get("type")),
     category: isSlug(category) ? category : undefined,
     tags: [...new Set(params.getAll("tag").filter(isSlug))].slice(0, MAX_TAGS),

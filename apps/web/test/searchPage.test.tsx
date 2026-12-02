@@ -69,4 +69,11 @@ describe("trang kết quả tìm kiếm", () => {
     submit(`a&b #c 100% "x"`);
     await waitFor(() => expect(sent(server).get("q")).toBe(`a&b #c 100% "x"`));
   });
+  it("q chỉ có dấu câu bị bỏ: không gửi, không ghi xếp theo độ liên quan", async () => {
+    const { server } = open("/knowledge?q=%3F!");
+    await within(screen.getByRole("main")).findByRole("link", { name: "Hello" });
+    expect(sent(server).has("q")).toBe(false);
+    expect(screen.queryByText("Sorted by relevance")).toBeNull();
+    expect(screen.getByRole("combobox", { name: "Sort" })).toBeTruthy();
+  });
 });

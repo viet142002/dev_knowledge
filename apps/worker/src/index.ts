@@ -1,19 +1,32 @@
 import { DomainError } from "@devspace/core";
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { authRoutes } from "./auth/routes";
 import { requireOwner } from "./auth/session";
 import { apiError, domainError } from "./http/errors";
-import { checkOrigin, noStore, withCsp } from "./http/security";
+import { appOrigin, checkOrigin, noStore, withCsp } from "./http/security";
 import { adminKnowledgeRoutes } from "./routes/adminKnowledge";
 import { adminSearchRoutes } from "./routes/adminSearch";
 import { adminTaxonomyRoutes } from "./routes/adminTaxonomy";
 import { publicRoutes } from "./routes/public";
+import { resolvePageMeta } from "./seo/pageMeta";
+import { applyMeta } from "./seo/rewrite";
 
 // Room for 100 KB of Markdown even when JSON escaping expands it six times.
 const MAX_BODY_BYTES = 768 * 1024;
 
 const app = new Hono<{ Bindings: Env }>();
+
+async function pageMeta(c: Context<{ Bindings: Env }>) {
+  if (c.req.method !== "GET" && c.req.method !== "HEAD") return null;
+  try {
+    return await resolvePageMeta(c.env.DB, appOrigin(c.env), new URL(c.req.url));
+  } catch (error) {
+    // The page still works without its meta, so a database failure must not take the page down.
+    console.error(error);
+    return null;
+  }
+}
 
 app.onError((err, c) => {
   if (err instanceof DomainError) return domainError(c, err);
@@ -37,6 +50,14 @@ app.route("/api/v1/admin", adminSearchRoutes);
 app.route("/api/v1", publicRoutes);
 // "/api/*" also matches "/api" itself, but not "/apiary".
 app.all("/api/*", (c) => apiError(c, 404, "not_found", "Not found"));
-app.all("*", async (c) => withCsp(await c.env.ASSETS.fetch(c.req.raw)));
+app.all("*", async (c) => {
+  const meta = await pageMeta(c);
+  if (!meta) return withCsp(await c.env.ASSETS.fetch(c.req.raw));
+  // The shell is the same for every page, so a "not modified" answer for one page must not reach another.
+  const headers = new Headers(c.req.raw.headers);
+  headers.delete("if-none-match");
+  headers.delete("if-modified-since");
+  return withCsp(applyMeta(await c.env.ASSETS.fetch(new Request(c.req.raw, { headers })), meta));
+});
 
 export default app;

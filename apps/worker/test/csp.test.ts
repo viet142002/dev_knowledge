@@ -15,7 +15,8 @@ describe("CSP", () => {
     const res = await serve(path, "text/html; charset=utf-8", status);
     expect(res.headers.get("content-security-policy")).toBe(POLICY);
     expect(res.status).toBe(status);
-    expect(res.headers.get("etag")).toBe("abc");
+    // Pages that get their own meta lose the shell's validator (see seoPages.test.ts).
+    expect(res.headers.get("etag")).toBe(path === "/missing" ? "abc" : null);
     expect(await res.text()).toBe("body");
   });
   it.each(["text/javascript", "image/svg+xml", "application/json"])("không gắn cho %s", async (type) => {

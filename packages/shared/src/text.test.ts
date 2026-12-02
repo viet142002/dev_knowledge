@@ -1,5 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { foldText, slugify } from "./text";
+import { foldText, normalizeText, slugify } from "./text";
+
+describe("normalizeText", () => {
+  it.each([
+    ["useDebounce", "usedebounce use debounce"],
+    ["HTMLParser", "htmlparser html parser"],
+    ["React Hooks: useState()", "react hooks usestate use state"],
+    ["Đường dẫn", "duong dan"],
+    ["http2", "http2"],
+    ["  ?! ", ""],
+    ["", ""],
+  ])("%j thành %j", (input, expected) => {
+    expect(normalizeText(input)).toBe(expected);
+  });
+  it("cho cùng kết quả với NFD và NFC", () => {
+    const title = "Quản Lý";
+    expect(normalizeText(title.normalize("NFD"))).toBe(normalizeText(title.normalize("NFC")));
+    expect(normalizeText(title.normalize("NFD"))).toBe("quan ly");
+  });
+});
 
 describe("foldText", () => {
   it("bỏ dấu và đổi đ thành d", () => {

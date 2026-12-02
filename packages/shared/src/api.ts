@@ -24,6 +24,7 @@ export const knowledgeFieldsSchema = z.object({
 
 const updatedAt = z.number().int().min(0);
 export const versionSchema = z.object({ updatedAt });
+export const reindexSchema = z.object({ cursor: z.string().min(1).max(100).nullable() });
 export const saveKnowledgeSchema = z.object({ updatedAt, fields: knowledgeFieldsSchema });
 export const publishKnowledgeSchema = z.object({ updatedAt, fields: knowledgeFieldsSchema.optional() });
 export const favoriteSchema = z.object({ isFavorite: z.boolean() });
@@ -51,6 +52,7 @@ export const publicListQuerySchema = z.object({
   category: slug.optional(),
   tag: z.array(slug).max(10).default([]),
   language: z.enum(PROGRAMMING_LANGUAGES).optional(),
+  q: z.string().max(200).optional(),
   favorite: z.enum(["true", "false"]).transform((value) => value === "true").optional(),
   sort: z.enum(["published", "updated", "title"]).default("published"),
   ...paging,
@@ -134,4 +136,10 @@ export interface Page<T> {
   page: number;
   pageSize: number;
   total: number;
+}
+
+export interface ReindexResult {
+  indexed: number;
+  /** Id to continue from, or null when every published item has been indexed. */
+  cursor: string | null;
 }

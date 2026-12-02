@@ -32,6 +32,16 @@ describe("api schema", () => {
     expect(s.publicListQuerySchema.parse({ page: "2", pageSize: "50", favorite: "false", tag: ["a"] }))
       .toMatchObject({ page: 2, pageSize: 50, favorite: false, tag: ["a"] });
   });
+  it("nhận q tới 200 ký tự", () => {
+    expect(s.publicListQuerySchema.parse({ q: "debounce" }).q).toBe("debounce");
+    expect(s.publicListQuerySchema.safeParse({ q: "a".repeat(201) }).success).toBe(false);
+  });
+  it("reindexSchema cần cursor là chuỗi không rỗng hoặc null", () => {
+    expect(s.reindexSchema.safeParse({ cursor: null }).success).toBe(true);
+    expect(s.reindexSchema.safeParse({ cursor: "a" }).success).toBe(true);
+    expect(s.reindexSchema.safeParse({}).success).toBe(false);
+    expect(s.reindexSchema.safeParse({ cursor: "" }).success).toBe(false);
+  });
   it.each([{ page: "0" }, { pageSize: "51" }, { page: "x" }, { sort: "views" }, { favorite: "yes" }])(
     "query %j bị từ chối", (query) => {
       expect(s.publicListQuerySchema.safeParse(query).success).toBe(false);

@@ -11,6 +11,7 @@ import { adminTaxonomyRoutes } from "./routes/adminTaxonomy";
 import { publicRoutes } from "./routes/public";
 import { resolvePageMeta } from "./seo/pageMeta";
 import { applyMeta } from "./seo/rewrite";
+import { robotsTxt, sitemapXml } from "./seo/sitemap";
 
 // Room for 100 KB of Markdown even when JSON escaping expands it six times.
 const MAX_BODY_BYTES = 768 * 1024;
@@ -50,6 +51,14 @@ app.route("/api/v1/admin", adminSearchRoutes);
 app.route("/api/v1", publicRoutes);
 // "/api/*" also matches "/api" itself, but not "/apiary".
 app.all("/api/*", (c) => apiError(c, 404, "not_found", "Not found"));
+const CACHE_SEO = "public, max-age=300";
+app.get("/sitemap.xml", async (c) =>
+  c.body(await sitemapXml(c.env.DB, appOrigin(c.env)), 200, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": CACHE_SEO,
+  }));
+app.get("/robots.txt", (c) =>
+  c.body(robotsTxt(appOrigin(c.env)), 200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": CACHE_SEO }));
 app.all("*", async (c) => {
   const meta = await pageMeta(c);
   if (!meta) return withCsp(await c.env.ASSETS.fetch(c.req.raw));

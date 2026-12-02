@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import type { AdminKnowledge, KnowledgeFields } from "@devspace/shared";
 import { beforeEach, describe, expect, it } from "vitest";
-import { admin, call, reset } from "./helpers";
+import { admin, call, ORIGIN, reset } from "./helpers";
 import { matchQuery } from "../src/repos/search";
 
 const fields = (patch: Partial<KnowledgeFields> = {}): KnowledgeFields => ({
@@ -151,5 +151,70 @@ describe("q trên danh sách public", () => {
   });
   it("q dài hơn 200 ký tự bị 400", async () => {
     expect((await call(`/api/v1/knowledge?q=${"a".repeat(201)}`)).status).toBe(400);
+  });
+});
+
+describe("POST /admin/search/reindex", () => {
+  const run = (sql: string, ...args: unknown[]) => env.DB.prepare(sql).bind(...args).run();
+  const seed = (id: string, patch: Record<string, unknown> = {}) => {
+    const row = { id, title: `Bài ${id}`, slug: id, summary: "", type: "note", content_markdown: "nội dung", language: null,
+      category_id: null, status: "published", is_favorite: 0, created_at: 1, updated_at: 1, published_at: 1, ...patch };
+    const keys = Object.keys(row);
+    return run(`INSERT INTO knowledge_items (${keys}) VALUES (${keys.map(() => "?")})`, ...Object.values(row));
+  };
+  const reindex = async (cursor: string | null) => {
+    const res = await admin("POST", "/search/reindex", { cursor });
+    expect(res.status).toBe(200);
+    return (await res.json()) as { indexed: number; cursor: string | null };
+  };
+  const ids = async () => (await indexed()).map((row) => row.id);
+
+  it("dựng lại từ đầu: thêm bài chưa index, bỏ dòng mồ côi, bỏ bản nháp", async () => {
+    await seed("a");
+    await seed("b");
+    await seed("c");
+    await seed("d", { status: "draft", published_at: null });
+    await run("INSERT INTO knowledge_fts (knowledge_id, title, summary, body) VALUES ('ghost','ma','','')");
+    expect(await reindex(null)).toEqual({ indexed: 3, cursor: null });
+    expect(await ids()).toEqual(["a", "b", "c"]);
+    const res = await call("/api/v1/knowledge?q=bai");
+    expect(((await res.json()) as { total: number }).total).toBe(3);
+  });
+  it("25 bài: ba lượt 10, 10, 5 theo cursor", async () => {
+    for (let n = 0; n < 25; n++) await seed(`k${String(n).padStart(2, "0")}`);
+    const first = await reindex(null);
+    expect(first).toEqual({ indexed: 10, cursor: "k09" });
+    expect(await ids()).toHaveLength(10);
+    const second = await reindex(first.cursor);
+    expect(second).toEqual({ indexed: 10, cursor: "k19" });
+    expect(await ids()).toHaveLength(20);
+    expect(await reindex(second.cursor)).toEqual({ indexed: 5, cursor: null });
+    expect(await ids()).toHaveLength(25);
+  });
+  it("đúng 10 bài: lượt thứ hai trả indexed 0 và cursor null", async () => {
+    for (let n = 0; n < 10; n++) await seed(`k${n}`);
+    const first = await reindex(null);
+    expect(first.cursor).toBe("k9");
+    expect(await reindex(first.cursor)).toEqual({ indexed: 0, cursor: null });
+  });
+  it("gọi lại nhiều lần không nhân đôi dòng", async () => {
+    await seed("a");
+    await reindex(null);
+    await reindex(null);
+    expect(await ids()).toEqual(["a"]);
+  });
+  it.each([{}, { cursor: "" }, { cursor: 5 }])("body %j bị 400", async (body) => {
+    expect((await admin("POST", "/search/reindex", body)).status).toBe(400);
+  });
+  it("cần đăng nhập và Origin", async () => {
+    const json = { "Content-Type": "application/json" };
+    const body = JSON.stringify({ cursor: null });
+    expect((await call("/api/v1/admin/search/reindex", { method: "POST", headers: { ...json, Origin: ORIGIN }, body })).status).toBe(401);
+    const { createSession } = await import("../src/auth/session");
+    const token = await createSession(env.DB, Date.now());
+    const noOrigin = await call("/api/v1/admin/search/reindex", {
+      method: "POST", headers: { ...json, Cookie: `__Host-session=${token}` }, body,
+    });
+    expect(noOrigin.status).toBe(403);
   });
 });

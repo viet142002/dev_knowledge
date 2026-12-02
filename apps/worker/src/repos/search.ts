@@ -1,5 +1,5 @@
 import type { KnowledgeItem } from "@devspace/core";
-import { normalizeText } from "@devspace/shared";
+import { normalizeText, type ReindexResult } from "@devspace/shared";
 
 type Indexable = Pick<KnowledgeItem, "id" | "title" | "summary" | "contentMarkdown" | "status">;
 
@@ -33,4 +33,21 @@ export async function rankedIds(db: D1Database, match: string): Promise<string[]
      ORDER BY bm25(knowledge_fts, 0, 10, 5, 1), knowledge_id`,
   ).bind(match).all<{ id: string }>();
   return results.map((row) => row.id);
+}
+
+const REINDEX_BATCH = 10;
+
+/** Rebuilds the search rows of up to 10 published items after `cursor`; the first call (null) clears the table. */
+export async function reindexBatch(db: D1Database, cursor: string | null): Promise<ReindexResult> {
+  const { results } = await db.prepare(
+    `SELECT id, title, summary, content_markdown AS contentMarkdown FROM knowledge_items
+     WHERE status = 'published' AND id > ? ORDER BY id LIMIT ?`,
+  ).bind(cursor ?? "", REINDEX_BATCH).all<Omit<Indexable, "status">>();
+  const writes = [
+    ...(cursor === null ? [db.prepare("DELETE FROM knowledge_fts")] : []),
+    ...results.flatMap((item) => indexStatements(db, { ...item, status: "published" })),
+  ];
+  // D1 rejects an empty batch.
+  if (writes.length > 0) await db.batch(writes);
+  return { indexed: results.length, cursor: results.length === REINDEX_BATCH ? results.at(-1)!.id : null };
 }

@@ -6,6 +6,7 @@ import { requireOwner } from "./auth/session";
 import { apiError, domainError } from "./http/errors";
 import { checkOrigin, noStore, withCsp } from "./http/security";
 import { adminKnowledgeRoutes } from "./routes/adminKnowledge";
+import { adminSearchRoutes } from "./routes/adminSearch";
 import { adminTaxonomyRoutes } from "./routes/adminTaxonomy";
 import { publicRoutes } from "./routes/public";
 
@@ -32,6 +33,7 @@ app.use("/api/*", bodyLimit({
 app.route("/api/v1/auth", authRoutes);
 app.route("/api/v1/admin", adminTaxonomyRoutes);
 app.route("/api/v1/admin", adminKnowledgeRoutes);
+app.route("/api/v1/admin", adminSearchRoutes);
 app.route("/api/v1", publicRoutes);
 // "/api/*" also matches "/api" itself, but not "/apiary".
 app.all("/api/*", (c) => apiError(c, 404, "not_found", "Not found"));

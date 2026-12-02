@@ -5,7 +5,7 @@ import { Link } from "react-router";
 import { ErrorNotice } from "../../api/ErrorNotice";
 import { adminQueries } from "../../api/queries";
 import { adminService, type AdminListParams } from "../../api/services/admin";
-import { BUTTON } from "../../ui";
+import { BUTTON, BUTTON_PRIMARY } from "../../ui";
 import { useAuth } from "../auth/AuthProvider";
 
 const useList = (params: AdminListParams) => useQuery(adminQueries.list(params));
@@ -37,7 +37,7 @@ export function AdminPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">Admin</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Admin</h1>
       <div className="mt-4 space-y-4">
         <div className="flex flex-wrap items-center gap-3">
           <p>You are signed in.</p>
@@ -46,14 +46,16 @@ export function AdminPage() {
           </button>
         </div>
         {signOutFailed && (
-          <p role="alert" className="text-red-700 dark:text-red-400">
+          <p role="alert" className="text-danger">
             Sign out failed. Try again.
           </p>
         )}
         <ErrorNotice error={failed[0]?.error} onRetry={() => failed.forEach((query) => void query.refetch())} />
-        {published.data && <p>Published: {published.data.total}</p>}
-        {drafts.data && <p>Drafts: {drafts.data.total}</p>}
-        <Link to="/admin/knowledge/new" className={BUTTON}>
+        <div className="grid grid-cols-2 gap-3">
+          {published.data && <p className="enter rounded-lg border border-line p-4 text-lg font-semibold">Published: {published.data.total}</p>}
+          {drafts.data && <p className="enter rounded-lg border border-line p-4 text-lg font-semibold">Drafts: {drafts.data.total}</p>}
+        </div>
+        <Link to="/admin/knowledge/new" className={BUTTON_PRIMARY}>
           New article
         </Link>
         <div className="space-y-2">
@@ -66,10 +68,10 @@ export function AdminPage() {
         {recent.data && recent.data.items.length > 0 && (
           <section>
             <h2 className="text-lg font-semibold">Recently updated</h2>
-            <ul className="mt-2 space-y-1">
+            <ul className="enter mt-2 divide-y divide-line">
               {recent.data.items.map((item) => (
-                <li key={item.id}>
-                  <Link to={`/admin/knowledge/${item.id}`} className="underline">
+                <li key={item.id} className="py-2">
+                  <Link to={`/admin/knowledge/${item.id}`} className="break-words hover:text-accent">
                     {item.title}
                   </Link>
                 </li>

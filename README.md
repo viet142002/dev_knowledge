@@ -2,7 +2,7 @@
 
 Không gian làm việc cá nhân cho developer: thư viện kiến thức công khai và bộ công cụ chạy trong trình duyệt.
 
-Hiện ở giai đoạn 6/8 (tìm kiếm và SEO): ai cũng đọc được bài đã publish tại `/knowledge`, `/knowledge/<slug>` và `/favorites`; owner quản lý bài, category và tag tại `/admin`; đăng nhập owner bằng GitHub; layout, điều hướng và theme. Có ô tìm, command palette và SEO; chưa có tool.
+Hiện ở giai đoạn 6/8 (tìm kiếm và SEO): ai cũng đọc được bài đã publish tại `/knowledge`, `/knowledge/<slug>` và `/favorites`; trang giới thiệu ở `/about`; owner quản lý bài, category và tag tại `/admin`; đăng nhập owner bằng GitHub; layout, điều hướng và theme. Có ô tìm, command palette và SEO; chưa có tool.
 
 - Bài publish với slug `getting-started` hiện thành link "Getting Started" trong điều hướng Knowledge.
 - Icon của category chọn trong danh sách ở `apps/web/src/modules/knowledge/categoryIcons.ts`; tên khác thì không vẽ.
@@ -70,10 +70,10 @@ Endpoint `/admin/...` (bài, trạng thái, category, tag, `POST /admin/search/r
 
 ## SEO
 
-- Worker đặt `title`, description, canonical và Open Graph vào HTML của `/`, `/knowledge`, `/knowledge/<slug>` và `/tools` (bài dùng `seo_title`/`seo_description` nếu có). Xem thử: `curl -s http://localhost:8787/knowledge/<slug>`.
+- Worker đặt `title`, description, canonical và Open Graph vào HTML của `/`, `/about`, `/knowledge`, `/knowledge/<slug>` và `/tools` (bài dùng `seo_title`/`seo_description` nếu có). Xem thử: `curl -s http://localhost:8787/knowledge/<slug>`.
 - Slug không tồn tại hoặc chưa publish: trang SPA với status 404 và `noindex`. `/admin`, `/settings` và `/knowledge?q=` cũng `noindex`. Mọi response `/api/*` gửi `X-Robots-Tag: noindex`.
-- `/sitemap.xml` liệt kê trang chủ, `/knowledge` và bài đã publish; `/robots.txt` cho phép crawl và trỏ tới sitemap. URL tuyệt đối lấy từ `APP_ORIGIN`, nên đặt đúng giá trị khi deploy.
-- Trang có meta (`/`, `/knowledge`, `/knowledge/<slug>`, `/tools`, `/admin`, `/settings`) luôn `no-cache` và không có ETag, vì cùng một shell phục vụ mọi trang; trang khác giữ header của shell. Cache 60 giây chỉ áp dụng cho API public.
+- `/sitemap.xml` liệt kê trang chủ, `/about`, `/knowledge` và bài đã publish; `/robots.txt` cho phép crawl và trỏ tới sitemap. URL tuyệt đối lấy từ `APP_ORIGIN`, nên đặt đúng giá trị khi deploy.
+- Trang có meta (`/`, `/about`, `/knowledge`, `/knowledge/<slug>`, `/tools`, `/admin`, `/settings`) luôn `no-cache` và không có ETag, vì cùng một shell phục vụ mọi trang; trang khác giữ header của shell. Cache 60 giây chỉ áp dụng cho API public.
 - Giới hạn đã chấp nhận: bot mạng xã hội thấy meta, nội dung bài chỉ có sau khi chạy JavaScript. Tool và `/tools/<slug>` vào meta và sitemap ở giai đoạn 7.
 
 ## Kiểm tra

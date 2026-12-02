@@ -1,12 +1,13 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Search } from "lucide-react";
-import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
-import { Link, Outlet, ScrollRestoration } from "react-router";
+import { Component, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Link, Outlet, ScrollRestoration, useLocation } from "react-router";
 import { AuthProvider } from "../modules/auth/AuthProvider";
 import { Breadcrumbs, useCrumbs } from "./Breadcrumbs";
 import { MobileNav } from "./MobileNav";
 import { NavLinks } from "./NavLinks";
 import { PageHeaderContext, type PageHeader } from "./pageHeader";
+import { ThemeButton } from "./ThemeButton";
 
 // Loaded the first time it opens: cmdk stays out of the bundle every visitor downloads.
 const loadPalette = () =>
@@ -80,6 +81,12 @@ export function AppLayout() {
   const routeCrumbs = useCrumbs();
   const crumbs = header?.crumbs ?? routeCrumbs;
   const title = header?.documentTitle ?? crumbs.at(-1)?.title;
+  const { pathname } = useLocation();
+  const content = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    content.current?.animate?.([{ opacity: 0, translate: "0 8px" }, { opacity: 1, translate: "0 0" }], { duration: 200, easing: "ease-out" });
+  }, [pathname]);
   useEffect(() => {
     document.title = title ? `${title} · DevSpace` : "DevSpace";
   }, [title]);
@@ -89,11 +96,11 @@ export function AppLayout() {
       <AuthProvider>
         <a
           href="#content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10 focus:rounded focus:bg-neutral-900 focus:px-3 focus:py-2 focus:text-white dark:focus:bg-neutral-100 dark:focus:text-neutral-900"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-30 focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-on-accent"
         >
           Skip to content
         </a>
-        <header className="flex h-14 items-center gap-3 border-b border-neutral-200 px-4 dark:border-neutral-800">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-canvas px-4">
           <MobileNav />
           <Link to="/" className="font-semibold">
             DevSpace
@@ -102,15 +109,16 @@ export function AppLayout() {
             type="button"
             aria-label="Open search"
             onClick={(event) => openPalette(event.currentTarget)}
-            className="ml-auto flex items-center gap-2 rounded border border-neutral-300 px-3 py-1.5 text-sm hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-900"
+            className="ml-auto flex items-center gap-2 rounded-md border border-control px-3 py-1.5 text-sm hover:bg-surface"
           >
             <Search aria-hidden="true" size={16} />
             <span aria-hidden="true" className="hidden sm:inline">Search</span>
-            <kbd aria-hidden="true" className="hidden text-xs text-neutral-600 sm:inline dark:text-neutral-400">{SHORTCUT}</kbd>
+            <kbd aria-hidden="true" className="hidden text-xs text-muted sm:inline">{SHORTCUT}</kbd>
           </button>
+          <ThemeButton />
         </header>
         {paletteFailed && (
-          <div role="alert" className="flex items-center gap-3 border-b border-neutral-200 px-4 py-2 text-sm text-red-700 dark:border-neutral-800 dark:text-red-400">
+          <div role="alert" className="flex items-center gap-3 border-b border-line px-4 py-2 text-sm text-danger">
             <p>Search could not be loaded. Check your connection and try again.</p>
             <button type="button" onClick={() => setPaletteFailed(false)} className="underline">
               Dismiss
@@ -131,11 +139,11 @@ export function AppLayout() {
           </PaletteBoundary>
         )}
         <div className="flex">
-          <aside className="hidden w-56 shrink-0 border-r border-neutral-200 p-3 md:block md:min-h-[calc(100dvh-3.5rem)] dark:border-neutral-800">
+          <aside className="hidden w-56 shrink-0 overflow-y-auto border-r border-line bg-surface p-3 md:sticky md:top-14 md:block md:h-[calc(100dvh-3.5rem)] md:self-start">
             <NavLinks />
           </aside>
           <main id="content" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 md:px-8">
-            <div className="mx-auto max-w-3xl xl:has-[[data-wide]]:max-w-5xl">
+            <div ref={content} className="mx-auto max-w-3xl xl:has-[[data-wide]]:max-w-5xl">
               <Breadcrumbs crumbs={crumbs} />
               <PageHeaderContext value={setHeader}>
                 <Outlet />

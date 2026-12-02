@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { ErrorNotice } from "../../api/ErrorNotice";
 import { publicQueries } from "../../api/queries";
 import type { ListParams } from "../../api/services/knowledge";
-import { formatDate, Pagination } from "../../ui";
+import { CHIP, CHIP_LINK, displayName, formatDate, Loading, Pagination } from "../../ui";
 import { useCategories } from "./taxonomy";
 
 /** One page of published articles. `params` are the filters sent to the API. */
@@ -14,29 +14,29 @@ export function KnowledgeList({ params, emptyText, onPage }: { params: ListParam
   return (
     <div className="space-y-4">
       <ErrorNotice error={list.error} onRetry={() => void list.refetch()} />
-      {list.isPending && <p>Loading…</p>}
+      {list.isPending && <Loading />}
       {list.data && (
         <>
           {list.data.items.length === 0 && <p>{emptyText}</p>}
-          <ul className="divide-y divide-neutral-200 dark:divide-neutral-800">
+          <ul className="enter divide-y divide-line">
             {list.data.items.map((item) => {
               const category = categories.data?.find(({ id }) => id === item.categoryId);
               return (
                 <li key={item.id} className="space-y-1 py-3">
-                  <Link to={`/knowledge/${item.slug}`} className="font-medium break-words underline">
+                  <Link to={`/knowledge/${item.slug}`} className="font-medium break-words hover:text-accent">
                     {item.title}
                   </Link>
                   {item.summary && <p className="text-sm break-words">{item.summary}</p>}
-                  <p className="flex flex-wrap gap-x-3 text-sm text-neutral-600 dark:text-neutral-400">
-                    <span>{item.type}</span>
-                    {item.language && <span>{item.language}</span>}
+                  <p className="flex flex-wrap items-center gap-2 pt-1 text-xs text-muted">
+                    <span className={CHIP}>{displayName(item.type)}</span>
+                    {item.language && <span className={CHIP}>{displayName(item.language)}</span>}
                     {category && (
-                      <Link to={`/knowledge?category=${category.slug}`} className="underline">
+                      <Link to={`/knowledge?category=${category.slug}`} className={CHIP_LINK}>
                         {category.name}
                       </Link>
                     )}
                     {item.tags.map((tag) => (
-                      <Link key={tag.id} to={`/knowledge?tag=${tag.slug}`} className="underline">
+                      <Link key={tag.id} to={`/knowledge?tag=${tag.slug}`} className={CHIP_LINK}>
                         {tag.name}
                       </Link>
                     ))}

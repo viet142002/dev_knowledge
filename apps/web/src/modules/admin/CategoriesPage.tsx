@@ -3,7 +3,7 @@ import { useId, useState, type FormEvent } from "react";
 import { ErrorNotice } from "../../api/ErrorNotice";
 import { ApiError } from "../../api/httpClient";
 import { adminService } from "../../api/services/admin";
-import { BUTTON, Field } from "../../ui";
+import { BUTTON, BUTTON_DANGER, BUTTON_PRIMARY, Field, Loading } from "../../ui";
 import { CATEGORY_ICONS } from "../knowledge/categoryIcons";
 import { categoryTree, useCategories } from "../knowledge/taxonomy";
 import { useTaxonomyWrite } from "./useTaxonomyWrite";
@@ -67,13 +67,13 @@ export function CategoriesPage() {
     <ul className="space-y-2">
       {siblings.map((category, index) => {
         const children = all.filter((child) => child.parentId === category.id);
-        const action = (label: string, text: string, onClick: () => void, disabled = false) => (
+        const action = (label: string, text: string, onClick: () => void, disabled = false, style = BUTTON) => (
           <button
             type="button"
             aria-label={label}
             disabled={write.busy || disabled}
             onClick={onClick}
-            className={BUTTON}
+            className={style}
           >
             {text}
           </button>
@@ -83,7 +83,7 @@ export function CategoriesPage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0">
                 <p className="font-medium break-words">{category.name}</p>
-                <p className="text-sm break-words text-neutral-600 dark:text-neutral-400">
+                <p className="text-sm break-words text-muted">
                   {category.slug}
                   {category.description && ` — ${category.description}`}
                 </p>
@@ -92,7 +92,7 @@ export function CategoriesPage() {
                 {action(`Move ${category.name} up`, "↑", () => move(siblings, index, index - 1), index === 0)}
                 {action(`Move ${category.name} down`, "↓", () => move(siblings, index, index + 1), index === siblings.length - 1)}
                 {action(`Edit ${category.name}`, "Edit", () => edit(category))}
-                {action(`Delete ${category.name}`, "Delete", () => remove(category))}
+                {action(`Delete ${category.name}`, "Delete", () => remove(category), false, BUTTON_DANGER)}
               </div>
             </div>
             {children.length > 0 && <div className="pl-4">{list(children)}</div>}
@@ -119,11 +119,11 @@ export function CategoriesPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">Categories</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Categories</h1>
       <div className="mt-4 space-y-6">
         <ErrorNotice error={categories.error} onRetry={() => void categories.refetch()} />
         <ErrorNotice error={write.error} />
-        {categories.isPending && <p>Loading…</p>}
+        {categories.isPending && <Loading />}
         {categories.data && (roots.length === 0 ? <p>No categories yet.</p> : list(roots))}
         <form key={editing?.id ?? `new-${formVersion}`} onSubmit={submit} className="space-y-3">
           <h2 className="text-lg font-semibold">{editing ? "Edit category" : "New category"}</h2>
@@ -151,7 +151,7 @@ export function CategoriesPage() {
             ))}
           </datalist>
           <div className="flex gap-2">
-            <button type="submit" disabled={write.busy} className={BUTTON}>
+            <button type="submit" disabled={write.busy} className={BUTTON_PRIMARY}>
               {editing ? "Save category" : "Create category"}
             </button>
             {editing && (

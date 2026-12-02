@@ -1,5 +1,5 @@
 export const SITE = "DevSpace";
-export const DEFAULT_DESCRIPTION = "A developer knowledge library and browser tools.";
+export const DEFAULT_DESCRIPTION = "A personal library of developer knowledge.";
 const MAX_SLUG = 200;
 
 export interface PageMeta {
@@ -38,6 +38,7 @@ export async function resolvePageMeta(db: D1Database, origin: string, url: URL):
   const lower = path.toLowerCase();
 
   if (lower === "/") return page(origin, "/", SITE);
+  if (lower === "/about") return page(origin, "/about", `About · ${SITE}`);
   if (lower === "/knowledge") {
     return page(origin, "/knowledge", `Knowledge · ${SITE}`, { noindex: url.searchParams.has("q") });
   }

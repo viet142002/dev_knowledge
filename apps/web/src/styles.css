@@ -3,15 +3,67 @@
 /* Dark mode follows the class set by public/theme.js, not only the OS setting. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+:root {
+  --canvas: #ffffff;
+  --surface: #f7f7f8;
+  --line: #e4e4e7;
+  --control: #8a8a94;
+  --fg: #18181b;
+  --muted: #52525b;
+  --accent: #2563eb;
+  --on-accent: #ffffff;
+  --danger: #b91c1c;
+}
+.dark {
+  --canvas: #0f0f11;
+  --surface: #18181b;
+  --line: #27272a;
+  --control: #71717a;
+  --fg: #ededef;
+  --muted: #a1a1aa;
+  --accent: #60a5fa;
+  --on-accent: #0f0f11;
+  --danger: #f87171;
+}
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+}
+
 @layer base {
+  html {
+    /* Anchors and focused elements stop below the sticky header. */
+    scroll-padding-top: 4.5rem;
+  }
   body {
-    @apply bg-white text-neutral-900 antialiased dark:bg-neutral-950 dark:text-neutral-100;
+    @apply bg-canvas text-fg antialiased;
+  }
+  a,
+  button,
+  summary,
+  input,
+  select,
+  textarea {
+    transition-property: color, background-color, border-color, opacity, transform;
+    transition-duration: 150ms;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 }
 
 /* Rendered Markdown: Tailwind resets headings and lists, so they are styled here. */
 @layer components {
   .markdown {
+    max-width: 72ch;
     line-height: 1.7;
     overflow-wrap: anywhere;
   }
@@ -33,10 +85,10 @@
     @apply text-lg;
   }
   .markdown-anchor {
-    @apply ml-2 text-neutral-500 no-underline;
+    @apply ml-2 text-muted no-underline;
   }
   .markdown a:not(.markdown-anchor) {
-    @apply underline;
+    @apply text-accent underline;
   }
   .markdown ul {
     list-style: disc;
@@ -51,13 +103,17 @@
     margin-left: -1.25rem;
   }
   .markdown blockquote {
-    @apply border-l-4 border-neutral-300 pl-4 text-neutral-600 dark:border-neutral-700 dark:text-neutral-400;
+    @apply border-l-4 border-line pl-4 text-muted;
   }
   .markdown :not(pre) > code {
-    @apply rounded bg-neutral-100 px-1 py-0.5 font-mono text-sm dark:bg-neutral-900;
+    @apply rounded bg-surface px-1 py-0.5 font-mono text-sm;
+  }
+  .markdown .code-block pre {
+    margin: 0;
+    @apply rounded-none border-0;
   }
   .markdown pre {
-    @apply overflow-x-auto rounded border border-neutral-200 bg-neutral-50 p-3 font-mono text-sm dark:border-neutral-800 dark:bg-neutral-900;
+    @apply overflow-x-auto rounded-lg border border-line bg-surface p-3 font-mono text-sm;
     overflow-wrap: normal;
   }
   .markdown pre span {
@@ -74,25 +130,74 @@
     overflow-wrap: normal;
   }
   .markdown :is(th, td) {
-    @apply border border-neutral-300 px-3 py-1.5 dark:border-neutral-700;
+    @apply border border-line px-3 py-1.5;
   }
   .markdown img {
     max-width: 100%;
   }
   .markdown hr {
-    @apply border-neutral-300 dark:border-neutral-700;
+    @apply border-line;
   }
 }
 
 @layer components {
   .markdown-editor .cm-editor {
-    @apply rounded border border-neutral-300 bg-white text-sm dark:border-neutral-700 dark:bg-neutral-950;
+    @apply rounded-md border border-control bg-canvas text-sm;
   }
   .markdown-editor .cm-editor:has([aria-invalid="true"]) {
-    @apply border-red-600;
+    @apply border-danger;
   }
+}
+/* Unlayered, to win over CodeMirror's own faint focus outline. */
+.markdown-editor .cm-editor.cm-focused {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 /* Unlayered, to win over CodeMirror's light-theme colours; weight and italics stay. */
 .dark .markdown-editor .cm-line span {
   color: inherit !important;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes slide-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@layer components {
+  /* "backwards" so nothing keeps a transform (and a stacking context) once it has arrived. */
+  .enter {
+    animation: fade-up 250ms ease-out backwards;
+  }
+  dialog[open] {
+    animation: fade-up 180ms ease-out;
+  }
+  dialog.drawer[open] {
+    animation: slide-in 200ms ease-out;
+  }
+  dialog[open]::backdrop {
+    animation: fade 200ms ease-out;
+  }
+  details[open] > :not(summary) {
+    animation: fade-up 180ms ease-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
 }

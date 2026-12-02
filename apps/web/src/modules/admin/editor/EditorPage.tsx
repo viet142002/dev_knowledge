@@ -21,7 +21,7 @@ export function EditorPage() {
   if (item.error instanceof ApiError && item.error.status === 404) {
     return (
       <>
-        <h1 className="text-2xl font-semibold">Article not found</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Article not found</h1>
         <Link to="/admin/knowledge" className="mt-4 inline-block underline">
           Back to articles
         </Link>

@@ -21,8 +21,8 @@ export function KnowledgeNav({ onNavigate }: { onNavigate?: () => void }) {
         onClick={onNavigate}
         aria-current={current ? "page" : undefined}
         style={{ paddingLeft: `${0.75 + depth * 0.75}rem` }}
-        className={`flex items-center gap-2 rounded py-1.5 pr-3 break-words hover:bg-neutral-100 dark:hover:bg-neutral-900 ${
-          current ? "bg-neutral-100 font-medium dark:bg-neutral-900" : "text-neutral-600 dark:text-neutral-400"
+        className={`flex items-center gap-2 rounded py-1.5 pr-3 break-words hover:bg-line ${
+          current ? "bg-line font-medium" : "text-muted"
         }`}
       >
         {content}
@@ -31,7 +31,7 @@ export function KnowledgeNav({ onNavigate }: { onNavigate?: () => void }) {
   );
 
   return (
-    <nav aria-label="Knowledge" className="mt-3 space-y-2 border-t border-neutral-200 pt-3 text-sm dark:border-neutral-800">
+    <nav aria-label="Knowledge" className="mt-3 space-y-2 border-t border-line pt-3 text-sm">
       <ul>
         {start.isSuccess &&
           item("start", "/knowledge/getting-started", pathname === "/knowledge/getting-started", "Getting Started")}

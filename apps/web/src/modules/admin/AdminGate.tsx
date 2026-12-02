@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { NavLink, Outlet } from "react-router";
 import { endpoints } from "../../api/endpoints";
-import { BUTTON } from "../../ui";
+import { BUTTON, Loading } from "../../ui";
 import { useAuth } from "../auth/AuthProvider";
 
 const LINKS = [
@@ -18,7 +18,7 @@ export function AdminGate() {
   if (status !== "signedIn") {
     return (
       <>
-        <h1 className="text-2xl font-semibold">Admin</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Admin</h1>
         <div className="mt-4 space-y-3">
           {status === "loading" && <p>Checking sign-in…</p>}
           {status === "signedOut" && (
@@ -50,7 +50,7 @@ export function AdminGate() {
                 to={to}
                 end={to === "/admin"}
                 className={({ isActive }) =>
-                  `${BUTTON} ${isActive ? "bg-neutral-100 font-medium dark:bg-neutral-900" : ""}`
+                  `${BUTTON} ${isActive ? "bg-surface font-medium" : ""}`
                 }
               >
                 {label}
@@ -59,7 +59,7 @@ export function AdminGate() {
           ))}
         </ul>
       </nav>
-      <Suspense fallback={<p>Loading…</p>}>
+      <Suspense fallback={<Loading />}>
         <Outlet />
       </Suspense>
     </>

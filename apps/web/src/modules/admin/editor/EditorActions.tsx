@@ -1,5 +1,6 @@
 import type { AdminKnowledge } from "@devspace/shared";
-import { BUTTON } from "../../../ui";
+import { Star } from "lucide-react";
+import { BUTTON, BUTTON_DANGER, CHIP } from "../../../ui";
 
 interface Props {
   meta: AdminKnowledge;
@@ -30,16 +31,16 @@ export function EditorActions({ meta, dirty, busy, onPublish, onUnpublish, onDis
           Discard changes
         </button>
       )}
-      <button type="button" disabled={busy} onClick={onDelete} className={BUTTON}>
+      <button type="button" disabled={busy} onClick={onDelete} className={BUTTON_DANGER}>
         Delete
       </button>
       <button type="button" aria-pressed={meta.isFavorite} disabled={busy} onClick={onFavorite} className={BUTTON}>
-        <span aria-hidden="true">{meta.isFavorite ? "★ " : "☆ "}</span>
+        <Star aria-hidden="true" size={14} className={`mr-1 inline align-[-2px] ${meta.isFavorite ? "fill-current text-accent" : ""}`} />
         Favorite
       </button>
-      <p className="flex basis-full flex-wrap gap-x-3 text-sm text-neutral-600 dark:text-neutral-400">
-        <span>{published ? "Published" : "Draft"}</span>
-        {meta.hasDraft && <span>Unpublished changes</span>}
+      <p className="flex basis-full flex-wrap gap-2 text-xs text-muted">
+        <span className={CHIP}>{published ? "Published" : "Draft"}</span>
+        {meta.hasDraft && <span className={CHIP}>Unpublished changes</span>}
         {published && dirty && <span>Save before unpublishing.</span>}
       </p>
     </>

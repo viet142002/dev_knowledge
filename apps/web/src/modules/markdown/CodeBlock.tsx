@@ -1,5 +1,4 @@
 import { Fragment, useEffect, useState, type CSSProperties } from "react";
-import { BUTTON } from "../../ui";
 import { highlight, resolveLanguage, type Token } from "./highlight";
 
 export function CodeBlock({ code, language }: { code: string; language: string | null }) {
@@ -33,15 +32,15 @@ export function CodeBlock({ code, language }: { code: string; language: string |
   };
 
   return (
-    <div>
-      <div className="flex items-center justify-end gap-2 text-sm text-neutral-600 dark:text-neutral-400">
+    <div className="code-block overflow-hidden rounded-lg border border-line">
+      <div className="flex items-center justify-end gap-2 border-b border-line bg-surface py-1 pr-1 pl-3 text-xs text-muted">
         {language && <span className="mr-auto">{language}</span>}
         <span role="status">{status}</span>
-        <button type="button" onClick={copy} className={BUTTON}>
+        <button type="button" onClick={copy} className="rounded-md px-3 py-1.5 hover:bg-line hover:text-fg active:scale-[0.97]">
           Copy
         </button>
       </div>
-      <pre className="mt-1">
+      <pre>
         <code>
           {lines
             ? lines.map((line, row) => (

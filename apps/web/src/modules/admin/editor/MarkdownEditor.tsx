@@ -52,6 +52,8 @@ export function MarkdownEditor({ value, onChange, disabled, labelledBy, invalid,
           markdownLanguage,
           syntaxHighlighting(defaultHighlightStyle),
           EditorView.lineWrapping,
+          // The caret stays below the sticky header and editor bar.
+          EditorView.scrollMargins.of(() => ({ top: 136 })),
           theme,
           compartments.lock.of(lock(disabled)),
           compartments.attributes.of(attributes()),

@@ -8,7 +8,7 @@ export function FavoritesPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">Favorites</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Favorites</h1>
       <div className="mt-4">
         <KnowledgeList
           params={{ favorite: true, page }}

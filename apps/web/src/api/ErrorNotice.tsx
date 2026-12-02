@@ -19,7 +19,7 @@ function message(error: unknown): string {
 export function ErrorNotice({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   if (error === null || error === undefined) return null;
   return (
-    <div role="alert" className="space-y-2 text-sm text-red-700 dark:text-red-400">
+    <div role="alert" className="enter space-y-2 rounded-md border border-danger/40 bg-danger/5 p-3 text-sm text-danger">
       <p>{message(error)}</p>
       {error instanceof ApiError && error.status === 401 && (
         // A new tab, so whatever is typed here survives signing in again.

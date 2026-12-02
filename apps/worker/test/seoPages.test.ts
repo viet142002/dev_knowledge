@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { call, reset } from "./helpers";
 
-const SHELL = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>DevSpace</title></head><body><div id="root"></div></body></html>`;
+const SHELL = `<!doctype html><html lang="en"><head><meta name="description" content="shell"><meta charset="utf-8"><title>DevSpace</title></head><body><div id="root"></div></body></html>`;
 const POLICY = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self'";
 const run = (sql: string, ...args: unknown[]) => env.DB.prepare(sql).bind(...args).run();
 const item = (id: string, patch: Record<string, unknown> = {}) => {
@@ -50,7 +50,8 @@ describe("meta của trang public", () => {
     "%s có meta mặc định", async (path, title) => {
       const html = await (await get(path)).text();
       expect(html).toContain(title);
-      expect(html).toContain('content="A developer knowledge library and browser tools."');
+      expect(html).toContain('content="A personal library of developer knowledge."');
+      expect(html.match(/name="description"/g)).toHaveLength(1);
       expect(html).toContain('<meta property="og:type" content="website">');
     });
   it.each(["draft-slug", "was-live", "khong-co", "%E0%A4%A"])("slug %j: 404, noindex, shell còn nguyên", async (slug) => {

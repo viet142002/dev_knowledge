@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ErrorNotice } from "../../../api/ErrorNotice";
 import { ApiError } from "../../../api/httpClient";
 import { adminService } from "../../../api/services/admin";
-import { BUTTON, Field } from "../../../ui";
+import { BUTTON, BUTTON_PRIMARY, displayName, Field } from "../../../ui";
 import { categoryTree, useCategories, useTags } from "../../knowledge/taxonomy";
 import { ContentField } from "./ContentField";
 import { EditorActions } from "./EditorActions";
@@ -165,11 +165,11 @@ export function Editor({ initial }: { initial: AdminKnowledge | null }) {
   );
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-4">
-      <h1 className="text-2xl font-semibold">{initial ? "Edit article" : "New article"}</h1>
-      <div className="sticky top-0 z-1 space-y-2 bg-white py-2 dark:bg-neutral-950">
+    <form onSubmit={submit} noValidate className="space-y-4 [&_:is(input,select,textarea)]:scroll-mt-16">
+      <h1 className="text-3xl font-semibold tracking-tight">{initial ? "Edit article" : "New article"}</h1>
+      <div className="z-1 space-y-2 bg-canvas py-2 [@media(min-height:30rem)]:sticky [@media(min-height:30rem)]:top-14">
         <div className="flex flex-wrap items-center gap-2">
-          <button type="submit" disabled={write.isPending || (meta !== null && !dirty)} className={BUTTON}>
+          <button type="submit" disabled={write.isPending || (meta !== null && !dirty)} className={BUTTON_PRIMARY}>
             Save
           </button>
           {meta && <EditorActions meta={meta} dirty={dirty} busy={write.isPending} {...actions(meta)} />}
@@ -207,7 +207,7 @@ export function Editor({ initial }: { initial: AdminKnowledge | null }) {
             {(control) => (
               <select {...control} value={fields.type} onChange={(e) => set("type", e.target.value as KnowledgeFields["type"])}>
                 {KNOWLEDGE_TYPES.map((value) => (
-                  <option key={value}>{value}</option>
+                  <option key={value} value={value}>{displayName(value)}</option>
                 ))}
               </select>
             )}
@@ -221,7 +221,7 @@ export function Editor({ initial }: { initial: AdminKnowledge | null }) {
               >
                 <option value="">None</option>
                 {PROGRAMMING_LANGUAGES.map((value) => (
-                  <option key={value}>{value}</option>
+                  <option key={value} value={value}>{displayName(value)}</option>
                 ))}
               </select>
             )}
@@ -259,7 +259,7 @@ export function Editor({ initial }: { initial: AdminKnowledge | null }) {
             ))}
           </div>
           {errors.tagIds && (
-            <p id="tags-error" className="text-sm text-red-700 dark:text-red-400">
+            <p id="tags-error" className="text-sm text-danger">
               {errors.tagIds}
             </p>
           )}

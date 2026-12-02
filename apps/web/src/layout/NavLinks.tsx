@@ -26,8 +26,8 @@ export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
                 end={to === "/"}
                 onClick={onNavigate}
                 className={({ isActive }) =>
-                  `block rounded px-3 py-2 text-sm hover:bg-neutral-100 dark:hover:bg-neutral-900 ${
-                    isActive ? "bg-neutral-100 font-medium dark:bg-neutral-900" : "text-neutral-600 dark:text-neutral-400"
+                  `block rounded px-3 py-2 text-sm hover:bg-line ${
+                    isActive ? "bg-line font-medium" : "text-muted"
                   }`
                 }
               >

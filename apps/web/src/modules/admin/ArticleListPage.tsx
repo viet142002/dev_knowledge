@@ -1,4 +1,5 @@
 import { KNOWLEDGE_STATUSES, type AdminKnowledgeSummary } from "@devspace/shared";
+import { Star } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { FormEvent } from "react";
 import { Link, useSearchParams } from "react-router";
@@ -6,7 +7,7 @@ import { ErrorNotice } from "../../api/ErrorNotice";
 import { adminQueries } from "../../api/queries";
 import { keys } from "../../api/queryKeys";
 import { adminService } from "../../api/services/admin";
-import { BUTTON, formatDate, INPUT, Pagination } from "../../ui";
+import { BUTTON, BUTTON_PRIMARY, CHIP, displayName, formatDate, INPUT, Loading, Pagination } from "../../ui";
 
 const STATUS_LABEL = { draft: "Draft", published: "Published" };
 
@@ -46,8 +47,8 @@ export function ArticleListPage() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Articles</h1>
-        <Link to="/admin/knowledge/new" className={BUTTON}>
+        <h1 className="text-3xl font-semibold tracking-tight">Articles</h1>
+        <Link to="/admin/knowledge/new" className={BUTTON_PRIMARY}>
           New article
         </Link>
       </div>
@@ -77,21 +78,21 @@ export function ArticleListPage() {
       <div className="mt-4 space-y-4">
         <ErrorNotice error={list.error} onRetry={() => void list.refetch()} />
         <ErrorNotice error={favorite.error} />
-        {list.isPending && <p>Loading…</p>}
+        {list.isPending && <Loading />}
         {list.data && (
           <>
             {list.data.items.length === 0 && <p>No articles found.</p>}
-            <ul className="divide-y divide-neutral-200 dark:divide-neutral-800">
+            <ul className="enter divide-y divide-line">
               {list.data.items.map((item) => (
                 <li key={item.id} className="flex items-center justify-between gap-3 py-3">
                   <div className="min-w-0">
-                    <Link to={`/admin/knowledge/${item.id}`} className="font-medium break-words underline">
+                    <Link to={`/admin/knowledge/${item.id}`} className="font-medium break-words hover:text-accent">
                       {item.title}
                     </Link>
-                    <p className="flex flex-wrap gap-x-3 text-sm text-neutral-600 dark:text-neutral-400">
-                      <span>{item.type}</span>
-                      <span>{STATUS_LABEL[item.status]}</span>
-                      {item.hasDraft && <span>Unpublished changes</span>}
+                    <p className="flex flex-wrap items-center gap-2 pt-1 text-xs text-muted">
+                      <span className={CHIP}>{displayName(item.type)}</span>
+                      <span className={CHIP}>{STATUS_LABEL[item.status]}</span>
+                      {item.hasDraft && <span className={CHIP}>Unpublished changes</span>}
                       <span>{formatDate(item.updatedAt)}</span>
                     </p>
                   </div>
@@ -103,7 +104,7 @@ export function ArticleListPage() {
                     onClick={() => favorite.mutate(item)}
                     className={BUTTON}
                   >
-                    <span aria-hidden="true">{item.isFavorite ? "★" : "☆"}</span>
+                    <Star aria-hidden="true" size={16} className={item.isFavorite ? "fill-current text-accent" : ""} />
                   </button>
                 </li>
               ))}

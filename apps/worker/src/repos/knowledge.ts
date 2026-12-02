@@ -1,5 +1,6 @@
 import { DomainError, type KnowledgeItem, type KnowledgeRepository, type KnowledgeState } from "@devspace/core";
 import type { KnowledgeFields } from "@devspace/shared";
+import { indexStatements } from "./search";
 import { guardSlug } from "./taxonomy";
 
 const ITEM_COLUMNS = `id, title, slug, summary, type, content_markdown AS contentMarkdown, language,
@@ -34,6 +35,7 @@ export function knowledgeRepository(db: D1Database): KnowledgeRepository {
       item.categoryId, item.sourceUrl, item.status, item.isFavorite ? 1 : 0, item.seoTitle, item.seoDescription,
       item.createdAt, item.updatedAt, item.publishedAt,
     ),
+    ...indexStatements(db, item),
     statement("DELETE FROM knowledge_tags WHERE knowledge_id = ?", item.id),
     // A tag deleted since the use case checked it is skipped rather than failing the foreign key.
     statement(
@@ -99,7 +101,10 @@ export function knowledgeRepository(db: D1Database): KnowledgeRepository {
     },
     async delete(id, expectedUpdatedAt) {
       // The draft and tag links go with it (ON DELETE CASCADE).
-      await guarded(id, expectedUpdatedAt, [statement("DELETE FROM knowledge_items WHERE id = ?", id)]);
+      await guarded(id, expectedUpdatedAt, [
+        statement("DELETE FROM knowledge_fts WHERE knowledge_id = ?", id),
+        statement("DELETE FROM knowledge_items WHERE id = ?", id),
+      ]);
     },
     async setFavorite(id, isFavorite) {
       await statement("UPDATE knowledge_items SET is_favorite = ? WHERE id = ?", isFavorite ? 1 : 0, id).run();

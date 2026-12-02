@@ -18,7 +18,7 @@ export const call = (path: string, init: RequestInit = {}, patch: Partial<Env> =
 // Storage persists between tests of a file. RESTRICT on categories is checked row by row,
 // so detach children before deleting.
 export const reset = () => env.DB.batch([
-  "DELETE FROM knowledge_items", "UPDATE categories SET parent_id = NULL", "DELETE FROM categories",
+  "DELETE FROM knowledge_items", "DELETE FROM knowledge_fts", "UPDATE categories SET parent_id = NULL", "DELETE FROM categories",
   "DELETE FROM tags", "DELETE FROM sessions",
 ].map((sql) => env.DB.prepare(sql)));
 

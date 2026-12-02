@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers";
 import type { AdminKnowledge, KnowledgeFields } from "@devspace/shared";
 import { beforeEach, describe, expect, it } from "vitest";
 import { admin, call, ORIGIN, reset } from "./helpers";
+import { knowledgeRepository } from "../src/repos/knowledge";
 import { matchQuery } from "../src/repos/search";
 
 const fields = (patch: Partial<KnowledgeFields> = {}): KnowledgeFields => ({
@@ -73,6 +74,28 @@ describe("index theo bài published", () => {
     const before = await indexed();
     const res = await admin("POST", "/knowledge", fields());
     expect(res.status).toBe(409);
+    expect(await indexed()).toEqual(before);
+  });
+});
+
+describe("ghi bị từ chối ở repository", () => {
+  it("version cũ ném conflict và không đổi index", async () => {
+    const live = await publish(await create({ title: "Gốc" }));
+    const repo = knowledgeRepository(env.DB);
+    const state = (await repo.get(live.id))!;
+    const before = await indexed();
+    const next = { ...state, item: { ...state.item, title: "Mới", contentMarkdown: "khac" } };
+    await expect(repo.update(next, live.updatedAt - 1)).rejects.toMatchObject({ code: "conflict" });
+    expect(await indexed()).toEqual(before);
+  });
+  it("slug trùng ném lỗi và không để lại dòng FTS", async () => {
+    await publish(await create());
+    const repo = knowledgeRepository(env.DB);
+    const other = await create({ title: "Hai", slug: "hai" });
+    const state = (await repo.get(other.id))!;
+    const before = await indexed();
+    const next = { ...state, item: { ...state.item, slug: "debounce", status: "published" as const } };
+    await expect(repo.update(next, other.updatedAt)).rejects.toThrow();
     expect(await indexed()).toEqual(before);
   });
 });

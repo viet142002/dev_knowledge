@@ -62,7 +62,7 @@ Endpoint `/admin/...` (bài, trạng thái, category, tag, `POST /admin/search/r
 
 - Index (`knowledge_fts`) chỉ chứa bài đã publish (title, summary, toàn bộ Markdown) và được cập nhật cùng lúc với mỗi lần ghi bài. Sửa bản nháp không đổi kết quả tìm.
 - Text và query cùng được chuẩn hóa: bỏ dấu, `đ` thành `d`, chữ thường, `useDebounce` còn được tách thành `use` và `debounce`. Mỗi từ khớp theo tiền tố và phải khớp tất cả các từ.
-- Nút "Rebuild search index" ở `/admin` dựng lại toàn bộ index (10 bài mỗi request). Dùng sau khi khôi phục database hoặc khi nghi index lệch.
+- Nút "Rebuild search index" ở `/admin` dựng lại toàn bộ index (10 bài mỗi request). Bấm một lần sau khi nâng cấp lên giai đoạn 6a (bài đã publish từ trước chưa có trong index), và sau khi khôi phục database hoặc khi nghi index lệch. Nếu một lượt bị dừng giữa chừng thì index còn thiếu bài cho tới khi bấm lại và chạy hết.
 - Backup: xóa bảng `knowledge_fts`, chạy `wrangler d1 export`, tạo lại bảng bằng câu `CREATE VIRTUAL TABLE` trong `apps/worker/migrations/0001_search_fts.sql`, rồi bấm Rebuild. Search không chạy trong khoảng này.
 
 ## Kiểm tra

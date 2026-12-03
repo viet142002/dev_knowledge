@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import { ErrorNotice } from "../../api/ErrorNotice";
 import { ApiError } from "../../api/httpClient";
 import { adminService } from "../../api/services/admin";
-import { BUTTON, BUTTON_DANGER, BUTTON_PRIMARY, Field, Loading } from "../../ui";
+import { BUTTON, BUTTON_DANGER, BUTTON_PRIMARY, Field, Loading, PANEL, ROWS } from "../../ui";
 import { useTags } from "../knowledge/taxonomy";
 import { useTaxonomyWrite } from "./useTaxonomyWrite";
 
@@ -61,9 +61,9 @@ export function TagsPage() {
         <ErrorNotice error={write.error} />
         {tags.isPending && <Loading />}
         {tags.data?.length === 0 && <p>No tags yet.</p>}
-        <ul className="space-y-2">
+        <ul className={tags.data?.length ? ROWS : undefined}>
           {tags.data?.map((tag) => (
-            <li key={tag.id} className="flex flex-wrap items-center justify-between gap-2">
+            <li key={tag.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
               <div className="min-w-0">
                 <p className="font-medium break-words">{tag.name}</p>
                 <p className="text-sm break-words text-muted">{tag.slug}</p>
@@ -79,7 +79,7 @@ export function TagsPage() {
             </li>
           ))}
         </ul>
-        <form key={editing?.id ?? `new-${formVersion}`} onSubmit={submit} className="space-y-3">
+        <form key={editing?.id ?? `new-${formVersion}`} onSubmit={submit} className={`${PANEL} space-y-3`}>
           <h2 className="text-lg font-semibold">{editing ? "Edit tag" : "New tag"}</h2>
           {input("name", "Name")}
           {input("slug", "Slug")}

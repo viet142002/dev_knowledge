@@ -1,4 +1,5 @@
 import { useTheme } from "../../layout/ThemeButton";
+import { PANEL } from "../../ui";
 
 const OPTIONS: { value: Theme; label: string }[] = [
   { value: "light", label: "Light" },
@@ -12,8 +13,8 @@ export function SettingsPage() {
   return (
     <>
       <h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
-      <fieldset className="mt-6">
-        <legend className="font-medium">Theme</legend>
+      <fieldset className={`${PANEL} mt-6 max-w-sm`}>
+        <legend className="px-1 font-medium">Theme</legend>
         <div className="mt-2 space-y-1">
           {OPTIONS.map(({ value, label }) => (
             <label key={value} className="flex items-center gap-2 py-1">

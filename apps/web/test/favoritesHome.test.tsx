@@ -33,6 +33,14 @@ describe("trang chủ", () => {
     expect(main().getByRole("link", { name: "About DevSpace" }).getAttribute("href")).toBe("/about");
     expect(main().getByText(summary().summary)).toBeTruthy();
   });
+  it("có lối vào category gốc và meta của bài", async () => {
+    const category = (id: string, parentId: string | null) => ({ id, name: id, slug: id, parentId, description: "", icon: null, sortOrder: 0 });
+    mockApi({ "GET /knowledge": json(pageOf([summary()])), "GET /categories": json([category("web", null), category("react", "web")]) });
+    renderAt("/");
+    expect((await main().findByRole("link", { name: "web" })).getAttribute("href")).toBe("/knowledge?category=web");
+    expect(main().queryByRole("link", { name: "react" })).toBeNull();
+    expect(main().getByText("Hook")).toBeTruthy();
+  });
   it("lỗi tải vẫn còn trang, thử lại được", async () => {
     const server = mockApi({ "GET /knowledge": offline });
     renderAt("/");

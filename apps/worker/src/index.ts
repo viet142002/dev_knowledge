@@ -64,6 +64,16 @@ app.get("/sitemap.xml", async (c) =>
   }));
 app.get("/robots.txt", (c) =>
   c.body(robotsTxt(appOrigin(c.env)), 200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": CACHE_SEO }));
+// The about page is a static file (apps/web/public/about), served at "/about" with the same meta and CSP.
+app.get("/about", async (c) => {
+  const request = new Request(new URL("/about/", c.req.url), c.req.raw);
+  request.headers.delete("if-none-match");
+  request.headers.delete("if-modified-since");
+  const response = await c.env.ASSETS.fetch(request);
+  const meta = await pageMeta(c);
+  return withCsp(meta ? applyMeta(response, meta) : response);
+});
+app.on("GET", ["/about/", "/about/index.html"], (c) => c.redirect("/about", 301));
 app.all("*", async (c) => {
   const meta = await pageMeta(c);
   if (!meta) return withCsp(await c.env.ASSETS.fetch(c.req.raw));

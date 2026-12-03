@@ -7,7 +7,7 @@ import { ErrorNotice } from "../../api/ErrorNotice";
 import { adminQueries } from "../../api/queries";
 import { keys } from "../../api/queryKeys";
 import { adminService } from "../../api/services/admin";
-import { BUTTON, BUTTON_PRIMARY, CHIP, CHIP_ATTENTION, displayName, formatDate, INPUT, Loading, Pagination } from "../../ui";
+import { BUTTON, BUTTON_PRIMARY, CHIP, CHIP_ATTENTION, displayName, formatDate, INPUT, Loading, Pagination, ROWS } from "../../ui";
 
 const STATUS_LABEL = { draft: "Draft", published: "Published" };
 
@@ -85,7 +85,7 @@ export function ArticleListPage() {
         {list.data && (
           <>
             {list.data.items.length === 0 && <p>No articles found.</p>}
-            <ul className="divide-y divide-line">
+            <ul className={list.data.items.length > 0 ? ROWS : undefined}>
               {list.data.items.map((item) => (
                 <li key={item.id} className="flex items-center justify-between gap-3 py-3">
                   <div className="min-w-0">

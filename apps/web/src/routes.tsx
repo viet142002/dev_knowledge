@@ -7,7 +7,6 @@ import { ArticlePage } from "./modules/knowledge/ArticlePage";
 import { FavoritesPage } from "./modules/knowledge/FavoritesPage";
 import { KnowledgeListPage } from "./modules/knowledge/KnowledgeListPage";
 import { SettingsPage } from "./modules/settings/SettingsPage";
-import { AboutPage } from "./pages/AboutPage";
 import { HomePage } from "./pages/HomePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
@@ -72,5 +71,4 @@ export const routes: RouteObject[] = [
       page("*", "Page not found", <NotFoundPage />),
     ],
   },
-  { path: "/about", Component: AboutPage, ErrorBoundary: RouteError },
 ];

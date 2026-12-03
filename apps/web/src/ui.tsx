@@ -5,13 +5,18 @@ const BUTTON_BASE =
 export const BUTTON = `${BUTTON_BASE} border-control hover:bg-surface`;
 export const BUTTON_PRIMARY = `${BUTTON_BASE} border-accent bg-accent font-medium text-on-accent hover:opacity-90`;
 export const BUTTON_DANGER = `${BUTTON_BASE} border-control text-danger hover:border-danger hover:bg-danger/10`;
-export const CHIP = "inline-block rounded-full bg-surface px-2.5 py-0.5 text-xs text-muted";
+export const CHIP = "inline-block rounded-sm bg-surface px-2.5 py-0.5 text-xs text-muted";
 export const CHIP_LINK = `${CHIP} hover:bg-line hover:text-fg`;
 /** The current tab or pressed toggle; "!" beats BUTTON's own border colour. */
 export const SELECTED = "!border-accent bg-surface font-medium text-accent";
 /** A status that still needs the owner to act. */
-export const CHIP_ATTENTION = "inline-block rounded-full border border-accent px-2.5 py-0.5 text-xs text-accent";
+export const CHIP_ATTENTION = "inline-block rounded-sm border border-accent px-2.5 py-0.5 text-xs text-accent";
 export const SHORTCUT = /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘K" : "Ctrl K";
+/** A block that stands apart, and a list of rows inside one border. */
+export const PANEL = "rounded-lg border border-line p-4";
+export const ROWS = "divide-y divide-line rounded-lg border border-line [&>li]:px-4";
+/** The accent bar that marks where the reader is. */
+export const CURRENT = "bg-line font-medium text-fg shadow-[inset_2px_0_0_var(--accent)]";
 export const INPUT =
   "block w-full rounded-md border border-control bg-canvas px-3 py-2 text-sm aria-invalid:border-danger";
 

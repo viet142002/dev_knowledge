@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import { ErrorNotice } from "../../api/ErrorNotice";
+import { CURRENT } from "../../ui";
 import { categoryIcon } from "./categoryIcons";
 import { categoryTree, useCategories, useTags } from "./taxonomy";
 import { useArticle } from "./useArticle";
@@ -22,7 +23,7 @@ export function KnowledgeNav({ onNavigate }: { onNavigate?: () => void }) {
         aria-current={current ? "page" : undefined}
         style={{ paddingLeft: `${0.75 + depth * 0.75}rem` }}
         className={`flex items-center gap-2 rounded py-1.5 pr-3 break-words hover:bg-line ${
-          current ? "bg-line font-medium" : "text-muted"
+          current ? CURRENT : "text-muted"
         }`}
       >
         {content}

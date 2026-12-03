@@ -21,6 +21,8 @@ export function applyMeta(response: Response, meta: PageMeta): Response {
     .on("title", { element: (title) => void title.setInnerContent(meta.title) })
     // The shell's own description is for pages without meta; here it would be a second one.
     .on('meta[name="description"]', { element: (element) => void element.remove() })
+    // A static page (/about) writes its own for the file; these replace them.
+    .on("meta[property='og:title'], meta[property='og:description'], meta[property='og:type']", { element: (element) => void element.remove() })
     .on("head", { element: (head) => void head.append(tags(meta), { html: true }) })
     .transform(response);
   // The same shell serves every page, so its validators and lifetime must not outlive this content.

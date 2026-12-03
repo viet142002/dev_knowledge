@@ -12,9 +12,9 @@ export function TableOfContents({ headings }: { headings: Heading[] }) {
     <nav aria-label="On this page" className="text-sm">
       <details open={open}>
         <summary className="cursor-pointer font-medium">On this page</summary>
-        <ul className="mt-2">
+        <ul className="mt-2 border-l border-line">
           {headings.map(({ id, text, level }) => (
-            <li key={id} style={{ paddingLeft: `${(level - top) * 0.75}rem` }}>
+            <li key={id} style={{ paddingLeft: `${0.75 + (level - top) * 0.75}rem` }}>
               <Link to={{ hash: id }} className="block py-1 break-words text-muted hover:text-accent">
                 {text}
               </Link>

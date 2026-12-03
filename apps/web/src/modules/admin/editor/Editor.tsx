@@ -167,7 +167,7 @@ export function Editor({ initial }: { initial: AdminKnowledge | null }) {
   return (
     <form onSubmit={submit} noValidate className="space-y-4 [&_:is(input,select,textarea)]:scroll-mt-16">
       <h1 className="text-3xl font-semibold tracking-tight">{initial ? "Edit article" : "New article"}</h1>
-      <div className="z-1 space-y-2 bg-canvas py-2 [@media(min-height:30rem)]:sm:sticky [@media(min-height:30rem)]:sm:top-14">
+      <div className="z-1 space-y-2 border-b border-line bg-canvas py-3 [@media(min-height:30rem)]:sm:sticky [@media(min-height:30rem)]:sm:top-14">
         <div className="flex flex-wrap items-center gap-2">
           <button type="submit" disabled={write.isPending || (meta !== null && !dirty)} className={BUTTON_PRIMARY}>
             Save

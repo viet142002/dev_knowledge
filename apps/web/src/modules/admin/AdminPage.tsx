@@ -5,7 +5,7 @@ import { Link } from "react-router";
 import { ErrorNotice } from "../../api/ErrorNotice";
 import { adminQueries } from "../../api/queries";
 import { adminService, type AdminListParams } from "../../api/services/admin";
-import { BUTTON, BUTTON_PRIMARY } from "../../ui";
+import { BUTTON, BUTTON_PRIMARY, PANEL, ROWS } from "../../ui";
 import { useAuth } from "../auth/AuthProvider";
 
 const useList = (params: AdminListParams) => useQuery(adminQueries.list(params));
@@ -52,8 +52,8 @@ export function AdminPage() {
         )}
         <ErrorNotice error={failed[0]?.error} onRetry={() => failed.forEach((query) => void query.refetch())} />
         <div className="grid grid-cols-2 gap-3">
-          {published.data && <p className="enter rounded-lg border border-line p-4 text-lg font-semibold">Published: {published.data.total}</p>}
-          {drafts.data && <p className="enter rounded-lg border border-line p-4 text-lg font-semibold">Drafts: {drafts.data.total}</p>}
+          {published.data && <p className={`${PANEL} text-lg font-semibold`}>Published: {published.data.total}</p>}
+          {drafts.data && <p className={`${PANEL} text-lg font-semibold`}>Drafts: {drafts.data.total}</p>}
         </div>
         <Link to="/admin/knowledge/new" className={BUTTON_PRIMARY}>
           New article
@@ -68,9 +68,9 @@ export function AdminPage() {
         {recent.data && recent.data.items.length > 0 && (
           <section>
             <h2 className="text-lg font-semibold">Recently updated</h2>
-            <ul className="enter mt-2 divide-y divide-line">
+            <ul className={`${ROWS} mt-2`}>
               {recent.data.items.map((item) => (
-                <li key={item.id} className="py-2">
+                <li key={item.id} className="py-3">
                   <Link to={`/admin/knowledge/${item.id}`} className="break-words hover:text-accent">
                     {item.title}
                   </Link>

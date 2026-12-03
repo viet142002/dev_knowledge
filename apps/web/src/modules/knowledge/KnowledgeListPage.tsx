@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { ErrorNotice } from "../../api/ErrorNotice";
 import type { ListParams } from "../../api/services/knowledge";
-import { BUTTON, BUTTON_PRIMARY, displayName, INPUT } from "../../ui";
+import { BUTTON, BUTTON_PRIMARY, displayName, INPUT, PANEL } from "../../ui";
 import { readFilters, SORTS, toParams, type ListFilters } from "./filters";
 import { KnowledgeList } from "./KnowledgeList";
 import { categoryTree, useCategories, useTags } from "./taxonomy";
@@ -53,6 +53,7 @@ export function KnowledgeListPage() {
     <>
       <h1 className="text-3xl font-semibold tracking-tight">Knowledge</h1>
       <div className="mt-4 space-y-4">
+        <div className={`${PANEL} space-y-3 bg-surface`}>
         <form
           role="search"
           className="flex gap-2"
@@ -106,6 +107,7 @@ export function KnowledgeListPage() {
             ))}
           </div>
         </details>
+        </div>
         {(q || type || category || chosen.length > 0 || language) && (
           <button type="button" onClick={() => setParams({})} className={BUTTON}>
             Clear filters

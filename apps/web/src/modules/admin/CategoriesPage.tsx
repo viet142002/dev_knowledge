@@ -3,7 +3,7 @@ import { useId, useState, type FormEvent } from "react";
 import { ErrorNotice } from "../../api/ErrorNotice";
 import { ApiError } from "../../api/httpClient";
 import { adminService } from "../../api/services/admin";
-import { BUTTON, BUTTON_DANGER, BUTTON_PRIMARY, Field, Loading } from "../../ui";
+import { BUTTON, BUTTON_DANGER, BUTTON_PRIMARY, Field, Loading, PANEL } from "../../ui";
 import { CATEGORY_ICONS } from "../knowledge/categoryIcons";
 import { categoryTree, useCategories } from "../knowledge/taxonomy";
 import { useTaxonomyWrite } from "./useTaxonomyWrite";
@@ -79,7 +79,7 @@ export function CategoriesPage() {
           </button>
         );
         return (
-          <li key={category.id} className="space-y-2">
+          <li key={category.id} className="space-y-2 border-t border-line pt-2">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <p className="font-medium break-words">{category.name}</p>
@@ -95,7 +95,7 @@ export function CategoriesPage() {
                 {action(`Delete ${category.name}`, "Delete", () => remove(category), false, BUTTON_DANGER)}
               </div>
             </div>
-            {children.length > 0 && <div className="pl-4">{list(children)}</div>}
+            {children.length > 0 && <div className="border-l border-line pl-4">{list(children)}</div>}
           </li>
         );
       })}
@@ -125,7 +125,7 @@ export function CategoriesPage() {
         <ErrorNotice error={write.error} />
         {categories.isPending && <Loading />}
         {categories.data && (roots.length === 0 ? <p>No categories yet.</p> : list(roots))}
-        <form key={editing?.id ?? `new-${formVersion}`} onSubmit={submit} className="space-y-3">
+        <form key={editing?.id ?? `new-${formVersion}`} onSubmit={submit} className={`${PANEL} space-y-3`}>
           <h2 className="text-lg font-semibold">{editing ? "Edit category" : "New category"}</h2>
           {input("name", "Name", 100)}
           {input("slug", "Slug", 100)}

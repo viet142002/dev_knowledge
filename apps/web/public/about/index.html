@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp" data-ground="sand" data-buttons="arrow" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>About · DevSpace</title>
+<meta name="description" content="A personal library of hooks, snippets, tips and references, written down once and open to anyone.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="About · DevSpace">
+<meta property="og:description" content="Search hooks, snippets and notes, then copy the code.">
+<meta property="og:image" content="/about/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/about/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#eef0f3">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/kit/system.css">
+<link rel="stylesheet" href="/kit/ui/cards.css">
+<link rel="stylesheet" href="/kit/motion/motion.css">
+<link rel="stylesheet" href="/kit/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="/kit/layout/layout.css">
+<link rel="stylesheet" href="/kit/icons/icon.css">
+<link rel="stylesheet" href="/kit/layout/demo.css">
+<link rel="stylesheet" href="/kit/ui/base.css">
+<link rel="stylesheet" href="/kit/ui/window/fragment.css">
+<link rel="stylesheet" href="/kit/ui/code/fragment.css">
+<link rel="stylesheet" href="/kit/ui/search/fragment.css">
+<link rel="stylesheet" href="/kit/ui/files/fragment.css">
+<link rel="stylesheet" href="/kit/ui/toggles/fragment.css">
+<link rel="stylesheet" href="/about/page.css">
+<script src="/theme.js"></script>
+<script src="/about/boot.js"></script>
+<script src="/kit/backgrounds/backgrounds.js"></script>
+<link rel="modulepreload" href="/kit/moments/moments.js">
+<link rel="modulepreload" href="/kit/moments/lib.js">
+<link rel="modulepreload" href="/kit/moments/counter-rolls/moment.js">
+</head>
+<body>
+<!-- type: software
+     deal: hero collage, nav centre, close type, footer dark, rhythm surface-pairs, buttons arrow, mark ring, grounds none
+     moments: counter-rolls in #numbers -->
+<header class="nav nav--centre">
+<div class="wrap nav__bar">
+<a class="skip-link" href="#content">Skip to content</a>
+<a class="nav__logo" href="/"><span class="mark" data-mark="ring" aria-hidden="true"></span>DevSpace</a>
+<nav class="nav__links" aria-label="On this page">
+<div class="nav__item"><a class="nav__link" href="#library">Library</a></div>
+<div class="nav__item"><a class="nav__link" href="#find">Search</a></div>
+<div class="nav__item"><a class="nav__link" href="#numbers">Languages</a></div>
+</nav>
+<div class="nav__actions"><button class="theme-btn" type="button" data-theme-button aria-label="Theme: System">System</button><a class="btn btn--primary" href="/knowledge">Browse knowledge</a></div>
+<button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+</div>
+</header>
+
+<main id="content" tabindex="-1">
+<section class="hero hero--collage" data-enter aria-labelledby="hero-h">
+<div class="wrap"><div class="hero-text grid hero__grid">
+<div class="hero__text span-5">
+<h1 id="hero-h">A developer's knowledge, easy to find again</h1>
+<p class="hero__lead">DevSpace holds hooks, snippets and notes in Markdown. In the library, press Ctrl K to search them, then copy a code block with one button.</p>
+<div class="btn-row"><a class="btn btn--primary" href="/knowledge">Browse knowledge<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#find">See how search works</a></div>
+<p class="hero__proof">Code is highlighted in 20 languages.</p>
+</div>
+<div class="hero__art span-6 start-7" role="img" aria-label="The DevSpace library listing hooks, snippets and tips, with a search from the keyboard">
+<div class="ly-piece ly-piece--main d-win" aria-hidden="true">
+<div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span>DevSpace · Library</span></div>
+<div class="d-win__body">
+<div class="d-side"><span class="is-on"><i></i>Library</span><span><i></i>Favorites</span><span><i></i>Tags</span><span class="d-side__label">Categories</span><span><i></i>React</span><span><i></i>Git</span><span><i></i>Database</span></div>
+<div class="d-main">
+<div class="d-main__head"><h4>Library</h4><span class="d-btn">Search</span></div>
+<div class="d-tabs"><span class="is-on">All</span><span>Hooks</span><span>Snippets</span></div>
+<div class="d-rows"><div class="d-row"><span class="d-thumb" style="background:#dfe3fb"></span><div><b>useDebounced</b><small>React · search box</small></div><span class="num">tsx</span><span class="d-chip">hook</span></div><div class="d-row"><span class="d-thumb" style="background:#e2e5ea"></span><div><b>normalizeText</b><small>No accents</small></div><span class="num">ts</span><span class="d-chip">snippet</span></div><div class="d-row"><span class="d-thumb" style="background:#e8e4da"></span><div><b>Slugify a title</b><small>Utilities</small></div><span class="num">ts</span><span class="d-chip">snippet</span></div><div class="d-row"><span class="d-thumb" style="background:#dde7e2"></span><div><b>Squash the last commits</b><small>Git</small></div><span class="num">bash</span><span class="d-chip">tip</span></div><div class="d-row"><span class="d-thumb" style="background:#e6e1ec"></span><div><b>Keyset pagination</b><small>Database</small></div><span class="num">sql</span><span class="d-chip">trick</span></div><div class="d-row"><span class="d-thumb" style="background:#e2e5ea"></span><div><b>Cache-Control, briefly</b><small>HTTP</small></div><span class="num">md</span><span class="d-chip">note</span></div></div>
+</div>
+</div>
+</div>
+<div class="ly-piece ly-piece--note d-card" aria-hidden="true" data-ly-steps="700">
+<div class="d-card__row"><h5>Search</h5><span class="d-chip" data-step data-step-at="4">Found</span></div>
+<div class="d-note__line" data-step><i>1</i><span>Press <b>Ctrl K</b></span></div>
+<div class="d-note__line" data-step><i>2</i><span>Type <b>debounce</b></span></div>
+<div class="d-note__line" data-step><i>3</i><span>Open <b>useDebounced</b></span></div>
+</div>
+</div>
+</div></div>
+</section>
+
+<section class="section" id="library" aria-labelledby="library-h">
+<div class="wrap">
+<div class="grid">
+<h2 id="library-h" class="span-5">Every article, with its code highlighted.</h2>
+<div class="span-6 start-7 stack-4"><p class="muted">The list shows each article's category, type and age. Open one to read it with its code highlighted. The author's picks are kept under Favorites.</p><a class="link" href="/favorites">Open the favorites</a></div>
+</div>
+<div class="ui app fill" role="img" aria-label="The article list beside the code of a React hook called useDebounced" data-ui-pause-host>
+<div class="app__pane app__pane--list" aria-hidden="true"><div class="ui ui-panel ui-win">
+<div class="ui-win__bar"><span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ui-win__crumb">DevSpace <i>/</i> <b>Library</b></span><span class="ui-spacer"></span><span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Search</span><span class="ui-kbd">/</span></span></div>
+<div class="ui-win__body">
+<nav class="ui-win__side" aria-hidden="true"><span class="ui-win__nav is-on">Library</span><span class="ui-win__nav">Favorites</span><span class="ui-win__label">Types</span><span class="ui-win__nav"><span class="ui-win__hash">#</span>Hooks</span><span class="ui-win__nav"><span class="ui-win__hash">#</span>Snippets</span><span class="ui-win__nav"><span class="ui-win__hash">#</span>Notes</span></nav>
+<div class="ui-win__main"><div class="ui-win__cols" aria-hidden="true"><span>Article</span><span>Category</span><span>Type</span><span>Age</span></div>
+<ul class="ui-win__rows"><li class="ui-win__row is-sel" data-row><span class="ui-avatar" data-tone="1">TS</span><span class="ui-win__who">useDebounced</span><span class="ui-win__sub">React</span><span class="ui-win__st is-done" data-st>hook</span><span class="ui-win__age">Today</span></li><li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">TS</span><span class="ui-win__who">normalizeText</span><span class="ui-win__sub">Search</span><span class="ui-win__st is-done" data-st>snippet</span><span class="ui-win__age">Today</span></li><li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">SH</span><span class="ui-win__who">Squash commits</span><span class="ui-win__sub">Git</span><span class="ui-win__st is-done" data-st>tip</span><span class="ui-win__age">1d</span></li><li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">SQ</span><span class="ui-win__who">Keyset pages</span><span class="ui-win__sub">Database</span><span class="ui-win__st is-done" data-st>trick</span><span class="ui-win__age">2d</span></li><li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">TS</span><span class="ui-win__who">Slugify a title</span><span class="ui-win__sub">Utilities</span><span class="ui-win__st is-done" data-st>snippet</span><span class="ui-win__age">3d</span></li><li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">MD</span><span class="ui-win__who">Cache-Control</span><span class="ui-win__sub">HTTP</span><span class="ui-win__st is-done" data-st>note</span><span class="ui-win__age">5d</span></li><li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">PY</span><span class="ui-win__who">Retry with backoff</span><span class="ui-win__sub">Python</span><span class="ui-win__st is-done" data-st>snippet</span><span class="ui-win__age">1w</span></li><li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">GO</span><span class="ui-win__who">Context timeouts</span><span class="ui-win__sub">Go</span><span class="ui-win__st is-done" data-st>trick</span><span class="ui-win__age">1w</span></li><li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">RS</span><span class="ui-win__who">Result and ?</span><span class="ui-win__sub">Rust</span><span class="ui-win__st is-done" data-st>reference</span><span class="ui-win__age">2w</span></li><li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">CS</span><span class="ui-win__who">Container queries</span><span class="ui-win__sub">CSS</span><span class="ui-win__st is-done" data-st>tip</span><span class="ui-win__age">3w</span></li></ul></div>
+</div></div></div>
+<div class="app__pane app__pane--open" data-ui-loop aria-hidden="true"><div class="ui ui-panel ui-code" data-ui="code">
+<div class="ui-code__tabs"><span class="ui-code__tab is-on"><i class="ui-code__lang">TS</i>useDebounced.ts</span><span class="ui-spacer"></span><span class="ui-chip ui-chip--plain ui-code__chip" data-code-chip>Copy</span></div>
+<pre class="ui-code__pre"><code><span class="ui-code__ln" data-n="1"><span class="k">import</span> { useEffect, useState } <span class="k">from</span> "react";</span>
+<span class="ui-code__ln" data-n="2"></span>
+<span class="ui-code__ln" data-n="3"><span class="c">// the value, once it stops changing</span></span>
+<span class="ui-code__ln" data-n="4"><span class="k">export function</span> <span class="f">useDebounced</span>&lt;T&gt;(value: T, ms = <span class="n">300</span>) {</span>
+<span class="ui-code__ln" data-n="5">  <span class="k">const</span> [settled, set] = <span class="f">useState</span>(value);</span>
+<span class="ui-code__ln" data-n="6"></span>
+<span class="ui-code__ln" data-n="7">  <span class="f">useEffect</span>(() =&gt; {</span>
+<span class="ui-code__ln is-mark" data-n="8">    <span class="k">const</span> id = <span class="f">setTimeout</span>(() =&gt; <span class="f">set</span>(value), ms);</span>
+<span class="ui-code__ln" data-n="9" data-note="Clears the old timer.">    <span class="k">return</span> () =&gt; <span class="f">clearTimeout</span>(id);</span>
+<span class="ui-code__ln" data-n="10" data-note="Runs again when the value changes.">  }, [value, ms]);</span>
+<span class="ui-code__ln" data-n="11"></span>
+<span class="ui-code__ln" data-n="12">  <span class="k">return</span> settled;</span>
+<span class="ui-code__ln" data-n="13">}</span>
+<span class="ui-code__ln" data-n="14"></span>
+<span class="ui-code__ln" data-n="15"><span class="c">// in a search box</span></span>
+<span class="ui-code__ln" data-n="16"><span class="k">export function</span> <span class="f">Search</span>() {</span>
+<span class="ui-code__ln" data-n="17">  <span class="k">const</span> [q, setQ] = <span class="f">useState</span>("");</span>
+<span class="ui-code__ln" data-n="18">  <span class="k">const</span> term = <span class="f">useDebounced</span>(q.<span class="f">trim</span>());</span>
+<span class="ui-code__ln" data-n="19">  <span class="k">const</span> results = <span class="f">useResults</span>(term);</span>
+<span class="ui-code__ln" data-n="20"></span>
+<span class="ui-code__ln" data-n="21">  <span class="k">return</span> (</span>
+<span class="ui-code__ln" data-n="22">    &lt;&gt;</span>
+<span class="ui-code__ln" data-n="23">      &lt;input value={q} onChange={onType} /&gt;</span>
+<span class="ui-code__ln" data-n="24">      &lt;Results items={results} /&gt;</span>
+<span class="ui-code__ln" data-n="25">    &lt;/&gt;</span>
+<span class="ui-code__ln" data-n="26">  );</span>
+<span class="ui-code__ln" data-n="27">}</span></code></pre>
+<div class="ui-code__hint" data-code-hint><span class="ui-dot"></span><span data-code-text>Waits for typing to stop.</span></div>
+</div></div>
+</div>
+</div>
+</section>
+
+<section class="section g2" id="find" aria-labelledby="find-h">
+<div class="wrap">
+<div class="group">
+<div class="section-head"><h2 id="find-h">Find the snippet again. <span class="muted">Search, categories and tags.</span></h2></div>
+<div class="grid">
+<article class="card card--open card--row span-6">
+<h3>Snippet search</h3><p>Ctrl K opens search anywhere. Typing without accents still finds Vietnamese titles.</p>
+<div class="panel" role="img" aria-label="A search for dong bo finding three Vietnamese titles"><div class="stage stage--fade-b"><div class="at-rise fit" aria-hidden="true"><div class="ui ui-panel ui-search" data-ui="search">
+<div class="ui-search__field"><svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-search__q"><span data-search-q>dong bo</span><i class="ui-search__caret"></i></span><kbd class="ui-search__kbd">Ctrl K</kbd></div>
+<div class="ui-search__group">Articles</div>
+<ul class="ui-search__list" data-search-list>
+<li class="ui-search__row is-sel"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg></span><span class="ui-search__t"><b>Đồng bộ</b> state giữa hai tab</span><span class="ui-search__m">note</span></li>
+<li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg></span><span class="ui-search__t"><b>Đồng bộ</b> form với URL</span><span class="ui-search__m">tip</span></li>
+<li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg></span><span class="ui-search__t">Hàng đợi <b>đồng bộ</b></span><span class="ui-search__m">trick</span></li>
+</ul>
+<div class="ui-search__foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> to move</span><span><kbd>Enter</kbd> to open</span></div>
+</div></div></div></div>
+</article>
+<article class="card card--open card--row span-6">
+<h3>Code in a snippet</h3><p>Each block names its language and carries a Copy button beside the code.</p>
+<div class="panel" role="img" aria-label="A TypeScript block with its Copy button"><div class="stage stage--fade-b"><div class="at-rise fit" aria-hidden="true"><div class="ui ui-panel ui-code" data-ui="code">
+<div class="ui-code__tabs"><span class="ui-code__tab is-on"><i class="ui-code__lang">TS</i>slugify.ts</span><span class="ui-spacer"></span><span class="ui-chip ui-chip--plain ui-code__chip" data-code-chip>Copy</span></div>
+<pre class="ui-code__pre"><code><span class="ui-code__ln is-mark" data-n="1"><span class="k">export function</span> <span class="f">slugify</span>(s: string) {</span>
+<span class="ui-code__ln" data-n="2">  <span class="k">return</span> s.<span class="f">toLowerCase</span>()</span>
+<span class="ui-code__ln" data-n="3">    .<span class="f">replace</span>(/\W+/g, "-");</span>
+<span class="ui-code__ln" data-n="4">}</span></code></pre>
+<div class="ui-code__hint" data-code-hint><span class="ui-dot"></span><span data-code-text>One button copies the block.</span></div>
+</div></div></div></div>
+</article>
+</div>
+</div>
+<div class="group">
+<div class="grid">
+<article class="card card--open card--row span-6">
+<h3>Library categories</h3><p>Categories nest three levels deep, and tags cut across them.</p>
+<div class="panel" role="img" aria-label="Six articles filed under React, Hooks"><div class="stage stage--fade-b"><div class="at-rise fit" aria-hidden="true"><div class="ui ui-files" data-ui="files" data-reading="Reading {n} of {total}"><div class="ui-files__status"><span class="ui-dot"></span><span data-files-status>React / Hooks</span></div><ul class="ui-files__grid"><li class="ui-file is-done"><span class="ui-file__icon"><img src="/kit/ui/icons/md.svg" alt=""></span><span class="ui-file__name">useDebounced</span><span class="ui-file__kind">hook</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li><li class="ui-file is-done"><span class="ui-file__icon"><img src="/kit/ui/icons/md.svg" alt=""></span><span class="ui-file__name">useEventListener</span><span class="ui-file__kind">hook</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li><li class="ui-file is-done"><span class="ui-file__icon"><img src="/kit/ui/icons/md.svg" alt=""></span><span class="ui-file__name">useLocalStorage</span><span class="ui-file__kind">hook</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li><li class="ui-file is-done"><span class="ui-file__icon"><img src="/kit/ui/icons/md.svg" alt=""></span><span class="ui-file__name">Error boundaries</span><span class="ui-file__kind">note</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li><li class="ui-file is-done"><span class="ui-file__icon"><img src="/kit/ui/icons/md.svg" alt=""></span><span class="ui-file__name">Keys in lists</span><span class="ui-file__kind">tip</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li><li class="ui-file is-done"><span class="ui-file__icon"><img src="/kit/ui/icons/md.svg" alt=""></span><span class="ui-file__name">Effect cleanup</span><span class="ui-file__kind">reference</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li></ul></div></div></div></div>
+</article>
+<article class="card card--open card--row span-6">
+<h3>Library themes</h3><p>Pick light, dark or system in Settings; the code colours change with it.</p>
+<div class="panel" role="img" aria-label="The theme setting with System chosen"><div class="stage stage--fade-b"><div class="at-rise fit" aria-hidden="true"><div class="ui ui-panel ui-toggles" data-ui="toggles"><div class="ui-head"><div class="ui-title">Theme</div><span class="ui-spacer"></span><div class="ui-meta" data-tg-count>Settings</div></div><ul class="ui-toggles__list"><li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Light</span><span class="ui-tg__sub">Pale page, dark code text</span></span><span class="ui-switch"><i></i></span></li><li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Dark</span><span class="ui-tg__sub">Dark page and code</span></span><span class="ui-switch"><i></i></span></li><li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">System</span><span class="ui-tg__sub">Follows your device</span></span><span class="ui-switch is-on"><i></i></span></li></ul></div></div></div></div>
+</article>
+</div>
+</div>
+</div>
+</section>
+
+<section class="section ground-surface" id="numbers" aria-labelledby="numbers-h">
+<div class="wrap">
+<div class="section-head"><h2 id="numbers-h">What the library holds</h2></div>
+<div class="grid" data-moment="counter-rolls">
+<div class="span-6"><p class="t-stat">20</p><p class="t-small muted">languages with highlighted code</p></div>
+<div class="span-6"><p class="t-stat">6</p><p class="t-small muted">kinds of entry: hook, snippet, tip, trick, note, reference</p></div>
+</div>
+<ul class="types" aria-label="Browse by kind"><li><a href="/knowledge?type=hook">Hooks<span aria-hidden="true">&rarr;</span></a></li><li><a href="/knowledge?type=snippet">Snippets<span aria-hidden="true">&rarr;</span></a></li><li><a href="/knowledge?type=tip">Tips<span aria-hidden="true">&rarr;</span></a></li><li><a href="/knowledge?type=trick">Tricks<span aria-hidden="true">&rarr;</span></a></li><li><a href="/knowledge?type=note">Notes<span aria-hidden="true">&rarr;</span></a></li><li><a href="/knowledge?type=reference">References<span aria-hidden="true">&rarr;</span></a></li></ul>
+<ul class="langs" aria-label="Highlighted languages"><li>TypeScript</li><li>JavaScript</li><li>TSX</li><li>JSX</li><li>HTML</li><li>CSS</li><li>JSON</li><li>Bash</li><li>SQL</li><li>Python</li><li>Java</li><li>Kotlin</li><li>Swift</li><li>Dart</li><li>Go</li><li>Rust</li><li>C#</li><li>YAML</li><li>XML</li><li>Markdown</li></ul>
+<div class="recent" data-recent hidden><h3>Recent articles</h3><ul></ul></div>
+</div>
+</section>
+
+</main>
+
+<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+<div class="wrap">
+<div class="closing__cta close--type">
+<div class="section-head"><h2 id="close-h">Read the library</h2><p>No account needed.</p></div>
+<a class="btn btn--primary btn--xl btn--wide" href="/knowledge">Browse knowledge<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+</div>
+<div class="closing__links">
+<div class="grid">
+<div class="span-4 stack-5"><a class="nav__logo" href="/"><span class="mark" data-mark="ring" aria-hidden="true"></span>DevSpace</a><p class="footer__lede">A snippet library for developers.</p></div>
+<div class="span-2 start-7 footer__col"><h3>Read</h3><ul><li><a href="/knowledge">Library</a></li><li><a href="/favorites">Favorites</a></li></ul></div>
+<div class="span-2 footer__col"><h3>Browse by</h3><ul><li><a href="/knowledge?type=hook">Hooks</a></li><li><a href="/knowledge?type=snippet">Snippets</a></li></ul></div>
+<div class="span-2 footer__col"><h3>On this page</h3><ul><li><a href="#find">Search</a></li><li><a href="#numbers">Languages</a></li></ul></div>
+</div>
+<div class="footer__legal"><span>&copy; 2026 DevSpace</span></div>
+</div>
+</div>
+</footer>
+<script type="module" src="/kit/system.js"></script>
+<script type="module" src="/kit/motion/motion.js"></script>
+<script type="module" src="/kit/layout/layout.js"></script>
+<script src="/about/about.js"></script>
+</body>
+</html>

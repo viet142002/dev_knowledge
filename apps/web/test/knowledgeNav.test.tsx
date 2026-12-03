@@ -33,7 +33,7 @@ describe("điều hướng kiến thức", () => {
     const link = await waitFor(() => sub().getByRole("link", { name: "Getting Started" }));
     expect(link.getAttribute("href")).toBe("/knowledge/getting-started");
   });
-  it.each(["/", "/settings", "/tools"])("%s không có điều hướng con, không tải category", async (path) => {
+  it.each(["/settings", "/tools"])("%s không có điều hướng con, không tải category", async (path) => {
     const server = mockApi(handlers);
     renderAt(path);
     await screen.findByRole("heading", { level: 1 });

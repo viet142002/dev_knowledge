@@ -128,6 +128,33 @@ describe("meta của trang public", () => {
   });
 });
 
+describe("trang /about tĩnh", () => {
+  const ABOUT = '<!doctype html><html data-type="software"><head><title>x</title><meta property="og:title" content="x"></head><body></body></html>';
+  const about = () => assets(() => new Response(ABOUT, { headers: { "content-type": "text/html", etag: '"a"' } }));
+  it.each(["GET", "HEAD"])("%s /about lấy file /about/, gắn meta và CSP, không cache", async (method) => {
+    const stub = about();
+    const res = await get("/about", { method, headers: { "If-None-Match": '"a"' } }, stub);
+    expect(res.status).toBe(200);
+    expect(new URL(stub.fetch.mock.calls[0]![0].url).pathname).toBe("/about/");
+    expect(stub.fetch.mock.calls[0]![0].headers.get("if-none-match")).toBeNull();
+    expect(res.headers.get("content-security-policy")).toBe(POLICY);
+    expect(res.headers.get("cache-control")).toBe("no-cache");
+    expect(res.headers.get("etag")).toBeNull();
+    if (method !== "GET") return;
+    const html = await res.text();
+    expect(html).toContain("<title>About · DevSpace</title>");
+    expect(html.match(/og:title/g)).toHaveLength(1);
+  });
+  it.each(["/about/", "/about/index.html"])("%s chuyển về /about", async (path) => {
+    const res = await get(path, { redirect: "manual" });
+    expect([res.status, res.headers.get("location")]).toEqual([301, "/about"]);
+  });
+  it("file cạnh trang đi qua nguyên vẹn", async () => {
+    const res = await get("/about/about.js", {}, assets(() => new Response("x", { headers: { "content-type": "text/javascript" } })));
+    expect(await res.text()).toBe("x");
+  });
+});
+
 // The real assets binding (the built web app), not a stub: catches a change in the asset config
 // that would make the shell stop being a 200 for these paths.
 describe("với assets thật", () => {
@@ -138,6 +165,14 @@ describe("với assets thật", () => {
     expect(html).toContain("<title>SEO Debounce · DevSpace</title>");
     expect(html).toMatch(/<script type="module"[^>]* src="\/assets\/[^"]+\.js"/);
     expect(res.headers.get("content-type")).toContain("text/html");
+  });
+  it("/about: trang tĩnh, meta đã gắn", async () => {
+    const res = await call("/about");
+    const html = await res.text();
+    expect(res.status).toBe(200);
+    expect(html).toContain('data-type="software"');
+    expect(html).toContain("<title>About · DevSpace</title>");
+    expect(html).toContain('rel="canonical"');
   });
   it("slug lạ: 404, noindex, script của app còn nguyên", async () => {
     const res = await call("/knowledge/khong-co");

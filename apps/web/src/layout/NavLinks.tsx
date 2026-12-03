@@ -1,4 +1,5 @@
 import { NavLink, useLocation } from "react-router";
+import { CURRENT } from "../ui";
 import { useAuth } from "../modules/auth/AuthProvider";
 import { KnowledgeNav } from "../modules/knowledge/KnowledgeNav";
 
@@ -27,7 +28,7 @@ export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
                 onClick={onNavigate}
                 className={({ isActive }) =>
                   `block rounded px-3 py-2 text-sm hover:bg-line ${
-                    isActive ? "bg-line font-medium" : "text-muted"
+                    isActive ? CURRENT : "text-muted"
                   }`
                 }
               >

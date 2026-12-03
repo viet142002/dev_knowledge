@@ -84,6 +84,7 @@ export function ArticlePage() {
     article.data;
   return (
     <article className="space-y-4">
+      <header className="space-y-3 border-b border-line pb-4">
       <h1 className="text-3xl font-semibold tracking-tight break-words">{title}</h1>
       {summary && <p className="break-words text-muted">{summary}</p>}
       <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
@@ -105,6 +106,7 @@ export function ArticlePage() {
         <span>Published {formatDate(publishedAt)}</span>
         {formatDate(updatedAt) !== formatDate(publishedAt) && <span>Updated {formatDate(updatedAt)}</span>}
       </p>
+      </header>
       {/* The same tree with or without contents: remounting the renderer would report headings again. */}
       <div data-wide={hasContents || undefined} className={hasContents ? "space-y-4 xl:grid xl:grid-cols-[minmax(0,1fr)_14rem] xl:gap-8 xl:space-y-0" : ""}>
         <div className="xl:sticky xl:top-18 xl:order-2 xl:self-start">

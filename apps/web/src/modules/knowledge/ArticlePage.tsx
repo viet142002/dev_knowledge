@@ -84,9 +84,9 @@ export function ArticlePage() {
     article.data;
   return (
     <article className="space-y-4">
-      <header className="space-y-3 border-b border-line pb-4">
-      <h1 className="text-3xl font-semibold tracking-tight break-words">{title}</h1>
-      {summary && <p className="break-words text-muted">{summary}</p>}
+      <header className="space-y-3 pb-4">
+      <h1 className="text-3xl font-semibold tracking-tight wrap-break-word">{title}</h1>
+      {summary && <p className="wrap-break-word text-muted">{summary}</p>}
       <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
         <span className={CHIP}>{displayName(type)}</span>
         {language && <span className={CHIP}>{displayName(language)}</span>}

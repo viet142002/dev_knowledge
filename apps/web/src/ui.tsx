@@ -1,4 +1,5 @@
-import { useId, type ReactNode } from "react";
+import { LoaderCircle } from "lucide-react";
+import { useCallback, useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 
 const BUTTON_BASE =
   "inline-block rounded-md border px-3 py-2 text-sm enabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50";
@@ -12,13 +13,21 @@ export const SELECTED = "!border-accent bg-surface font-medium text-accent";
 /** A status that still needs the owner to act. */
 export const CHIP_ATTENTION = "inline-block rounded-sm border border-accent px-2.5 py-0.5 text-xs text-accent";
 export const SHORTCUT = /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘K" : "Ctrl K";
-/** A block that stands apart, and a list of rows inside one border. */
-export const PANEL = "rounded-lg border border-line p-4";
-export const ROWS = "divide-y divide-line rounded-lg border border-line [&>li]:px-4";
-/** The accent bar that marks where the reader is. */
-export const CURRENT = "bg-line font-medium text-fg shadow-[inset_2px_0_0_var(--accent)]";
+/** A block that stands apart, and a list of rows. */
+export const PANEL = "rounded-lg bg-surface p-4";
+/** Rows are told apart by space alone: a filled row would swallow the chips, which are filled. */
+export const ROWS = "space-y-2";
+/** Where the reader is. */
+export const CURRENT = "bg-accent/10 font-semibold text-accent";
 export const INPUT =
   "block w-full rounded-md border border-control bg-canvas px-3 py-2 text-sm aria-invalid:border-danger";
+
+/** The closed box; the arrow is drawn by .select-box in styles.css. */
+export const SELECT = `${INPUT} select-box pr-8`;
+
+/** A filter chip: pressed means it is filtering. */
+export const TOGGLE =
+  "rounded-full border border-control px-3 py-1 text-sm break-words max-sm:min-h-11 hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50 aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent";
 
 const NAMES: Record<string, string> = {
   javascript: "JavaScript", typescript: "TypeScript", jsx: "JSX", tsx: "TSX", html: "HTML", css: "CSS",
@@ -61,6 +70,57 @@ export function Pagination({ page, pages, onChange }: { page: number; pages: num
         Next
       </button>
     </div>
+  );
+}
+
+/** A button whose request is on its way. Its name stays the same. */
+export function BusyButton({ busy, disabled, children, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { busy: boolean }) {
+  return (
+    <button {...rest} aria-busy={busy} disabled={busy || disabled}>
+      {busy && <LoaderCircle aria-hidden="true" size={14} className="mr-1 inline animate-spin align-[-2px]" />}
+      {children}
+    </button>
+  );
+}
+
+/**
+ * A native modal dialog, mounted only while open: a centred card, a bottom sheet on a phone.
+ * It returns focus itself, because the opener may be gone and some browsers never focused it.
+ */
+export function Modal({ label, onClose, returnFocus, children }: {
+  label: string;
+  onClose(): void;
+  returnFocus(): HTMLElement | null | undefined;
+  children: ReactNode;
+}) {
+  const dialog = useRef<HTMLDialogElement | null>(null);
+  const back = useRef(returnFocus);
+  back.current = returnFocus;
+  const attach = useCallback((element: HTMLDialogElement | null) => {
+    dialog.current = element;
+    if (element && !element.open) {
+      element.showModal();
+      element.querySelector<HTMLElement>("input, select, textarea")?.focus();
+    }
+  }, []);
+  useEffect(() => () => back.current()?.focus(), []);
+
+  return (
+    <dialog
+      ref={attach}
+      aria-label={label}
+      onClose={onClose}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) dialog.current?.close();
+      }}
+      className="sheet fixed m-auto max-h-[85dvh] w-[min(28rem,calc(100vw-2rem))] rounded-lg bg-canvas p-0 text-fg shadow-xl backdrop:bg-black/50 max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none"
+    >
+      {/* The padding is inside: a click on the dialog itself means the backdrop. */}
+      <div className="space-y-3 p-4">
+        <h2 className="text-lg font-semibold">{label}</h2>
+        {children}
+      </div>
+    </dialog>
   );
 }
 

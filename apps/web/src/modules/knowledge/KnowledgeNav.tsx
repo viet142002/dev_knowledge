@@ -32,7 +32,7 @@ export function KnowledgeNav({ onNavigate }: { onNavigate?: () => void }) {
   );
 
   return (
-    <nav aria-label="Knowledge" className="mt-3 space-y-2 border-t border-line pt-3 text-sm">
+    <nav aria-label="Knowledge" className="mt-3 space-y-2 pt-3 text-sm">
       <ul>
         {start.isSuccess &&
           item("start", "/knowledge/getting-started", pathname === "/knowledge/getting-started", "Getting Started")}

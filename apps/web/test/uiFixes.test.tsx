@@ -14,6 +14,7 @@ describe("danh sách", () => {
     await main().findByRole("link", { name: "Hello" });
     expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
     expect(main().getByText("1 article")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /^Filters/ }));
     expect(screen.getByRole("searchbox", { name: "Search articles" }).getAttribute("placeholder")).toBeTruthy();
   });
   it("quá trang cuối vẫn còn nút Previous", async () => {
@@ -34,7 +35,7 @@ describe("danh sách", () => {
   it("đổi filter không thêm vào history", async () => {
     mockApi({ ...shell, "GET /knowledge": json(pageOf([summary()])) });
     const router = renderAt("/knowledge");
-    fireEvent.click(await screen.findByRole("checkbox", { name: "Alpha" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Alpha" }));
     await waitFor(() => expect(router.state.location.search).toBe("?tag=alpha"));
     expect(router.state.historyAction).toBe("REPLACE");
   });

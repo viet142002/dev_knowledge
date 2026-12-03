@@ -15,7 +15,7 @@ export interface ListFilters {
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const isSlug = (value: string) => value.length <= 200 && SLUG.test(value);
-const MAX_TAGS = 10;
+export const MAX_TAGS = 10;
 // The API rejects a longer q.
 const MAX_QUERY = 200;
 

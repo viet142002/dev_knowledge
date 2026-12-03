@@ -7,7 +7,7 @@ import { ErrorNotice } from "../../api/ErrorNotice";
 import { adminQueries } from "../../api/queries";
 import { keys } from "../../api/queryKeys";
 import { adminService } from "../../api/services/admin";
-import { BUTTON, BUTTON_PRIMARY, CHIP, CHIP_ATTENTION, displayName, formatDate, INPUT, Loading, Pagination, ROWS } from "../../ui";
+import { BUTTON, BUTTON_PRIMARY, CHIP, CHIP_ATTENTION, displayName, formatDate, INPUT, Loading, Pagination, ROWS, SELECT } from "../../ui";
 
 const STATUS_LABEL = { draft: "Draft", published: "Published" };
 
@@ -58,7 +58,7 @@ export function ArticleListPage() {
       <div className="mt-4 flex flex-wrap items-end gap-3">
         <label className="text-sm font-medium">
           Status
-          <select value={status ?? ""} onChange={(event) => filter({ status: event.target.value })} className={INPUT}>
+          <select value={status ?? ""} onChange={(event) => filter({ status: event.target.value })} className={SELECT}>
             <option value="">All</option>
             {KNOWLEDGE_STATUSES.map((value) => (
               <option key={value} value={value}>

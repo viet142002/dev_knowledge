@@ -35,7 +35,7 @@ export function MobileNav() {
             if (element && !element.open) element.showModal();
           }}
           onClose={() => setOpen(false)}
-          className="drawer fixed inset-y-0 left-0 m-0 h-dvh max-h-dvh w-64 max-w-[80vw] border-r border-line bg-canvas p-3 text-fg backdrop:bg-black/50"
+          className="drawer fixed inset-y-0 left-0 m-0 h-dvh max-h-dvh w-64 max-w-[80vw] shadow-xl bg-canvas p-3 text-fg backdrop:bg-black/50"
         >
           <div className="mb-2 flex justify-end">
             <button type="button" aria-label="Close navigation" onClick={close} className={BUTTON}>

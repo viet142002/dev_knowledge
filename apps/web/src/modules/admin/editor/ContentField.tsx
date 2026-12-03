@@ -1,7 +1,7 @@
 import type { EditorView } from "@codemirror/view";
 import { PROGRAMMING_LANGUAGES } from "@devspace/shared";
 import { useEffect, useId, useRef, useState } from "react";
-import { BUTTON, displayName, INPUT, SELECTED } from "../../../ui";
+import { BUTTON, displayName, SELECT, SELECTED } from "../../../ui";
 import { LazyMarkdown } from "../../markdown/LazyMarkdown";
 import { format, type FormatAction } from "./format";
 import { MarkdownEditor } from "./MarkdownEditor";
@@ -79,7 +79,7 @@ export function ContentField({ value, onChange, disabled, error }: Props) {
           value={language}
           disabled={disabled || !editing}
           onChange={(event) => setLanguage(event.target.value)}
-          className={`${INPUT} !w-auto`}
+          className={`${SELECT} !w-auto`}
         >
           <option value="">Code: none</option>
           {PROGRAMMING_LANGUAGES.map((name) => (

@@ -19,6 +19,12 @@ const open = async (initial = article(), handlers = {}) => {
 const version = (call: { body: unknown }) => (call.body as { updatedAt: number }).updatedAt;
 
 describe("vòng đời", () => {
+  it("Publish chậm không làm nút Save quay", async () => {
+    await open(article(), { "POST /admin/knowledge/k1/publish": deferred().handler });
+    fireEvent.click(button("Publish"));
+    await waitFor(() => expect(button("Publish").disabled).toBe(true));
+    expect(button("Save").getAttribute("aria-busy")).toBe("false");
+  });
   it("bản nháp: có Publish, không có Unpublish và Discard", async () => {
     const { server } = await open(article(), {
       "POST /admin/knowledge/k1/publish": json(article({ status: "published", updatedAt: 200 })),

@@ -1,75 +1,65 @@
 import type { TagDto } from "@devspace/shared";
-import { useState, type FormEvent } from "react";
+import { useRef, useState } from "react";
 import { ErrorNotice } from "../../api/ErrorNotice";
-import { ApiError } from "../../api/httpClient";
 import { adminService } from "../../api/services/admin";
-import { BUTTON, BUTTON_DANGER, BUTTON_PRIMARY, Field, Loading, PANEL, ROWS } from "../../ui";
+import { useToast } from "../../layout/Toast";
+import { BUTTON, BUTTON_DANGER, BUTTON_PRIMARY, Loading, Modal, ROWS } from "../../ui";
 import { useTags } from "../knowledge/taxonomy";
+import { TagForm } from "./TagForm";
 import { useTaxonomyWrite } from "./useTaxonomyWrite";
 
 export function TagsPage() {
   const tags = useTags();
   const write = useTaxonomyWrite("tags");
-  const [editing, setEditing] = useState<TagDto | null>(null);
-  // A new key empties the form after something was created or saved.
-  const [formVersion, setFormVersion] = useState(0);
-  const errors = write.error instanceof ApiError ? write.error.fields : {};
+  const toast = useToast();
+  const [dialog, setDialog] = useState<{ tag: TagDto | null } | null>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const newButton = useRef<HTMLButtonElement | null>(null);
 
-  const edit = (tag: TagDto | null) => {
+  const open = (tag: TagDto | null, from: HTMLElement) => {
+    opener.current = from;
     write.reset();
-    setEditing(tag);
+    setDialog({ tag });
   };
-  const clearForm = () => {
-    setEditing(null);
-    setFormVersion((version) => version + 1);
-  };
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const body = { name: String(data.get("name") ?? ""), slug: String(data.get("slug") ?? "") };
+  const save = (tag: TagDto | null, body: { name: string; slug: string }) =>
     write.send(
-      () => (editing ? adminService.tags.update(editing.id, body) : adminService.tags.create(body)),
-      clearForm,
+      () => (tag ? adminService.tags.update(tag.id, body) : adminService.tags.create(body)),
+      () => {
+        setDialog(null);
+        toast(tag ? "Tag saved" : "Tag created");
+      },
     );
-  };
   const remove = (tag: TagDto) => {
     if (!window.confirm(`Delete tag "${tag.name}"? It will be removed from every article.`)) return;
     write.send(() => adminService.tags.remove(tag.id), () => {
-      if (editing?.id === tag.id) clearForm();
+      newButton.current?.focus();
+      toast("Tag deleted");
     });
   };
 
-  const input = (name: "name" | "slug", label: string) => (
-    <Field label={label} error={errors[name]}>
-      {(control) => (
-        <input
-          {...control}
-          name={name}
-          maxLength={50}
-          defaultValue={editing?.[name] ?? ""}
-          autoFocus={editing !== null && name === "name"}
-        />
-      )}
-    </Field>
-  );
-
   return (
     <>
-      <h1 className="text-3xl font-semibold tracking-tight">Tags</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-semibold tracking-tight">Tags</h1>
+        <button ref={newButton} type="button" onClick={(event) => open(null, event.currentTarget)} className={BUTTON_PRIMARY}>
+          New tag
+        </button>
+      </div>
       <div className="mt-4 space-y-6">
         <ErrorNotice error={tags.error} onRetry={() => void tags.refetch()} />
-        <ErrorNotice error={write.error} />
+        {/* With a popup open the page is behind its backdrop, so the popup shows the error. */}
+        {!dialog && <ErrorNotice error={write.error} />}
         {tags.isPending && <Loading />}
         {tags.data?.length === 0 && <p>No tags yet.</p>}
-        <ul className={tags.data?.length ? ROWS : undefined}>
+        <ul className={ROWS}>
           {tags.data?.map((tag) => (
-            <li key={tag.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+            <li key={tag.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <div className="min-w-0">
                 <p className="font-medium break-words">{tag.name}</p>
                 <p className="text-sm break-words text-muted">{tag.slug}</p>
               </div>
               <div className="flex gap-1">
-                <button type="button" aria-label={`Edit ${tag.name}`} disabled={write.busy} onClick={() => edit(tag)} className={BUTTON}>
+                <button type="button" aria-label={`Edit ${tag.name}`} disabled={write.busy} onClick={(event) => open(tag, event.currentTarget)} className={BUTTON}>
                   Edit
                 </button>
                 <button type="button" aria-label={`Delete ${tag.name}`} disabled={write.busy} onClick={() => remove(tag)} className={BUTTON_DANGER}>
@@ -79,22 +69,22 @@ export function TagsPage() {
             </li>
           ))}
         </ul>
-        <form key={editing?.id ?? `new-${formVersion}`} onSubmit={submit} className={`${PANEL} space-y-3`}>
-          <h2 className="text-lg font-semibold">{editing ? "Edit tag" : "New tag"}</h2>
-          {input("name", "Name")}
-          {input("slug", "Slug")}
-          <div className="flex gap-2">
-            <button type="submit" disabled={write.busy} className={BUTTON_PRIMARY}>
-              {editing ? "Save tag" : "Create tag"}
-            </button>
-            {editing && (
-              <button type="button" onClick={() => edit(null)} className={BUTTON}>
-                Cancel
-              </button>
-            )}
-          </div>
-        </form>
       </div>
+      {dialog && (
+        <Modal
+          label={dialog.tag ? "Edit tag" : "New tag"}
+          onClose={() => setDialog(null)}
+          returnFocus={() => (opener.current?.isConnected ? opener.current : newButton.current)}
+        >
+          <TagForm
+            tag={dialog.tag}
+            error={write.error}
+            busy={write.busy}
+            onSubmit={(body) => save(dialog.tag, body)}
+            onCancel={() => setDialog(null)}
+          />
+        </Modal>
+      )}
     </>
   );
 }

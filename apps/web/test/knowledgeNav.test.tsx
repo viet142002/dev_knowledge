@@ -60,7 +60,8 @@ describe("điều hướng kiến thức", () => {
   it("form category gợi ý tên icon", async () => {
     mockApi(handlers);
     renderAt("/admin/categories");
-    const icon = await screen.findByRole("combobox", { name: "Icon" });
+    fireEvent.click(await screen.findByRole("button", { name: "New category" }));
+    const icon = screen.getByRole("combobox", { name: "Icon" });
     const options = document.getElementById(icon.getAttribute("list")!)!.querySelectorAll("option");
     expect([...options].map((o) => o.value)).toContain("book-open");
   });

@@ -50,7 +50,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose(): vo
       onClick={(event) => {
         if (event.target === event.currentTarget) close();
       }}
-      className="fixed top-[10vh] left-1/2 m-0 w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 rounded-lg border border-line bg-canvas p-0 text-fg shadow-xl backdrop:bg-black/50"
+      className="fixed top-[10vh] left-1/2 m-0 w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 rounded-lg bg-canvas p-0 text-fg shadow-xl backdrop:bg-black/50"
     >
       <Command shouldFilter={false} loop label="Search knowledge, categories, tags and pages" className="p-2">
         <Command.Input
@@ -81,7 +81,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose(): vo
           )}
           {empty && <p className="px-3 py-2 text-sm">No matches</p>}
         </Command.List>
-        <p aria-hidden="true" className="mt-2 hidden border-t border-line px-1 pt-2 text-xs text-muted sm:block">
+        <p aria-hidden="true" className="mt-2 hidden px-1 pt-2 text-xs text-muted sm:block">
           ↑↓ to move · Enter to open · Esc to close
         </p>
       </Command>

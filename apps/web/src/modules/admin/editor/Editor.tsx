@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ErrorNotice } from "../../../api/ErrorNotice";
 import { ApiError } from "../../../api/httpClient";
 import { adminService } from "../../../api/services/admin";
-import { BUTTON, BUTTON_PRIMARY, displayName, Field } from "../../../ui";
+import { BUTTON, BUTTON_PRIMARY, BusyButton, displayName, Field, SELECT } from "../../../ui";
 import { categoryTree, useCategories, useTags } from "../../knowledge/taxonomy";
 import { ContentField } from "./ContentField";
 import { EditorActions } from "./EditorActions";
@@ -26,6 +26,8 @@ export function Editor({ initial }: { initial: AdminKnowledge | null }) {
   // A ref because isPending reaches the screen too late to stop a second key press.
   const inFlight = useRef(false);
   const writes = useRef(0);
+  // Only for Save's own spinner: isPending is also true while publishing or deleting.
+  const [saving, setSaving] = useState(false);
   const errors = write.error instanceof ApiError ? write.error.fields : {};
 
   const send = <T,>(request: () => Promise<T>, onSuccess: (response: T) => void, onError?: (error: Error) => void) => {
@@ -37,7 +39,10 @@ export function Editor({ initial }: { initial: AdminKnowledge | null }) {
     write.mutate(request, {
       onSuccess: (response) => onSuccess(response as T),
       onError,
-      onSettled: () => { inFlight.current = false; },
+      onSettled: () => {
+        inFlight.current = false;
+        setSaving(false);
+      },
     });
   };
 
@@ -78,7 +83,8 @@ export function Editor({ initial }: { initial: AdminKnowledge | null }) {
   };
 
   const save = () => {
-    if (meta && !dirty) return;
+    if ((meta && !dirty) || inFlight.current) return;
+    setSaving(true);
     const sent = fields;
     send(
       () =>
@@ -167,11 +173,11 @@ export function Editor({ initial }: { initial: AdminKnowledge | null }) {
   return (
     <form onSubmit={submit} noValidate className="space-y-4 [&_:is(input,select,textarea)]:scroll-mt-16">
       <h1 className="text-3xl font-semibold tracking-tight">{initial ? "Edit article" : "New article"}</h1>
-      <div className="z-1 space-y-2 border-b border-line bg-canvas py-3 [@media(min-height:30rem)]:sm:sticky [@media(min-height:30rem)]:sm:top-14">
+      <div className="z-1 space-y-2 bg-canvas py-3 [@media(min-height:30rem)]:sm:sticky [@media(min-height:30rem)]:sm:top-14">
         <div className="flex flex-wrap items-center gap-2">
-          <button type="submit" disabled={write.isPending || (meta !== null && !dirty)} className={BUTTON_PRIMARY}>
+          <BusyButton type="submit" busy={saving} disabled={write.isPending || (meta !== null && !dirty)} className={BUTTON_PRIMARY}>
             Save
-          </button>
+          </BusyButton>
           {meta && <EditorActions meta={meta} dirty={dirty} busy={write.isPending} {...actions(meta)} />}
           <p role="status" className="text-sm">
             {notice}
@@ -205,7 +211,7 @@ export function Editor({ initial }: { initial: AdminKnowledge | null }) {
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label="Type" error={errors.type}>
             {(control) => (
-              <select {...control} value={fields.type} onChange={(e) => set("type", e.target.value as KnowledgeFields["type"])}>
+              <select {...control} className={SELECT} value={fields.type} onChange={(e) => set("type", e.target.value as KnowledgeFields["type"])}>
                 {KNOWLEDGE_TYPES.map((value) => (
                   <option key={value} value={value}>{displayName(value)}</option>
                 ))}
@@ -216,6 +222,7 @@ export function Editor({ initial }: { initial: AdminKnowledge | null }) {
             {(control) => (
               <select
                 {...control}
+                className={SELECT}
                 value={fields.language ?? ""}
                 onChange={(e) => set("language", (e.target.value || null) as KnowledgeFields["language"])}
               >
@@ -228,7 +235,7 @@ export function Editor({ initial }: { initial: AdminKnowledge | null }) {
           </Field>
           <Field label="Category" error={errors.categoryId}>
             {(control) => (
-              <select {...control} value={fields.categoryId ?? ""} onChange={(e) => set("categoryId", e.target.value || null)}>
+              <select {...control} className={SELECT} value={fields.categoryId ?? ""} onChange={(e) => set("categoryId", e.target.value || null)}>
                 <option value="">None</option>
                 {categoryTree(categories.data ?? []).map(({ category, depth }) => (
                   <option key={category.id} value={category.id}>

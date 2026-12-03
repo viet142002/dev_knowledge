@@ -9,6 +9,7 @@ import { MobileNav } from "./MobileNav";
 import { NavLinks } from "./NavLinks";
 import { PageHeaderContext, type PageHeader } from "./pageHeader";
 import { ThemeButton } from "./ThemeButton";
+import { ToastProvider } from "./Toast";
 
 // Loaded the first time it opens: cmdk stays out of the bundle every visitor downloads.
 const loadPalette = () =>
@@ -94,13 +95,14 @@ export function AppLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+        <ToastProvider>
         <a
           href="#content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-30 focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-on-accent"
         >
           Skip to content
         </a>
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line bg-canvas px-4">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 bg-canvas px-4">
           <MobileNav />
           <Link to="/" className="font-semibold">
             DevSpace
@@ -139,7 +141,7 @@ export function AppLayout() {
           </PaletteBoundary>
         )}
         <div className="flex">
-          <aside className="hidden w-56 shrink-0 overflow-y-auto border-r border-line bg-surface p-3 md:sticky md:top-14 md:block md:h-[calc(100dvh-3.5rem)] md:self-start">
+          <aside className="hidden w-56 shrink-0 overflow-y-auto bg-surface p-3 md:sticky md:top-14 md:block md:h-[calc(100dvh-3.5rem)] md:self-start">
             <NavLinks />
           </aside>
           <main id="content" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 md:px-8">
@@ -152,6 +154,7 @@ export function AppLayout() {
           </main>
         </div>
         <ScrollRestoration />
+        </ToastProvider>
       </AuthProvider>
     </QueryClientProvider>
   );

@@ -29,3 +29,24 @@ describe.each([["sáng", tokens(":root")], ["tối", tokens(".dark")]])("token m
     expect(contrast(t[fg as string]!, t[bg as string]!)).toBeGreaterThanOrEqual(min as number);
   });
 });
+
+const ui = readFileSync(join(import.meta.dirname, "..", "src", "ui.tsx"), "utf8");
+/** sRGB mix of two colours, as the browser paints a translucent fill. */
+const blend = (fg: string, bg: string, alpha: number) =>
+  "#" + [1, 3, 5].map((i) => Math.round(parseInt(fg.slice(i, i + 2), 16) * alpha + parseInt(bg.slice(i, i + 2), 16) * (1 - alpha))
+    .toString(16).padStart(2, "0")).join("");
+
+describe.each([["sáng", tokens(":root")], ["tối", tokens(".dark")]])("mục đang chọn, theme %s", (_, t) => {
+  it.each(["surface", "canvas"])("chữ accent trên nền accent/10 (%s) đạt 4.5:1", (under) => {
+    expect(contrast(t.accent!, blend(t.accent!, t[under]!, 0.1))).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("kiểu dùng chung", () => {
+  it("không còn vạch accent bên trái", () => expect(ui).not.toContain("inset_2px"));
+  it("select dùng mũi tên riêng, không dùng mũi tên hệ thống", () => {
+    expect(css).toMatch(/\.select-box\s*\{[^}]*appearance:\s*none/);
+    expect(css).toContain('url("data:image/svg+xml');
+    expect(ui).toContain("SELECT = `${INPUT} select-box");
+  });
+});

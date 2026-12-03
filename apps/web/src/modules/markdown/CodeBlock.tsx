@@ -38,8 +38,8 @@ export function CodeBlock({ code, language }: { code: string; language: string |
   };
 
   return (
-    <div className="code-block overflow-hidden rounded-lg border border-line">
-      <div className="flex items-center justify-end gap-2 border-b border-line bg-surface py-1 pr-1 pl-3 text-xs text-muted">
+    <div className="code-block overflow-hidden rounded-lg">
+      <div className="flex items-center justify-end gap-2 bg-surface py-1 pr-1 pl-3 text-xs text-muted">
         {language && <span className="mr-auto">{language}</span>}
         <span role="status">{status}</span>
         <button type="button" onClick={copy} className="rounded-md px-3 py-1.5 hover:bg-line hover:text-fg active:scale-[0.97]">

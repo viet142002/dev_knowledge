@@ -50,8 +50,10 @@ describe("tạo bài", () => {
     const form = box("Title").closest("fieldset")!;
     fireEvent.click(button("Save"));
     await waitFor(() => expect(form.disabled).toBe(true));
+    expect(button("Save").getAttribute("aria-busy")).toBe("true");
     await act(async () => slow.resolve(Response.json({ error: { code: "internal", message: "x" } }, { status: 500 })));
     await waitFor(() => expect(form.disabled).toBe(false));
+    expect(button("Save").getAttribute("aria-busy")).toBe("false");
     expect(box("Title").value).toBe("A");
   });
   it("rời trang khi đang tạo thì không bị kéo lại", async () => {

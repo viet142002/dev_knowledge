@@ -1,56 +1,37 @@
 import type { CategoryDto } from "@devspace/shared";
-import { useId, useState, type FormEvent } from "react";
+import { useRef, useState } from "react";
 import { ErrorNotice } from "../../api/ErrorNotice";
-import { ApiError } from "../../api/httpClient";
 import { adminService } from "../../api/services/admin";
-import { BUTTON, BUTTON_DANGER, BUTTON_PRIMARY, Field, Loading, PANEL } from "../../ui";
-import { CATEGORY_ICONS } from "../knowledge/categoryIcons";
+import { useToast } from "../../layout/Toast";
+import { BUTTON, BUTTON_DANGER, BUTTON_PRIMARY, Loading, Modal } from "../../ui";
 import { categoryTree, useCategories } from "../knowledge/taxonomy";
+import { CategoryForm } from "./CategoryForm";
 import { useTaxonomyWrite } from "./useTaxonomyWrite";
 
 export function CategoriesPage() {
   const categories = useCategories();
   const write = useTaxonomyWrite("categories");
-  const [editing, setEditing] = useState<CategoryDto | null>(null);
-  // A new key empties the form after something was created or saved.
-  const [formVersion, setFormVersion] = useState(0);
-  const errors = write.error instanceof ApiError ? write.error.fields : {};
-  const iconList = useId();
+  const toast = useToast();
+  const [dialog, setDialog] = useState<{ category: CategoryDto | null } | null>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const newButton = useRef<HTMLButtonElement | null>(null);
 
   const all = categories.data ?? [];
-  const tree = categoryTree(all);
-  const roots = tree.filter(({ depth }) => depth === 0).map(({ category }) => category);
-  // A category cannot go inside itself or its descendants. Parents come first in the tree.
-  const excluded = new Set(editing ? [editing.id] : []);
-  for (const { category } of tree) {
-    if (category.parentId !== null && excluded.has(category.parentId)) excluded.add(category.id);
-  }
+  const roots = categoryTree(all).filter(({ depth }) => depth === 0).map(({ category }) => category);
 
-  const edit = (category: CategoryDto | null) => {
+  const open = (category: CategoryDto | null, from: HTMLElement) => {
+    opener.current = from;
     write.reset();
-    setEditing(category);
+    setDialog({ category });
   };
-  const clearForm = () => {
-    setEditing(null);
-    setFormVersion((version) => version + 1);
-  };
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const value = (key: string) => String(data.get(key) ?? "");
-    // Every field is sent: the API resets any that are missing.
-    const body = {
-      name: value("name"),
-      slug: value("slug"),
-      parentId: value("parentId") || null,
-      description: value("description"),
-      icon: value("icon") || null,
-    };
+  const save = (category: CategoryDto | null, body: Parameters<typeof adminService.categories.create>[0]) =>
     write.send(
-      () => (editing ? adminService.categories.update(editing.id, body) : adminService.categories.create(body)),
-      clearForm,
+      () => (category ? adminService.categories.update(category.id, body) : adminService.categories.create(body)),
+      () => {
+        setDialog(null);
+        toast(category ? "Category saved" : "Category created");
+      },
     );
-  };
   const move = (siblings: CategoryDto[], from: number, to: number) => {
     const ids = siblings.map((category) => category.id);
     [ids[from], ids[to]] = [ids[to]!, ids[from]!];
@@ -59,7 +40,8 @@ export function CategoriesPage() {
   const remove = (category: CategoryDto) => {
     if (!window.confirm(`Delete category "${category.name}"?`)) return;
     write.send(() => adminService.categories.remove(category.id), () => {
-      if (editing?.id === category.id) clearForm();
+      newButton.current?.focus();
+      toast("Category deleted");
     });
   };
 
@@ -67,19 +49,19 @@ export function CategoriesPage() {
     <ul className="space-y-2">
       {siblings.map((category, index) => {
         const children = all.filter((child) => child.parentId === category.id);
-        const action = (label: string, text: string, onClick: () => void, disabled = false, style = BUTTON) => (
+        const action = (label: string, text: string, onClick: (button: HTMLElement) => void, disabled = false, style = BUTTON) => (
           <button
             type="button"
             aria-label={label}
             disabled={write.busy || disabled}
-            onClick={onClick}
+            onClick={(event) => onClick(event.currentTarget)}
             className={style}
           >
             {text}
           </button>
         );
         return (
-          <li key={category.id} className="space-y-2 border-t border-line pt-2">
+          <li key={category.id} className="space-y-2 py-1">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <p className="font-medium break-words">{category.name}</p>
@@ -91,77 +73,48 @@ export function CategoriesPage() {
               <div className="flex gap-1">
                 {action(`Move ${category.name} up`, "↑", () => move(siblings, index, index - 1), index === 0)}
                 {action(`Move ${category.name} down`, "↓", () => move(siblings, index, index + 1), index === siblings.length - 1)}
-                {action(`Edit ${category.name}`, "Edit", () => edit(category))}
+                {action(`Edit ${category.name}`, "Edit", (button) => open(category, button))}
                 {action(`Delete ${category.name}`, "Delete", () => remove(category), false, BUTTON_DANGER)}
               </div>
             </div>
-            {children.length > 0 && <div className="border-l border-line pl-4">{list(children)}</div>}
+            {children.length > 0 && <div className="pl-4">{list(children)}</div>}
           </li>
         );
       })}
     </ul>
   );
 
-  const input = (name: "name" | "slug" | "description" | "icon", label: string, maxLength: number) => (
-    <Field label={label} error={errors[name]}>
-      {(control) => (
-        <input
-          {...control}
-          name={name}
-          maxLength={maxLength}
-          defaultValue={editing?.[name] ?? ""}
-          list={name === "icon" ? iconList : undefined}
-          autoFocus={editing !== null && name === "name"}
-        />
-      )}
-    </Field>
-  );
-
   return (
     <>
-      <h1 className="text-3xl font-semibold tracking-tight">Categories</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-semibold tracking-tight">Categories</h1>
+        <button ref={newButton} type="button" onClick={(event) => open(null, event.currentTarget)} className={BUTTON_PRIMARY}>
+          New category
+        </button>
+      </div>
       <div className="mt-4 space-y-6">
         <ErrorNotice error={categories.error} onRetry={() => void categories.refetch()} />
-        <ErrorNotice error={write.error} />
+        {/* With a popup open the page is behind its backdrop, so the popup shows the error. */}
+        {!dialog && <ErrorNotice error={write.error} />}
         {categories.isPending && <Loading />}
         {categories.data && (roots.length === 0 ? <p>No categories yet.</p> : list(roots))}
-        <form key={editing?.id ?? `new-${formVersion}`} onSubmit={submit} className={`${PANEL} space-y-3`}>
-          <h2 className="text-lg font-semibold">{editing ? "Edit category" : "New category"}</h2>
-          {input("name", "Name", 100)}
-          {input("slug", "Slug", 100)}
-          <Field label="Parent" error={errors.parentId}>
-            {(control) => (
-              <select {...control} name="parentId" defaultValue={editing?.parentId ?? ""}>
-                <option value="">None</option>
-                {tree
-                  .filter(({ category }) => !excluded.has(category.id))
-                  .map(({ category, depth }) => (
-                    <option key={category.id} value={category.id}>
-                      {"  ".repeat(depth) + category.name}
-                    </option>
-                  ))}
-              </select>
-            )}
-          </Field>
-          {input("description", "Description", 500)}
-          {input("icon", "Icon", 50)}
-          <datalist id={iconList}>
-            {Object.keys(CATEGORY_ICONS).map((name) => (
-              <option key={name} value={name} />
-            ))}
-          </datalist>
-          <div className="flex gap-2">
-            <button type="submit" disabled={write.busy} className={BUTTON_PRIMARY}>
-              {editing ? "Save category" : "Create category"}
-            </button>
-            {editing && (
-              <button type="button" onClick={() => edit(null)} className={BUTTON}>
-                Cancel
-              </button>
-            )}
-          </div>
-        </form>
       </div>
+      {dialog && (
+        <Modal
+          label={dialog.category ? "Edit category" : "New category"}
+          onClose={() => setDialog(null)}
+          returnFocus={() => (opener.current?.isConnected ? opener.current : newButton.current)}
+        >
+          <CategoryForm
+            category={dialog.category}
+            categories={all}
+            error={write.error}
+            busy={write.busy}
+            onSubmit={(body) => save(dialog.category, body)}
+            onCancel={() => setDialog(null)}
+          />
+        </Modal>
+      )}
     </>
   );
 }

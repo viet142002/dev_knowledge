@@ -39,7 +39,8 @@ describe("mở command palette", () => {
   it("Ctrl+K khi focus ở một ô nhập vẫn mở và không đổi ô", async () => {
     stub();
     renderAt("/knowledge");
-    const box = (await screen.findByRole("searchbox", { name: "Search articles" })) as HTMLInputElement;
+    fireEvent.click(await screen.findByRole("button", { name: /^Filters/ }));
+    const box = screen.getByRole("searchbox", { name: "Search articles" }) as HTMLInputElement;
     box.focus();
     fireEvent.change(box, { target: { value: "abc" } });
     const event = new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true, cancelable: true });

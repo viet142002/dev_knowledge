@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { json, mockApi, pageOf, summary } from "./api";
 import { renderAt } from "./render";
@@ -10,7 +10,12 @@ const open = (path: string, handlers = {}) => {
   return { server, router: renderAt(path) };
 };
 const sent = (server: ReturnType<typeof mockApi>) => server.sent("GET /knowledge").at(-1)!.url.searchParams;
-const box = () => screen.getByRole("searchbox", { name: "Search articles" }) as HTMLInputElement;
+const openFilters = () => fireEvent.click(screen.getByRole("button", { name: /^Filters/ }));
+// The search box is in the filter popup.
+const box = () => {
+  if (!screen.queryByRole("dialog", { name: "Filters" })) openFilters();
+  return screen.getByRole("searchbox", { name: "Search articles" }) as HTMLInputElement;
+};
 const submit = (value: string) => {
   fireEvent.change(box(), { target: { value } });
   fireEvent.submit(box().closest("form")!);
@@ -25,15 +30,19 @@ describe("trang kết quả tìm kiếm", () => {
   });
   it("có q thì ẩn Sort và ghi xếp theo độ liên quan", async () => {
     open("/knowledge?q=debounce");
-    expect(await screen.findByText("Sorted by relevance")).toBeTruthy();
+    await within(screen.getByRole("main")).findByRole("link", { name: "Hello" });
+    openFilters();
+    expect(screen.getByText("Sorted by relevance")).toBeTruthy();
     expect(screen.queryByRole("combobox", { name: "Sort" })).toBeNull();
+    act(() => void screen.getByRole("dialog", { name: "Filters" }).dispatchEvent(new Event("close")));
     submit("");
+    openFilters();
     expect(await screen.findByRole("combobox", { name: "Sort" })).toBeTruthy();
     expect(screen.queryByText("Sorted by relevance")).toBeNull();
   });
   it("gửi form đặt q, về trang 1, giữ filter khác", async () => {
     const { server, router } = open("/knowledge?type=hook&page=3");
-    await screen.findByRole("combobox", { name: "Sort" });
+    await within(screen.getByRole("main")).findByRole("link", { name: "Hello" });
     submit(" cache ");
     await waitFor(() => expect(sent(server).get("q")).toBe("cache"));
     expect(router.state.location.search).toBe("?q=cache&type=hook");
@@ -41,7 +50,7 @@ describe("trang kết quả tìm kiếm", () => {
   });
   it("submit ô rỗng bỏ q", async () => {
     const { router } = open("/knowledge?q=abc");
-    await screen.findByText("Sorted by relevance");
+    await within(screen.getByRole("main")).findByRole("link", { name: "Hello" });
     submit("");
     await waitFor(() => expect(router.state.location.search).toBe(""));
   });
@@ -65,7 +74,7 @@ describe("trang kết quả tìm kiếm", () => {
   });
   it("&, #, % và dấu nháy đi nguyên vẹn", async () => {
     const { server } = open("/knowledge");
-    await screen.findByRole("combobox", { name: "Sort" });
+    await within(screen.getByRole("main")).findByRole("link", { name: "Hello" });
     submit(`a&b #c 100% "x"`);
     await waitFor(() => expect(sent(server).get("q")).toBe(`a&b #c 100% "x"`));
   });
@@ -73,6 +82,7 @@ describe("trang kết quả tìm kiếm", () => {
     const { server } = open("/knowledge?q=%3F!");
     await within(screen.getByRole("main")).findByRole("link", { name: "Hello" });
     expect(sent(server).has("q")).toBe(false);
+    openFilters();
     expect(screen.queryByText("Sorted by relevance")).toBeNull();
     expect(screen.getByRole("combobox", { name: "Sort" })).toBeTruthy();
   });

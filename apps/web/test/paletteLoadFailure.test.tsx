@@ -17,7 +17,8 @@ describe("command palette that cannot load", () => {
   it("pages stay on screen, an alert says so, and a later try is still possible", async () => {
     mockApi({ "GET /categories": json([]), "GET /tags": json([]), "GET /knowledge": json(pageOf([])) });
     render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: ["/knowledge"] })} />);
-    const box = (await screen.findByRole("searchbox", { name: "Search articles" })) as HTMLInputElement;
+    fireEvent.click(await screen.findByRole("button", { name: /^Filters/ }));
+    const box = screen.getByRole("searchbox", { name: "Search articles" }) as HTMLInputElement;
     fireEvent.change(box, { target: { value: "unsaved words" } });
     press();
     expect((await screen.findByRole("alert")).textContent).toContain("Search could not be loaded");

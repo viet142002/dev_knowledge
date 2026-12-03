@@ -30,7 +30,7 @@ export function HomePage() {
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {roots.map((category) => (
               <li key={category.id}>
-                <Link to={`/knowledge?category=${category.slug}`} className="flex h-full items-center rounded-lg border border-line p-4 font-medium break-words [overflow-wrap:anywhere] hover:border-accent hover:text-accent">
+                <Link to={`/knowledge?category=${category.slug}`} className="flex h-full items-center rounded-lg bg-surface p-4 font-medium break-words [overflow-wrap:anywhere] hover:text-accent">
                   {category.name}
                 </Link>
               </li>

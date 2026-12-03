@@ -1,7 +1,7 @@
 import type { EditorView } from "@codemirror/view";
 import { PROGRAMMING_LANGUAGES } from "@devspace/shared";
 import { useEffect, useId, useRef, useState } from "react";
-import { BUTTON, INPUT } from "../../../ui";
+import { BUTTON, displayName, INPUT, SELECTED } from "../../../ui";
 import { LazyMarkdown } from "../../markdown/LazyMarkdown";
 import { format, type FormatAction } from "./format";
 import { MarkdownEditor } from "./MarkdownEditor";
@@ -61,7 +61,7 @@ export function ContentField({ value, onChange, disabled, error }: Props) {
               type="button"
               aria-pressed={mode === name}
               onClick={() => setMode(name)}
-              className={`${BUTTON} ${mode === name ? "bg-surface font-medium" : ""}`}
+              className={`${BUTTON} ${mode === name ? SELECTED : ""}`}
             >
               {name}
             </button>
@@ -81,9 +81,9 @@ export function ContentField({ value, onChange, disabled, error }: Props) {
           onChange={(event) => setLanguage(event.target.value)}
           className={`${INPUT} !w-auto`}
         >
-          <option value="">None</option>
+          <option value="">Code: none</option>
           {PROGRAMMING_LANGUAGES.map((name) => (
-            <option key={name}>{name}</option>
+            <option key={name} value={name}>{displayName(name)}</option>
           ))}
         </select>
       </div>

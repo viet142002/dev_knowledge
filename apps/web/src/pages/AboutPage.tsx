@@ -2,13 +2,13 @@ import { Code2, FolderTree, Search } from "lucide-react";
 import { useEffect } from "react";
 import { Link, ScrollRestoration } from "react-router";
 import { ThemeButton } from "../layout/ThemeButton";
-import { BUTTON_PRIMARY } from "../ui";
+import { BUTTON_PRIMARY, SHORTCUT } from "../ui";
 
 const FEATURES = [
   {
     Icon: Search,
     title: "Search everything",
-    text: "Full-text search across articles, plus a command palette (Ctrl K) inside the app.",
+    text: `Full-text search across articles, plus a command palette (${SHORTCUT}) inside the app.`,
   },
   {
     Icon: Code2,

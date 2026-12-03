@@ -20,7 +20,7 @@ describe("điều hướng kiến thức", () => {
     const react = await waitFor(() => sub().getByRole("link", { name: "React" }));
     await waitFor(() => sub().getByRole("link", { name: "Alpha" }));
     expect(sub().getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual([
-      "/knowledge", "/favorites", "/knowledge?category=web", "/knowledge?category=react", "/knowledge?tag=alpha",
+      "/knowledge", "/knowledge?category=web", "/knowledge?category=react", "/knowledge?tag=alpha",
     ]);
     expect(react.getAttribute("aria-current")).toBe("page");
     expect(sub().getByRole("link", { name: "All Knowledge" }).getAttribute("aria-current")).toBeNull();

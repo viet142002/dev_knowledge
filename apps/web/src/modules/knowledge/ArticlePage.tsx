@@ -89,8 +89,6 @@ export function ArticlePage() {
       <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
         <span className={CHIP}>{displayName(type)}</span>
         {language && <span className={CHIP}>{displayName(language)}</span>}
-        <span>Published {formatDate(publishedAt)}</span>
-        <span>Updated {formatDate(updatedAt)}</span>
         {tags.map((tag) => (
           <Link key={tag.id} to={`/knowledge?tag=${tag.slug}`} className={CHIP_LINK}>
             {tag.name}
@@ -102,6 +100,10 @@ export function ArticlePage() {
             Favorite
           </span>
         )}
+      </p>
+      <p className="flex flex-wrap gap-x-3 text-xs text-muted">
+        <span>Published {formatDate(publishedAt)}</span>
+        {formatDate(updatedAt) !== formatDate(publishedAt) && <span>Updated {formatDate(updatedAt)}</span>}
       </p>
       {/* The same tree with or without contents: remounting the renderer would report headings again. */}
       <div data-wide={hasContents || undefined} className={hasContents ? "space-y-4 xl:grid xl:grid-cols-[minmax(0,1fr)_14rem] xl:gap-8 xl:space-y-0" : ""}>

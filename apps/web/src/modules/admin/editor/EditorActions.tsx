@@ -1,6 +1,6 @@
 import type { AdminKnowledge } from "@devspace/shared";
 import { Star } from "lucide-react";
-import { BUTTON, BUTTON_DANGER, CHIP } from "../../../ui";
+import { BUTTON, BUTTON_DANGER, CHIP, CHIP_ATTENTION } from "../../../ui";
 
 interface Props {
   meta: AdminKnowledge;
@@ -39,8 +39,8 @@ export function EditorActions({ meta, dirty, busy, onPublish, onUnpublish, onDis
         Favorite
       </button>
       <p className="flex basis-full flex-wrap gap-2 text-xs text-muted">
-        <span className={CHIP}>{published ? "Published" : "Draft"}</span>
-        {meta.hasDraft && <span className={CHIP}>Unpublished changes</span>}
+        <span className={published ? CHIP : CHIP_ATTENTION}>{published ? "Published" : "Draft"}</span>
+        {meta.hasDraft && <span className={CHIP_ATTENTION}>Unpublished changes</span>}
         {published && dirty && <span>Save before unpublishing.</span>}
       </p>
     </>

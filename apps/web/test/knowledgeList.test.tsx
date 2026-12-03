@@ -28,7 +28,7 @@ describe("danh sách kiến thức", () => {
     expect((await main().findByRole("link", { name: "React" })).getAttribute("href")).toBe("/knowledge?category=react");
     expect(main().getByRole("link", { name: "Alpha" }).getAttribute("href")).toBe("/knowledge?tag=alpha");
     expect(main().getByText("About hello")).toBeTruthy();
-    expect(screen.getByText("Page 1 of 1")).toBeTruthy();
+    expect(screen.queryByText(/^Page /)).toBeNull();
   });
   it("gửi filter lấy từ URL", async () => {
     const { server } = open("/knowledge?type=hook&category=web&tag=alpha&tag=beta&language=typescript&sort=title&page=2");

@@ -4,7 +4,7 @@ import { useNavigate } from "react-router";
 import { usePaletteResults } from "./usePaletteResults";
 
 const ITEM =
-  "cursor-pointer rounded px-3 py-2 text-sm break-words data-[selected=true]:bg-surface";
+  "cursor-pointer rounded px-3 py-2 text-sm break-words data-[selected=true]:bg-accent data-[selected=true]:text-on-accent";
 const HEADING = "[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:py-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:text-muted";
 
 /** The layout mounts this only while it is open, so the box is empty each time it opens. */

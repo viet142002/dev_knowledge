@@ -36,7 +36,6 @@ export function KnowledgeNav({ onNavigate }: { onNavigate?: () => void }) {
         {start.isSuccess &&
           item("start", "/knowledge/getting-started", pathname === "/knowledge/getting-started", "Getting Started")}
         {item("all", "/knowledge", pathname === "/knowledge" && search === "", "All Knowledge")}
-        {item("favorites", "/favorites", pathname === "/favorites", "Favorites")}
       </ul>
       <ErrorNotice
         error={categories.error ?? tags.error}

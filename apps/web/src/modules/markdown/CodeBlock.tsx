@@ -20,6 +20,12 @@ export function CodeBlock({ code, language }: { code: string; language: string |
     };
   }, [code, known]);
 
+  useEffect(() => {
+    if (!status) return;
+    const timer = setTimeout(() => setStatus(""), 2000);
+    return () => clearTimeout(timer);
+  }, [status]);
+
   // Colours that belong to earlier code are never shown.
   const lines = result && result.code === code && result.language === known ? result.lines : null;
   const copy = async () => {

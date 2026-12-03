@@ -7,6 +7,11 @@ export const BUTTON_PRIMARY = `${BUTTON_BASE} border-accent bg-accent font-mediu
 export const BUTTON_DANGER = `${BUTTON_BASE} border-control text-danger hover:border-danger hover:bg-danger/10`;
 export const CHIP = "inline-block rounded-full bg-surface px-2.5 py-0.5 text-xs text-muted";
 export const CHIP_LINK = `${CHIP} hover:bg-line hover:text-fg`;
+/** The current tab or pressed toggle; "!" beats BUTTON's own border colour. */
+export const SELECTED = "!border-accent bg-surface font-medium text-accent";
+/** A status that still needs the owner to act. */
+export const CHIP_ATTENTION = "inline-block rounded-full border border-accent px-2.5 py-0.5 text-xs text-accent";
+export const SHORTCUT = /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘K" : "Ctrl K";
 export const INPUT =
   "block w-full rounded-md border border-control bg-canvas px-3 py-2 text-sm aria-invalid:border-danger";
 
@@ -33,15 +38,21 @@ const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium" });
 export const formatDate = (ms: number) => dateFormat.format(ms);
 
 export function Pagination({ page, pages, onChange }: { page: number; pages: number; onChange(page: number): void }) {
+  if (pages <= 1 && page <= 1) return null;
+  const go = (next: number) => {
+    onChange(next);
+    // The button is at the bottom of the old page; a keyboard reader continues from the top of the new one.
+    document.getElementById("content")?.focus({ preventScroll: true });
+  };
   return (
     <div className="flex items-center gap-3">
-      <button type="button" disabled={page <= 1} onClick={() => onChange(page - 1)} className={BUTTON}>
+      <button type="button" disabled={page <= 1} onClick={() => go(page - 1)} className={BUTTON}>
         Previous
       </button>
       <p className="text-sm">
         Page {page} of {pages}
       </p>
-      <button type="button" disabled={page >= pages} onClick={() => onChange(page + 1)} className={BUTTON}>
+      <button type="button" disabled={page >= pages} onClick={() => go(page + 1)} className={BUTTON}>
         Next
       </button>
     </div>

@@ -14,6 +14,11 @@
     // keep "system"
   }
 
+  // Tells every control that shows the theme (header button, Settings).
+  function announce() {
+    window.dispatchEvent(new window.Event("devspace:theme"));
+  }
+
   function apply() {
     var dark = theme === "dark" || (theme === "system" && systemDark.matches);
     document.documentElement.classList.toggle("dark", dark);
@@ -35,8 +40,15 @@
         // not persisted
       }
       apply();
-      // Tells every control that shows the theme (header button, Settings).
-      window.dispatchEvent(new window.Event("devspace:theme"));
+      announce();
     },
   };
+
+  // Another tab changed it.
+  window.addEventListener("storage", function (event) {
+    if (event.key !== KEY) return;
+    theme = THEMES.indexOf(event.newValue) !== -1 ? event.newValue : "system";
+    apply();
+    announce();
+  });
 })();

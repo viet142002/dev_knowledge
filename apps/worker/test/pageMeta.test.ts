@@ -27,12 +27,16 @@ beforeEach(async () => {
 describe("resolvePageMeta", () => {
   it.each([
     ["/", "DevSpace", `${ORIGIN}/`],
-    ["/about", "About · DevSpace", `${ORIGIN}/about`],
     ["/knowledge", "Knowledge · DevSpace", `${ORIGIN}/knowledge`],
     ["/tools", "Developer Tools · DevSpace", `${ORIGIN}/tools`],
   ])("%s có title và canonical", async (path, title, canonical) => {
     expect(await meta(path)).toEqual({
       title, ogTitle: title, description: DEFAULT_DESCRIPTION, canonical, ogType: "website", noindex: false, status: 200,
+    });
+  });
+  it("/about có mô tả riêng", async () => {
+    expect(await meta("/about")).toMatchObject({
+      title: "About · DevSpace", canonical: `${ORIGIN}/about`, description: expect.stringContaining("hooks, snippets"),
     });
   });
   it("bài published: seo_title và seo_description được ưu tiên, rồi title và summary", async () => {

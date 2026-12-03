@@ -3,6 +3,7 @@ import { Search } from "lucide-react";
 import { Component, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link, Outlet, ScrollRestoration, useLocation } from "react-router";
 import { AuthProvider } from "../modules/auth/AuthProvider";
+import { SHORTCUT } from "../ui";
 import { Breadcrumbs, useCrumbs } from "./Breadcrumbs";
 import { MobileNav } from "./MobileNav";
 import { NavLinks } from "./NavLinks";
@@ -35,7 +36,6 @@ class PaletteBoundary extends Component<{ onFailure(): void; children: ReactNode
     return this.state.failed ? null : this.props.children;
   }
 }
-const SHORTCUT = /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘K" : "Ctrl K";
 
 export function AppLayout() {
   const [paletteOpen, setPaletteOpen] = useState(false);

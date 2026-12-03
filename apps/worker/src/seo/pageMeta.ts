@@ -38,7 +38,11 @@ export async function resolvePageMeta(db: D1Database, origin: string, url: URL):
   const lower = path.toLowerCase();
 
   if (lower === "/") return page(origin, "/", SITE);
-  if (lower === "/about") return page(origin, "/about", `About · ${SITE}`);
+  if (lower === "/about") {
+    return page(origin, "/about", `About · ${SITE}`, {
+      description: "A personal library of hooks, snippets, tips and references, written down once and open to anyone.",
+    });
+  }
   if (lower === "/knowledge") {
     return page(origin, "/knowledge", `Knowledge · ${SITE}`, { noindex: url.searchParams.has("q") });
   }

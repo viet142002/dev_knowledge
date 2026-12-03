@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { ErrorNotice } from "../../api/ErrorNotice";
 import { publicQueries } from "../../api/queries";
@@ -8,17 +8,22 @@ import { useCategories } from "./taxonomy";
 
 /** One page of published articles. `params` are the filters sent to the API. */
 export function KnowledgeList({ params, emptyText, onPage }: { params: ListParams; emptyText: string; onPage(page: number): void }) {
-  const list = useQuery(publicQueries.list(params));
+  const list = useQuery({ ...publicQueries.list(params), placeholderData: keepPreviousData });
   const categories = useCategories();
 
   return (
-    <div className="space-y-4">
+    <div className={`space-y-4 ${list.isPlaceholderData ? "opacity-60" : ""}`} aria-busy={list.isPlaceholderData}>
       <ErrorNotice error={list.error} onRetry={() => void list.refetch()} />
       {list.isPending && <Loading />}
       {list.data && (
         <>
           {list.data.items.length === 0 && <p>{emptyText}</p>}
-          <ul className="enter divide-y divide-line">
+          {list.data.total > 0 && (
+            <p className="text-sm text-muted">
+              {list.data.total} {list.data.total === 1 ? "article" : "articles"}
+            </p>
+          )}
+          <ul className="divide-y divide-line">
             {list.data.items.map((item) => {
               const category = categories.data?.find(({ id }) => id === item.categoryId);
               return (

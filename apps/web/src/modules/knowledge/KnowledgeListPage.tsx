@@ -18,7 +18,10 @@ export function KnowledgeListPage() {
   const [tagsOpen] = useState(chosen.length > 0);
 
   /** Changing a filter goes back to the first page. */
-  const change = (next: Partial<ListFilters>) => setParams(toParams({ ...filters, page: 1, ...next }));
+  const change = (next: Partial<ListFilters>, replace = false) =>
+    setParams(toParams({ ...filters, page: 1, ...next }), { replace });
+  // A select or checkbox refines the same list, so Back leaves the list instead of undoing each choice.
+  const refine = (next: Partial<ListFilters>) => change(next, true);
   // Sort is left out when it is the default, as in the address bar.
   const listParams: ListParams = { q, type, category, tags: chosen, language, sort: sort === "published" ? undefined : sort, page };
 
@@ -59,23 +62,23 @@ export function KnowledgeListPage() {
           }}
         >
           {/* Uncontrolled; the key makes a new URL replace what was typed. */}
-          <input key={q ?? ""} type="search" name="q" defaultValue={q} aria-label="Search articles" className={INPUT} />
+          <input key={q ?? ""} type="search" name="q" defaultValue={q} aria-label="Search articles" placeholder="Search articles…" className={INPUT} />
           <button type="submit" className={BUTTON_PRIMARY}>
             Search
           </button>
         </form>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {select("Type", type ?? "", (value) => change({ type: KNOWLEDGE_TYPES.find((t) => t === value) }), [
+          {select("Type", type ?? "", (value) => refine({ type: KNOWLEDGE_TYPES.find((t) => t === value) }), [
             ["", "All"],
             ...KNOWLEDGE_TYPES.map((value): [string, string] => [value, displayName(value)]),
           ])}
           {select(
             "Language",
             language ?? "",
-            (value) => change({ language: PROGRAMMING_LANGUAGES.find((l) => l === value) }),
+            (value) => refine({ language: PROGRAMMING_LANGUAGES.find((l) => l === value) }),
             [["", "All"], ...PROGRAMMING_LANGUAGES.map((value): [string, string] => [value, displayName(value)])],
           )}
-          {select("Category", category ?? "", (value) => change({ category: value || undefined }), [
+          {select("Category", category ?? "", (value) => refine({ category: value || undefined }), [
             ["", "All"],
             ...tree.map(({ category: c, depth }): [string, string] => [c.slug, "  ".repeat(depth) + c.name]),
             ...(category && !selected ? [[category, unknown(categories.data, category)] as [string, string]] : []),
@@ -83,7 +86,7 @@ export function KnowledgeListPage() {
           {q ? (
             <p className="self-end pb-2 text-sm text-muted">Sorted by relevance</p>
           ) : (
-            select("Sort", sort, (value) => change({ sort: value as ListFilters["sort"] }), Object.entries(SORTS))
+            select("Sort", sort, (value) => refine({ sort: value as ListFilters["sort"] }), Object.entries(SORTS))
           )}
         </div>
         <details open={tagsOpen}>
@@ -95,7 +98,7 @@ export function KnowledgeListPage() {
                   type="checkbox"
                   checked={chosen.includes(tag.slug)}
                   onChange={(event) =>
-                    change({ tags: event.target.checked ? [...chosen, tag.slug] : chosen.filter((s) => s !== tag.slug) })
+                    refine({ tags: event.target.checked ? [...chosen, tag.slug] : chosen.filter((s) => s !== tag.slug) })
                   }
                 />
                 {tag.name}

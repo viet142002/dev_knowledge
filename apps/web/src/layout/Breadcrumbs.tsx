@@ -24,10 +24,12 @@ export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
           </Link>
         </li>
         {crumbs.map(({ title, to }, index) => (
-          <li key={to} className="flex gap-2">
+          <li key={to} className="flex min-w-0 gap-2">
             <span aria-hidden="true">/</span>
             {index === crumbs.length - 1 ? (
-              <span aria-current="page">{title}</span>
+              <span aria-current="page" className="min-w-0 [overflow-wrap:anywhere]">
+                {title}
+              </span>
             ) : (
               <Link to={to} className="hover:underline">
                 {title}

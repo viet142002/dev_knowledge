@@ -1,13 +1,13 @@
 import { KNOWLEDGE_STATUSES, type AdminKnowledgeSummary } from "@devspace/shared";
 import { Star } from "lucide-react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { FormEvent } from "react";
 import { Link, useSearchParams } from "react-router";
 import { ErrorNotice } from "../../api/ErrorNotice";
 import { adminQueries } from "../../api/queries";
 import { keys } from "../../api/queryKeys";
 import { adminService } from "../../api/services/admin";
-import { BUTTON, BUTTON_PRIMARY, CHIP, displayName, formatDate, INPUT, Loading, Pagination } from "../../ui";
+import { BUTTON, BUTTON_PRIMARY, CHIP, CHIP_ATTENTION, displayName, formatDate, INPUT, Loading, Pagination } from "../../ui";
 
 const STATUS_LABEL = { draft: "Draft", published: "Published" };
 
@@ -23,7 +23,10 @@ export function ArticleListPage() {
   const [params, setParams] = useSearchParams();
   const { status, q, page } = readFilters(params);
   const queryClient = useQueryClient();
-  const list = useQuery(adminQueries.list({ status, q: q || undefined, page }));
+  const list = useQuery({
+    ...adminQueries.list({ status, q: q || undefined, page }),
+    placeholderData: keepPreviousData,
+  });
   const favorite = useMutation({
     mutationFn: ({ id, isFavorite }: AdminKnowledgeSummary) => adminService.knowledge.setFavorite(id, !isFavorite),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.admin.lists() }),
@@ -75,14 +78,14 @@ export function ArticleListPage() {
           </button>
         </form>
       </div>
-      <div className="mt-4 space-y-4">
+      <div className={`mt-4 space-y-4 ${list.isPlaceholderData ? "opacity-60" : ""}`} aria-busy={list.isPlaceholderData}>
         <ErrorNotice error={list.error} onRetry={() => void list.refetch()} />
         <ErrorNotice error={favorite.error} />
         {list.isPending && <Loading />}
         {list.data && (
           <>
             {list.data.items.length === 0 && <p>No articles found.</p>}
-            <ul className="enter divide-y divide-line">
+            <ul className="divide-y divide-line">
               {list.data.items.map((item) => (
                 <li key={item.id} className="flex items-center justify-between gap-3 py-3">
                   <div className="min-w-0">
@@ -91,8 +94,8 @@ export function ArticleListPage() {
                     </Link>
                     <p className="flex flex-wrap items-center gap-2 pt-1 text-xs text-muted">
                       <span className={CHIP}>{displayName(item.type)}</span>
-                      <span className={CHIP}>{STATUS_LABEL[item.status]}</span>
-                      {item.hasDraft && <span className={CHIP}>Unpublished changes</span>}
+                      <span className={item.status === "draft" ? CHIP_ATTENTION : CHIP}>{STATUS_LABEL[item.status]}</span>
+                      {item.hasDraft && <span className={CHIP_ATTENTION}>Unpublished changes</span>}
                       <span>{formatDate(item.updatedAt)}</span>
                     </p>
                   </div>

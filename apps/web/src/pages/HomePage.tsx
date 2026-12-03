@@ -24,16 +24,18 @@ export function HomePage() {
         <ErrorNotice error={recent.error} onRetry={() => void recent.refetch()} />
         {recent.isPending && <Loading />}
         {recent.data?.items.length === 0 && <p className="text-muted">No articles yet.</p>}
-        <ul className="enter divide-y divide-line">
-          {recent.data?.items.map((item) => (
-            <li key={item.id} className="py-3 break-words">
-              <Link to={`/knowledge/${item.slug}`} className="font-medium hover:text-accent">
-                {item.title}
-              </Link>
-              {item.summary && <p className="mt-1 text-sm text-muted">{item.summary}</p>}
-            </li>
-          ))}
-        </ul>
+        {recent.data && (
+          <ul className="divide-y divide-line">
+            {recent.data.items.map((item) => (
+              <li key={item.id} className="py-3 break-words">
+                <Link to={`/knowledge/${item.slug}`} className="font-medium hover:text-accent">
+                  {item.title}
+                </Link>
+                {item.summary && <p className="mt-1 text-sm text-muted">{item.summary}</p>}
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </>
   );

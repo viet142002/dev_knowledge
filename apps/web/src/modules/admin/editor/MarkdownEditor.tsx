@@ -9,7 +9,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "re
 const External = Annotation.define<boolean>();
 
 const theme = EditorView.theme({
-  ".cm-content": { minHeight: "30rem", caretColor: "currentColor", fontFamily: "var(--font-mono)" },
+  ".cm-content": { minHeight: "30rem", caretColor: "currentColor", fontFamily: "var(--font-mono)", padding: "0.5rem 0.75rem" },
   ".cm-scroller": { lineHeight: "1.6" },
 });
 

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { NavLink, Outlet } from "react-router";
 import { endpoints } from "../../api/endpoints";
-import { BUTTON, Loading } from "../../ui";
+import { BUTTON, Loading, SELECTED } from "../../ui";
 import { useAuth } from "../auth/AuthProvider";
 
 const LINKS = [
@@ -50,7 +50,7 @@ export function AdminGate() {
                 to={to}
                 end={to === "/admin"}
                 className={({ isActive }) =>
-                  `${BUTTON} ${isActive ? "bg-surface font-medium" : ""}`
+                  `${BUTTON} ${isActive ? SELECTED : ""}`
                 }
               >
                 {label}

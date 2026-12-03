@@ -20,7 +20,7 @@ describe("danh sách bài", () => {
     renderAt("/admin/knowledge");
     expect((await screen.findByRole("link", { name: "Hello" })).getAttribute("href")).toBe("/admin/knowledge/k1");
     expect(screen.getByText("Unpublished changes")).toBeTruthy();
-    expect(screen.getByText("Page 1 of 1")).toBeTruthy();
+    expect(screen.queryByText(/^Page /)).toBeNull();
   });
   it("lấy filter từ URL, search đưa về trang 1", async () => {
     const server = mockApi({ "GET /admin/knowledge": json(pageOf([row], 45, 2)) });

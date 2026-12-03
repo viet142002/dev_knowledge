@@ -80,7 +80,7 @@ export function CategoriesPage() {
         );
         return (
           <li key={category.id} className="space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <p className="font-medium break-words">{category.name}</p>
                 <p className="text-sm break-words text-muted">

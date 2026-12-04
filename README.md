@@ -90,6 +90,18 @@ Sửa `apps/worker/src/db/schema.ts` xong thì sinh migration:
 npm run db:generate -w @devspace/worker
 ```
 
+## Deploy
+
+Push tag `v*` trỏ tới commit trên `main` thì `.github/workflows/deploy.yml` chạy kiểm tra, apply migration D1 rồi `wrangler deploy`.
+
+Cấu hình một lần ở GitHub → Settings → Secrets and variables → Actions:
+
+- Secret `CLOUDFLARE_API_TOKEN`: token từ template "Edit Cloudflare Workers", thêm quyền Account → D1 → Edit.
+- Secret `CLOUDFLARE_ACCOUNT_ID`.
+- Variable `D1_DATABASE_ID`: id của database `devspace`.
+
+Secret của Worker (`APP_ORIGIN`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `OWNER_GITHUB_ID`) đặt trên Cloudflare, không đặt trên GitHub.
+
 ## Cấu trúc
 
 | Package | Nội dung | Được phụ thuộc |

@@ -1,5 +1,5 @@
 import { normalizeText } from "@devspace/shared";
-import { Binary, Braces, CaseSensitive, GitCompareArrows, Hash, KeyRound, Link2, type LucideIcon } from "lucide-react";
+import { Binary, Braces, CaseSensitive, Fingerprint, GitCompareArrows, Hash, KeyRound, Link2, type LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 
 export type ToolGroup = "json" | "string" | "token" | "regex" | "datetime" | "generators";
@@ -102,6 +102,17 @@ export const TOOLS: ToolEntry[] = [
     keywords: ["hash", "sha", "sha256", "digest", "checksum"],
     status: "available",
     load: () => import("./hash-generator/Tool"),
+  },
+  {
+    id: "uuid-generator",
+    slug: "uuid-generator",
+    name: "UUID Generator",
+    description: "Random version 4 UUIDs, up to 100 at a time",
+    group: "generators",
+    icon: Fingerprint,
+    keywords: ["uuid", "guid", "random", "id", "v4"],
+    status: "available",
+    load: () => import("./uuid-generator/Tool"),
   },
 ];
 

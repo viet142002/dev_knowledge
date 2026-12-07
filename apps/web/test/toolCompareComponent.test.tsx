@@ -57,7 +57,8 @@ describe("String Compare tool", () => {
     type("Changed", "a\ny");
     settle();
     expect(screen.getByRole("button", { name: "Side-by-side" }).getAttribute("aria-pressed")).toBe("true");
-    expect(texts()).toEqual(["a", "a", "", "+y"]);
+    expect([...result()!.children].map((cell) => cell.textContent)).toEqual(["a", "a", "", "+y"]);
+    expect(cells()).toHaveLength(3); // the empty placeholder is hidden from screen readers
   });
   it("follows the option checkboxes", () => {
     setup();
@@ -68,6 +69,24 @@ describe("String Compare tool", () => {
     expect(screen.getByRole("checkbox", { name: "Ignore line endings" })).toBeTruthy();
     settle();
     expect(status()).toBe("No differences");
+  });
+  it("shows each side's own text on a row that only differs in an ignored way", () => {
+    setup();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Ignore case" }));
+    type("Original", "A");
+    type("Changed", "a");
+    settle();
+    expect(texts()).toEqual(["A", "a"]);
+  });
+  it("says when word highlighting stops", () => {
+    setup();
+    let time = 0;
+    const clock = vi.spyOn(performance, "now").mockImplementation(() => (time += 150));
+    type("Original", "a1\nb1");
+    type("Changed", "a2\nb2");
+    settle();
+    clock.mockRestore();
+    expect(status()).toBe("2 added, 2 removed. Word highlighting stopped early to keep the page responsive");
   });
   it("renders only the first 2,000 rows and says so", () => {
     setup();

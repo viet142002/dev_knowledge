@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { BUTTON, Field, SELECTED } from "../../../ui";
 import { Workspace } from "../Workspace";
-import { compareText, sideBySide, wordDiff, type CompareOptions, type CompareResult, type DiffRow, type Segment } from "./logic";
+import { compareText, highlight, sideBySide, type CompareOptions, type CompareResult, type DiffRow, type Segment } from "./logic";
 
 const MAX_SHOWN_ROWS = 2000;
 const DEBOUNCE_MS = 250;
@@ -21,8 +21,8 @@ const KINDS = {
   removed: { marker: "−", row: "bg-danger/10", word: "bg-danger/25" },
 };
 
-function Line({ row, segments }: { row: DiffRow | null; segments?: Segment[] }) {
-  if (!row) return <li />;
+function Line({ row, segments, text }: { row: DiffRow | null; segments?: Segment[]; text?: string }) {
+  if (!row) return <li aria-hidden="true" />;
   const { marker, row: background, word } = KINDS[row.kind];
   return (
     <li className={`flex min-w-0 gap-1 px-1 ${background}`}>
@@ -38,33 +38,32 @@ function Line({ row, segments }: { row: DiffRow | null; segments?: Segment[] }) 
                 text
               ),
             )
-          : row.text}
+          : (text ?? row.text)}
       </span>
     </li>
   );
 }
 
-function Differences({ rows, view }: { rows: DiffRow[]; view: "split" | "inline" }) {
-  const { shown, pairs, words } = useMemo(() => {
-    const shown = rows.slice(0, MAX_SHOWN_ROWS);
-    const pairs = sideBySide(shown);
-    const words = new Map<DiffRow, Segment[]>();
-    for (const { left, right } of pairs) {
-      if (left?.kind !== "removed" || !right) continue;
-      const diff = wordDiff(left.text, right.text);
-      words.set(left, diff.left);
-      words.set(right, diff.right);
-    }
-    return { shown, pairs, words };
-  }, [rows]);
-  const line = (row: DiffRow | null, key: string) => <Line key={key} row={row} segments={row ? words.get(row) : undefined} />;
+interface DifferencesProps {
+  shown: DiffRow[];
+  pairs: ReturnType<typeof sideBySide>;
+  words: Map<DiffRow, Segment[]>;
+  view: "split" | "inline";
+}
+
+function Differences({ shown, pairs, words, view }: DifferencesProps) {
+  const line = (row: DiffRow | null, key: string, text?: string) => (
+    <Line key={key} row={row} segments={row ? words.get(row) : undefined} text={text} />
+  );
 
   return (
     <ol
       aria-label="Differences"
       className={`max-h-[32rem] overflow-y-auto rounded-md border border-control py-1 font-mono text-xs ${view === "split" ? "grid grid-cols-2 content-start gap-x-2" : ""}`}
     >
-      {view === "split" ? pairs.flatMap(({ left, right }, i) => [line(left, `l${i}`), line(right, `r${i}`)]) : shown.map((row, i) => line(row, `${i}`))}
+      {view === "split"
+        ? pairs.flatMap(({ left, right }, i) => [line(left, `l${i}`, left?.oldText), line(right, `r${i}`)])
+        : shown.map((row, i) => line(row, `${i}`))}
     </ol>
   );
 }
@@ -82,7 +81,7 @@ export default function StringCompareTool() {
   const [changed, setChanged] = useState("");
   const [options, setOptions] = useState(DEFAULT_OPTIONS);
   const [view, setView] = useState<"split" | "inline">("split");
-  const [result, setResult] = useState<CompareResult | null>(null);
+  const [result, setResult] = useState<(CompareResult & { options: CompareOptions }) | null>(null);
   const empty = !original && !changed;
 
   useEffect(() => {
@@ -90,12 +89,24 @@ export default function StringCompareTool() {
       setResult(null);
       return;
     }
-    const timer = setTimeout(() => setResult(compareText(original, changed, options)), DEBOUNCE_MS);
+    const timer = setTimeout(() => setResult({ ...compareText(original, changed, options), options }), DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [original, changed, options, empty]);
 
   const done = empty ? null : result;
   const rows = done?.ok ? done.rows : null;
+  const compared = done?.options;
+  const table = useMemo(() => {
+    if (!rows) return null;
+    const shown = rows.slice(0, MAX_SHOWN_ROWS);
+    const pairs = sideBySide(shown);
+    return { shown, pairs, ...highlight(pairs, compared) };
+  }, [rows, compared]);
+  const counts = useMemo(() => rows && summary(rows), [rows]);
+  const copyText = useMemo(
+    () => rows?.map(({ kind, text }) => `${kind === "added" ? "+" : kind === "removed" ? "-" : " "} ${text}`).join("\n"),
+    [rows],
+  );
   const clear = () => {
     setOriginal("");
     setChanged("");
@@ -136,10 +147,10 @@ export default function StringCompareTool() {
           {side("Changed", changed, setChanged)}
         </div>
       }
-      output={rows && <Differences rows={rows} view={view} />}
-      outputText={rows?.map(({ kind, text }) => `${kind === "added" ? "+" : kind === "removed" ? "-" : " "} ${text}`).join("\n")}
+      output={table && <Differences {...table} view={view} />}
+      outputText={copyText}
       error={done && !done.ok ? done.error : null}
-      status={rows ? summary(rows) : undefined}
+      status={counts ? `${counts}${table?.stopped ? ". Word highlighting stopped early to keep the page responsive" : ""}` : undefined}
       onClear={clear}
       onReset={() => {
         clear();

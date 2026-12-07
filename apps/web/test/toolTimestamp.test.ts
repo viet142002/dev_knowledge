@@ -32,6 +32,29 @@ describe("timestamp", () => {
     expect(parseEpoch("-9000000000000000", "auto")).toEqual(no("Out of range"));
     expect(parseEpoch("9".repeat(400), "s")).toEqual(no("Out of range"));
   });
+  it("takes the whole of years 0001 to 9999", () => {
+    expect(parseEpoch("253402300799", "s")).toEqual(ok(253402300799000));
+    expect(parseEpoch("-62135596800", "auto")).toEqual(ok(-62135596800000));
+    expect(parseEpoch("253402300800", "s")).toEqual(no("Out of range"));
+    expect(parseEpoch("-62135596801", "s")).toEqual(no("Out of range"));
+  });
+  it("writes the edge days in a zone, or says the zone's year is out of range", () => {
+    const first = Date.parse("0001-01-01T00:00:00Z");
+    const last = Date.parse("9999-12-31T23:59:59Z");
+    expect(formatInZone(first, "Asia/Tokyo")).toBe("0001-01-01 09:18:59");
+    expect(formatInZone(last, "America/New_York")).toBe("9999-12-31 18:59:59");
+    expect(describeInstant(first, "America/New_York")).toMatchObject({ iso: "0001-01-01T00:00:00.000Z", zoned: "Out of range" });
+    expect(describeInstant(last, "Asia/Tokyo")).toMatchObject({ iso: "9999-12-31T23:59:59.000Z", zoned: "Out of range" });
+  });
+  it("reads the edge days in a zone", () => {
+    const at = (iso: string) => ok(Date.parse(iso));
+    expect(parseDateTime("0001-01-01 12:00:00", "Asia/Tokyo")).toEqual(at("0001-01-01T02:41:01Z"));
+    expect(parseDateTime("0001-01-01 00:00:00", "Asia/Tokyo")).toEqual(no("Out of range"));
+    expect(parseDateTime("0001-01-01 00:00:00", "America/New_York")).toEqual(at("0001-01-01T04:56:02Z"));
+    expect(parseDateTime("9999-12-31 23:59:59", "Asia/Tokyo")).toEqual(at("9999-12-31T14:59:59Z"));
+    expect(parseDateTime("9999-12-31 18:59:59", "America/New_York")).toEqual(at("9999-12-31T23:59:59Z"));
+    expect(parseDateTime("9999-12-31 23:59:59", "America/New_York")).toEqual(no("Out of range"));
+  });
   it("describes an instant in a zone", () => {
     expect(describeInstant(AT, "Asia/Ho_Chi_Minh")).toEqual({
       iso: "2023-11-14T22:13:20.000Z",

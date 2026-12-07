@@ -18,7 +18,12 @@ export default function TimestampTool() {
     asDate = `ISO 8601: ${iso}\nUTC: ${utc}\n${zone}: ${zoned}`;
   }
   const asEpoch = to?.ok ? `Seconds: ${Math.floor(to.value / 1000)}\nMilliseconds: ${to.value}` : "";
-  const error = [from, to].flatMap((parsed) => (parsed && !parsed.ok ? [parsed.error] : [])).join(" · ");
+  const error = [
+    from && !from.ok && `Timestamp: ${from.error}`,
+    to && !to.ok && `Date: ${to.error}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   const clear = () => {
     setEpoch("");

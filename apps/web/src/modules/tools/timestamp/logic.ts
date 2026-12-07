@@ -2,9 +2,8 @@ export type EpochUnit = "auto" | "s" | "ms";
 export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string };
 
 const BAD_DATE = "Use YYYY-MM-DD HH:mm:ss";
-// A day inside years 0001 to 9999, so that every zone still writes the year with four digits.
-const MIN_MS = Date.parse("0001-01-02T00:00:00Z");
-const MAX_MS = Date.parse("9999-12-30T23:59:59.999Z");
+const MIN_MS = Date.parse("0001-01-01T00:00:00Z");
+const MAX_MS = Date.parse("9999-12-31T23:59:59.999Z");
 
 const inRange = (ms: number): Parsed<number> =>
   ms >= MIN_MS && ms <= MAX_MS ? { ok: true, value: ms } : { ok: false, error: "Out of range" };
@@ -18,10 +17,12 @@ export function parseEpoch(input: string, unit: EpochUnit): Parsed<number> {
   return inRange(Math.round(isMs ? number : number * 1000));
 }
 
-export function formatInZone(ms: number, timeZone: string): string {
+/** The zone's clock at an instant, written as if it were UTC, to the second. */
+function wallClock(ms: number, timeZone: string): number {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone,
     hourCycle: "h23",
+    era: "short",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -30,7 +31,19 @@ export function formatInZone(ms: number, timeZone: string): string {
     second: "2-digit",
   }).formatToParts(ms);
   const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)!.value;
-  return `${part("year").padStart(4, "0")}-${part("month")}-${part("day")} ${part("hour")}:${part("minute")}:${part("second")}`;
+  // Without the era, 1 BC reads as year 1.
+  const year = part("era").startsWith("B") ? 1 - Number(part("year")) : Number(part("year"));
+  // Not Date.UTC, which takes years 0 to 99 to mean 1900 to 1999.
+  const wall = new Date(0);
+  wall.setUTCFullYear(year, Number(part("month")) - 1, Number(part("day")));
+  return wall.setUTCHours(Number(part("hour")), Number(part("minute")), Number(part("second")));
+}
+
+/** "Out of range" when the zone's year is outside 0001 to 9999, which this format cannot write. */
+export function formatInZone(ms: number, timeZone: string): string {
+  const wall = wallClock(ms, timeZone);
+  if (wall < MIN_MS || wall > MAX_MS) return "Out of range";
+  return new Date(wall).toISOString().slice(0, 19).replace("T", " ");
 }
 
 export function describeInstant(ms: number, timeZone: string): { iso: string; utc: string; zoned: string } {
@@ -49,7 +62,7 @@ export function parseDateTime(input: string, timeZone: string): Parsed<number> {
   }
   const range = inRange(wall);
   if (!range.ok) return range;
-  const offset = (ms: number) => asUtc(formatInZone(ms, timeZone)) - ms;
+  const offset = (ms: number) => wallClock(ms, timeZone) - ms;
   // The second pass corrects a guess that landed on the other side of a clock change.
   return inRange(wall - offset(wall - offset(wall)));
 }

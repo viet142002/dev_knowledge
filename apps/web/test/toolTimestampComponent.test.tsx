@@ -7,6 +7,7 @@ import TimestampTool from "../src/modules/tools/timestamp/Tool";
 describe("Timestamp Converter tool", () => {
   afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 
   const setup = () =>
@@ -51,10 +52,16 @@ describe("Timestamp Converter tool", () => {
   it("shows an error and no output for bad input", () => {
     setup();
     type(stamp(), "abc");
-    expect([alert(), asDate()]).toEqual(["Not a number", ""]);
+    expect([alert(), asDate()]).toEqual(["Timestamp: Not a number", ""]);
     type(stamp(), "");
     type(date(), "2023-02-30 00:00:00");
-    expect([alert(), asEpoch()]).toEqual(["Use YYYY-MM-DD HH:mm:ss", ""]);
+    expect([alert(), asEpoch()]).toEqual(["Date: Use YYYY-MM-DD HH:mm:ss", ""]);
+  });
+  it("names the field of each error", () => {
+    setup();
+    type(stamp(), "9000000000000000");
+    type(date(), "0000-01-01 00:00:00");
+    expect(alert()).toBe("Timestamp: Out of range · Date: Out of range");
   });
   it("fills both with the current time in the chosen unit", () => {
     vi.useFakeTimers({ now: 1700000000500 });
@@ -82,6 +89,5 @@ describe("Timestamp Converter tool", () => {
     expect([stamp().value, date().value, zone().value]).toEqual(["", "", "Asia/Tokyo"]);
     click("Reset");
     expect([unit().value, zone().value]).toEqual(["auto", local]);
-    vi.unstubAllGlobals();
   });
 });

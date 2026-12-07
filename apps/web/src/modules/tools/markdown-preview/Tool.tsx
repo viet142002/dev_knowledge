@@ -14,7 +14,7 @@ function refusal(text: string): string | null {
   // The ">", "-" and "1." that open each line.
   const prefixes = text.match(/^(?:[ \t]*(?:>|(?:[-+*]|\d{1,9}[.)])[ \t]))+/gm) ?? [];
   const markers = prefixes.reduce((sum, prefix) => sum + prefix.match(/>|[-+*]|\d+/g)!.length, 0);
-  return markers > MAX_MARKERS ? "Too many nested quotes or list items to preview (limit: 5,000)" : null;
+  return markers > MAX_MARKERS ? "Too many quotes or list items to preview (limit: 5,000)" : null;
 }
 
 // A link into this site would drop the typed text, or put a heading made from it in the address.
@@ -39,7 +39,7 @@ export default function MarkdownPreviewTool() {
     if (!value || refusal(value)) setShown("");
   };
   // The same element between pauses, so that a keystroke does not parse the old text again.
-  const preview = useMemo(() => (shown ? <LazyMarkdown content={shown} /> : null), [shown]);
+  const preview = useMemo(() => (shown ? <LazyMarkdown content={shown} noImages /> : null), [shown]);
 
   return (
     <Workspace

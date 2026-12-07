@@ -85,6 +85,9 @@ const components: Components = {
   },
 };
 
+// For text that must not leave the browser: an image address is a request that can carry it.
+const withoutImages: Components = { ...components, img: ({ alt }) => <span>{alt}</span> };
+
 function readHeadings(root: HTMLElement): Heading[] {
   return [...root.querySelectorAll<HTMLElement>('h1[id^="h-"], h2[id^="h-"], h3[id^="h-"]')].map((element) => ({
     id: element.id,
@@ -99,7 +102,11 @@ function readHeadings(root: HTMLElement): Heading[] {
 }
 
 /** The one renderer for articles and the editor preview. Raw HTML is shown as text, never rendered. */
-export default function Markdown({ content, onHeadings }: { content: string; onHeadings?(headings: Heading[]): void }) {
+export default function Markdown({ content, onHeadings, noImages }: {
+  content: string;
+  onHeadings?(headings: Heading[]): void;
+  noImages?: boolean;
+}) {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (root.current) onHeadings?.(readHeadings(root.current));
@@ -111,7 +118,7 @@ export default function Markdown({ content, onHeadings }: { content: string; onH
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeHeadingIds]}
         urlTransform={(url, key) => safeUrl(url, key === "src" ? "src" : "href")}
-        components={components}
+        components={noImages ? withoutImages : components}
       >
         {content}
       </ReactMarkdown>

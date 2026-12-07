@@ -73,6 +73,14 @@ describe("Markdown Preview tool", () => {
     await preview().findByText("run");
     expect(preview().queryByRole("link")).toBeNull();
   });
+  it("shows the alt text of an image instead of requesting it", async () => {
+    setup();
+    type("![remote](https://host.example/p.png?d=secret)\n\n![relative](/anything?d=secret)\n\n![ref][r]\n\n[r]: p.png");
+    await preview().findByText("remote");
+    expect(preview().getByText("relative")).toBeTruthy();
+    expect(preview().getByText("ref")).toBeTruthy();
+    expect(document.querySelector("img")).toBeNull();
+  });
   it("does not leave the page, or put the text in the address, on a link in the preview", async () => {
     setup();
     type("# Secret\n\n[home](/)");
@@ -90,7 +98,7 @@ describe("Markdown Preview tool", () => {
   });
   it.each([
     ["too long", "a".repeat(200_001), "Text is too large to preview (limit: 200,000 characters)"],
-    ["too deeply nested", ">".repeat(5_001), "Too many nested quotes or list items to preview (limit: 5,000)"],
+    ["too deeply nested", ">".repeat(5_001), "Too many quotes or list items to preview (limit: 5,000)"],
   ])("refuses text that is %s", async (_, value, message) => {
     setup();
     type("# Hi");

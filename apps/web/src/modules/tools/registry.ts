@@ -1,5 +1,5 @@
 import { normalizeText } from "@devspace/shared";
-import { CaseSensitive, type LucideIcon } from "lucide-react";
+import { Binary, CaseSensitive, type LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 
 export type ToolGroup = "json" | "string" | "token" | "regex" | "datetime" | "generators";
@@ -36,6 +36,17 @@ export const TOOLS: ToolEntry[] = [
     keywords: ["camel", "snake", "kebab", "pascal", "rename"],
     status: "available",
     load: () => import("./case-converter/Tool"),
+  },
+  {
+    id: "base64",
+    slug: "base64",
+    name: "Base64 Encode/Decode",
+    description: "Encode text to Base64 or decode it back, with UTF-8 support",
+    group: "string",
+    icon: Binary,
+    keywords: ["base64", "encode", "decode", "btoa", "atob"],
+    status: "available",
+    load: () => import("./base64/Tool"),
   },
 ];
 

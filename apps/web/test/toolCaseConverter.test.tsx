@@ -31,6 +31,7 @@ describe("convertCase", () => {
     ["A-b c", "upper", "A-B C"],
     ["A-b c", "lower", "a-b c"],
     ["", "camel", ""],
+    ["user name\n\norder id", "camel", "userName\n\norderId"],
   ])("converts %j to %s", (input, style, output) => {
     expect(convertCase(input, style)).toBe(output);
   });

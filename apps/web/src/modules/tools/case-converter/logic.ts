@@ -22,7 +22,7 @@ export const splitWords = (input: string): string[] =>
 
 const capitalize = (word: string) => word.toLowerCase().replace(/^./u, (first) => first.toUpperCase());
 
-export function convertCase(input: string, style: CaseStyle): string {
+function convertLine(input: string, style: CaseStyle): string {
   if (style === "lower") return input.toLowerCase();
   if (style === "upper") return input.toUpperCase();
   const words = splitWords(input);
@@ -41,3 +41,10 @@ export function convertCase(input: string, style: CaseStyle): string {
       return words.map(capitalize).join(" ");
   }
 }
+
+// Line by line, so a list of names stays a list.
+export const convertCase = (input: string, style: CaseStyle): string =>
+  input
+    .split("\n")
+    .map((line) => convertLine(line, style))
+    .join("\n");

@@ -17,8 +17,8 @@ export default function CaseConverterTool() {
         <Field label="Style">
           {(control) => (
             <select {...control} className={SELECT} value={style} onChange={(event) => setStyle(event.target.value as CaseStyle)}>
-              {CASE_STYLES.map(({ style, label }) => (
-                <option key={style} value={style}>
+              {CASE_STYLES.map(({ style: value, label }) => (
+                <option key={value} value={value}>
                   {label}
                 </option>
               ))}

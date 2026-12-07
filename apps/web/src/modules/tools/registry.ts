@@ -1,5 +1,5 @@
 import { normalizeText } from "@devspace/shared";
-import { Binary, Braces, CaseSensitive, type LucideIcon } from "lucide-react";
+import { Binary, Braces, CaseSensitive, KeyRound, type LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 
 export type ToolGroup = "json" | "string" | "token" | "regex" | "datetime" | "generators";
@@ -58,6 +58,17 @@ export const TOOLS: ToolEntry[] = [
     keywords: ["base64", "encode", "decode", "btoa", "atob"],
     status: "available",
     load: () => import("./base64/Tool"),
+  },
+  {
+    id: "jwt-decoder",
+    slug: "jwt-decoder",
+    name: "JWT Decoder",
+    description: "Read the header, payload and time claims of a JWT",
+    group: "token",
+    icon: KeyRound,
+    keywords: ["jwt", "token", "bearer", "claims", "decode"],
+    status: "available",
+    load: () => import("./jwt-decoder/Tool"),
   },
 ];
 

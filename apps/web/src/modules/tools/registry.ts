@@ -1,5 +1,5 @@
 import { normalizeText } from "@devspace/shared";
-import { Binary, Braces, CaseSensitive, KeyRound, type LucideIcon } from "lucide-react";
+import { Binary, Braces, CaseSensitive, GitCompareArrows, KeyRound, type LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 
 export type ToolGroup = "json" | "string" | "token" | "regex" | "datetime" | "generators";
@@ -58,6 +58,17 @@ export const TOOLS: ToolEntry[] = [
     keywords: ["base64", "encode", "decode", "btoa", "atob"],
     status: "available",
     load: () => import("./base64/Tool"),
+  },
+  {
+    id: "string-compare",
+    slug: "string-compare",
+    name: "String Compare",
+    description: "See the lines and words that differ between two texts",
+    group: "string",
+    icon: GitCompareArrows,
+    keywords: ["diff", "compare", "text", "difference"],
+    status: "available",
+    load: () => import("./string-compare/Tool"),
   },
   {
     id: "jwt-decoder",

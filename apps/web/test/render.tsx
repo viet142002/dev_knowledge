@@ -10,6 +10,7 @@ import "../src/modules/admin/CategoriesPage";
 import "../src/modules/admin/TagsPage";
 import "../src/modules/markdown/Markdown";
 import "../src/modules/search/CommandPalette";
+import "../src/modules/tools/case-converter/Tool";
 
 export function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });

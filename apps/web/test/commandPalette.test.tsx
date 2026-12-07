@@ -135,4 +135,14 @@ describe("command palette", () => {
     expect(error).not.toHaveBeenCalled();
     expect(warn).not.toHaveBeenCalled();
   });
+  it("a tool is listed under Tools and opens its page", async () => {
+    mockApi(handlers({ "GET /knowledge": json(pageOf([])) }));
+    const { router, onClose } = mount();
+    type("case");
+    const item = await option("Case Converter");
+    expect(screen.getByRole("group", { name: "Tools" }).contains(item)).toBe(true);
+    fireEvent.click(item);
+    await waitFor(() => expect(router.state.location.pathname).toBe("/tools/case-converter"));
+    expect(onClose).toHaveBeenCalled();
+  });
 });

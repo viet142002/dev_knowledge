@@ -7,9 +7,10 @@ import { ArticlePage } from "./modules/knowledge/ArticlePage";
 import { FavoritesPage } from "./modules/knowledge/FavoritesPage";
 import { KnowledgeListPage } from "./modules/knowledge/KnowledgeListPage";
 import { SettingsPage } from "./modules/settings/SettingsPage";
+import { ToolPage } from "./modules/tools/ToolPage";
+import { ToolsPage } from "./modules/tools/ToolsPage";
 import { HomePage } from "./pages/HomePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
-import { PlaceholderPage } from "./pages/PlaceholderPage";
 
 // Admin pages stay out of the bundle every visitor downloads.
 const AdminPage = lazy(() => import("./modules/admin/AdminPage").then((m) => ({ default: m.AdminPage })));
@@ -27,8 +28,6 @@ const page = (path: string, title: string, element: ReactNode): RouteObject => (
   element,
   handle: { title } satisfies RouteHandle,
 });
-const placeholder = (path: string, title: string, message: string) =>
-  page(path, title, <PlaceholderPage title={title} message={message} />);
 
 export const routes: RouteObject[] = [
   {
@@ -47,7 +46,15 @@ export const routes: RouteObject[] = [
         ],
       },
       page("favorites", "Favorites", <FavoritesPage />),
-      placeholder("tools", "Developer Tools", "No tools yet."),
+      {
+        path: "tools",
+        handle: { title: "Developer Tools" } satisfies RouteHandle,
+        children: [
+          { index: true, element: <ToolsPage /> },
+          // No title here: the tool page sets its own breadcrumb.
+          { path: ":slug", element: <ToolPage /> },
+        ],
+      },
       page("settings", "Settings", <SettingsPage />),
       {
         path: "admin",

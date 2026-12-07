@@ -22,8 +22,8 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose(): vo
   if (!open) return null;
 
   const term = query.trim();
-  const empty =
-    !results.searching && results.knowledge.length + results.categories.length + results.tags.length + results.pages.length === 0;
+  const found = [results.knowledge, results.categories, results.tags, results.tools, results.pages];
+  const empty = !results.searching && found.every((list) => list.length === 0);
   const group = (heading: string, entries: { id: string; label: string; to: string }[], prefix: string) =>
     entries.length > 0 && (
       <Command.Group heading={heading} className={HEADING}>
@@ -72,6 +72,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose(): vo
           {group("Articles", results.knowledge.map((k) => ({ id: k.id, label: k.title, to: `/knowledge/${k.slug}` })), "article")}
           {group("Categories", results.categories, "category")}
           {group("Tags", results.tags, "tag")}
+          {group("Tools", results.tools, "tool")}
           {group("Pages", results.pages, "page")}
           {results.searching && <p role="status" className="px-3 py-2 text-sm">Searching…</p>}
           {results.error != null && (

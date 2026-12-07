@@ -43,6 +43,33 @@ describe("JWT Decoder tool", () => {
     type(token(payload));
     expect(alert()).toBe(warning);
   });
+  it.each([
+    [{ exp: "1" }, "exp"],
+    [{ exp: 1e300 }, "exp"],
+    [{ exp: -1e300 }, "exp"],
+    [{ nbf: null, exp: 4_000_000_000 }, "nbf"],
+  ])("says that %j was not checked", (payload, name) => {
+    setup();
+    type(token(payload));
+    const warning = `${name} is not a readable time, so expiry was not checked`;
+    expect(alert()).toBe(warning);
+    expect(screen.getAllByText(warning)).toHaveLength(2);
+    expect(screen.queryByText("No expiry claim")).toBeNull();
+  });
+  it("shows a warning above the panes, with one live alert", () => {
+    setup();
+    type(token({ exp: 1 }));
+    const [above] = screen.getAllByText("This token has expired");
+    expect(above!.compareDocumentPosition(box("Token")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(above!.closest('[role="alert"]')).toBeNull();
+    expect(screen.getAllByRole("alert")).toHaveLength(1);
+  });
+  it("says neutrally that there is no expiry claim", () => {
+    setup();
+    type(token({ sub: "1" }));
+    expect(screen.getByText("No expiry claim").getAttribute("role")).toBe("status");
+    expect(alert()).toBe("");
+  });
   it("shows a decoding error and no output", () => {
     setup();
     type("a.b");

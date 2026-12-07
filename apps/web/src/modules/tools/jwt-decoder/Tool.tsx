@@ -4,6 +4,7 @@ import { Workspace } from "../Workspace";
 import { decodeJwt } from "./logic";
 
 const WARNINGS = { expired: "This token has expired", "not-yet-valid": "This token is not valid yet" } as const;
+// shortcut: JSON.parse rounds integers above 2^53, use a lossless parser if exact large ids matter.
 const pretty = (value: unknown) => JSON.stringify(value, null, 2);
 
 export default function JwtDecoderTool() {
@@ -13,12 +14,29 @@ export default function JwtDecoderTool() {
   const token = result?.ok ? result : null;
   const header = token ? pretty(token.header) : "";
   const payload = token ? pretty(token.payload) : "";
-  const warning = token && (token.status === "expired" || token.status === "not-yet-valid") ? WARNINGS[token.status] : null;
+  const claimed = (name: "exp" | "nbf") => token !== null && Object.hasOwn(Object(token.payload), name);
+  const warnings: string[] = [];
+  if (token?.status === "expired" || token?.status === "not-yet-valid") warnings.push(WARNINGS[token.status]);
+  for (const name of ["exp", "nbf"] as const) {
+    if (claimed(name) && !token!.claims.some((claim) => claim.name === name)) {
+      warnings.push(`${name} is not a readable time, so expiry was not checked`);
+    }
+  }
 
   return (
     <Workspace
       toolId="jwt-decoder"
-      toolbar={<p className="text-sm text-muted">Signature is not verified</p>}
+      toolbar={
+        <>
+          <p className="text-sm text-muted">Signature is not verified</p>
+          {/* No live role: the Workspace alert below already announces these. */}
+          {warnings.map((warning) => (
+            <p key={warning} className="rounded border border-danger px-2 py-1 text-sm font-semibold text-danger">
+              {warning}
+            </p>
+          ))}
+        </>
+      }
       input={
         <Field label="Token">
           {(control) => (
@@ -56,7 +74,16 @@ export default function JwtDecoderTool() {
         </div>
       }
       outputText={payload}
-      error={result && !result.ok ? result.error : warning}
+      error={
+        result && !result.ok
+          ? result.error
+          : warnings.map((warning) => (
+              <span key={warning} className="block">
+                {warning}
+              </span>
+            ))
+      }
+      status={token && !claimed("exp") ? "No expiry claim" : undefined}
       onClear={() => setText("")}
       onReset={() => setText("")}
     />

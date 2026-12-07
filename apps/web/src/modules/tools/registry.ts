@@ -1,5 +1,5 @@
 import { normalizeText } from "@devspace/shared";
-import { Binary, Braces, CaseSensitive, GitCompareArrows, KeyRound, Link2, type LucideIcon } from "lucide-react";
+import { Binary, Braces, CaseSensitive, GitCompareArrows, Hash, KeyRound, Link2, type LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 
 export type ToolGroup = "json" | "string" | "token" | "regex" | "datetime" | "generators";
@@ -91,6 +91,17 @@ export const TOOLS: ToolEntry[] = [
     keywords: ["url", "uri", "percent", "encode", "decode", "query"],
     status: "available",
     load: () => import("./url-codec/Tool"),
+  },
+  {
+    id: "hash-generator",
+    slug: "hash-generator",
+    name: "Hash Generator",
+    description: "SHA-1, SHA-256, SHA-384 and SHA-512 digests of text",
+    group: "token",
+    icon: Hash,
+    keywords: ["hash", "sha", "sha256", "digest", "checksum"],
+    status: "available",
+    load: () => import("./hash-generator/Tool"),
   },
 ];
 

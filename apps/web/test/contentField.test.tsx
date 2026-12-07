@@ -1,83 +1,116 @@
-import { EditorSelection } from "@codemirror/state";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
-import { article, fail, json, mockApi } from "./api";
-import { editorView, markdownText, typeMarkdown } from "./markdownEditor";
+import { describe, expect, it } from "vitest";
+import { slashItems } from "../src/modules/admin/editor/slash";
+import { article, json, mockApi } from "./api";
+import { markdownText, tiptap, typeMarkdown } from "./markdownEditor";
 import { renderAt } from "./render";
 
-const button = (name: string) => screen.getByRole("button", { name }) as HTMLButtonElement;
-const open = async (handlers = {}) => {
-  const server = mockApi({ "GET /categories": json([]), "GET /tags": json([]), "GET /admin/knowledge/k1": json(article()), ...handlers });
+const open = async (content = "") => {
+  mockApi({ "GET /categories": json([]), "GET /tags": json([]), "GET /admin/knowledge/k1": json(article({}, { contentMarkdown: content })) });
   renderAt("/admin/knowledge/k1");
   await screen.findByRole("heading", { level: 1, name: "Edit article" });
-  return server;
 };
-const hidden = () => document.querySelector(".cm-editor")!.closest("[hidden]") !== null;
 
-describe("chế độ xem và toolbar", () => {
-  it("Preview hiện nội dung chưa lưu và giữ editor", async () => {
+describe("editor không toolbar", () => {
+  it("không có nút định dạng hay chế độ xem", async () => {
+    await open("Body");
+    expect(screen.queryByRole("toolbar")).toBeNull();
+    for (const name of ["Bold", "Edit", "Split", "Preview"]) expect(screen.queryByRole("button", { name })).toBeNull();
+  });
+  it("hiện nội dung như bài viết: dùng cùng .markdown", async () => {
+    await open("# Title\n\n**bold** and `code`\n\n- [x] done");
+    const box = screen.getByRole("textbox", { name: "Content (Markdown)" });
+    expect(box.classList.contains("markdown")).toBe(true);
+    expect(box.querySelector("h1")?.textContent).toBe("Title");
+    expect(box.querySelector("strong")?.textContent).toBe("bold");
+    expect(box.querySelector("ul[data-type=taskList] li[data-checked=true]")).not.toBeNull();
+  });
+  it("bảng, ảnh và khối code giữ nguyên khi đọc rồi ghi lại", async () => {
+    const text = "| A | B |\n| --- | --- |\n| 1 | 2 |\n\n![img](https://example.com/a.png)\n\n```typescript\nconst a = 1;\n```";
+    await open(text);
+    const out = markdownText();
+    expect(out).toContain("| A   | B   |");
+    expect(out).toContain("![img](https://example.com/a.png)");
+    expect(out).toContain("```typescript\nconst a = 1;\n```");
+  });
+});
+
+describe("menu /", () => {
+  it("gõ / mở danh sách; chọn một mục đổi khối và xoá dấu /", async () => {
     await open();
-    await typeMarkdown("## Xem thử");
-    fireEvent.click(button("Preview"));
-    expect(await screen.findByRole("heading", { level: 2, name: /Xem thử/ })).toBeTruthy();
-    expect(hidden()).toBe(true);
-    expect(button("Bold").disabled).toBe(true);
-    fireEvent.click(button("Edit"));
-    expect(hidden()).toBe(false);
-    expect(markdownText()).toBe("## Xem thử");
+    typeMarkdown("");
+    act(() => {
+      tiptap().commands.focus();
+      tiptap().commands.insertContent("/");
+    });
+    const list = await screen.findByRole("listbox", { name: "Formats and blocks" });
+    const names = [...list.querySelectorAll("[role=option]")].map((o) => o.getAttribute("aria-label"));
+    expect(names.slice(0, 5)).toEqual(["Bold", "Italic", "Text", "Heading 1", "Heading 2"]);
+    fireEvent.mouseDown(screen.getByRole("option", { name: "Heading 2" }));
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
+    expect(tiptap().getJSON().content?.[0]).toMatchObject({ type: "heading", attrs: { level: 2 } });
+    expect(tiptap().getText().trim()).toBe("");
   });
-  it("Split hiện cả hai và cập nhật theo chữ gõ", async () => {
+  it("lọc theo chữ gõ sau /", () => {
+    expect(slashItems("").map((i) => i.title)).toContain("Table");
+    expect(slashItems("h1").map((i) => i.title)).toEqual(["Heading 1"]);
+    expect(slashItems("zzzz")).toEqual([]);
+  });
+  it("không mở trong khối code", async () => {
     await open();
-    fireEvent.click(button("Split"));
-    await typeMarkdown("**live**");
-    expect(hidden()).toBe(false);
-    await waitFor(() => expect(document.querySelector(".markdown strong")?.textContent).toBe("live"));
-    expect(button("Split").getAttribute("aria-pressed")).toBe("true");
+    act(() => {
+      tiptap().chain().focus().setCodeBlock().insertContent("/").run();
+    });
+    expect(screen.queryByRole("listbox")).toBeNull();
   });
-  it("preview rỗng", async () => {
-    await open();
-    await typeMarkdown("");
-    fireEvent.click(button("Preview"));
-    expect(await screen.findByText("Nothing to preview.")).toBeTruthy();
+});
+
+describe("liên kết", () => {
+  const select = async (text: string) => {
+    await open(text);
+    act(() => {
+      tiptap().commands.focus();
+      tiptap().commands.setTextSelection({ from: 1, to: 6 });
+    });
+  };
+  it("chọn chữ rồi nhập URL trong thanh chọn", async () => {
+    await select("hello world");
+    fireEvent.mouseDown(await screen.findByRole("button", { name: "Link", hidden: true }));
+    const input = await screen.findByRole("textbox", { name: "Link URL", hidden: true });
+    fireEvent.change(input, { target: { value: "example.com" } });
+    fireEvent.submit(input.closest("form")!);
+    await waitFor(() => expect(markdownText()).toBe("[hello](https://example.com) world"));
   });
-  it("toolbar sửa vùng chọn, đánh dấu chưa lưu, không gửi form", async () => {
-    const server = await open();
-    act(() => editorView().dispatch({ selection: EditorSelection.range(0, 4) }));
-    fireEvent.click(button("Bold"));
-    expect(markdownText()).toBe("**Body**");
-    expect(button("Save").disabled).toBe(false);
-    expect(server.sent("PATCH /admin/knowledge/k1")).toHaveLength(0);
-    expect(document.activeElement).toBe(editorView().contentDOM);
-    fireEvent.change(screen.getByRole("combobox", { name: "Code language" }), { target: { value: "typescript" } });
-    fireEvent.click(button("Code block"));
-    expect(markdownText()).toContain("```typescript\n");
+  it("URL nguy hiểm bị từ chối", async () => {
+    await select("hello world");
+    fireEvent.mouseDown(await screen.findByRole("button", { name: "Link", hidden: true }));
+    const input = await screen.findByRole("textbox", { name: "Link URL", hidden: true });
+    fireEvent.change(input, { target: { value: "javascript:alert(1)" } });
+    fireEvent.submit(input.closest("form")!);
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(markdownText()).toBe("hello world");
   });
-  it("Markdown làm renderer sập: chữ còn nguyên và vẫn lưu được", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    const deep = `${"> ".repeat(20_000)}x`;
-    const server = await open({ "PATCH /admin/knowledge/k1": json(article({ updatedAt: 200 }, { contentMarkdown: deep })) });
-    await typeMarkdown(deep);
-    fireEvent.click(button("Preview"));
-    expect((await screen.findByRole("alert")).textContent).toContain("could not be formatted");
-    fireEvent.click(button("Edit"));
-    expect(markdownText()).toBe(deep);
-    fireEvent.click(button("Save"));
-    await screen.findByText("Saved");
-    expect(server.sent("PATCH /admin/knowledge/k1")).toHaveLength(1);
-  }, 60_000);
-  it("Split đợi ngừng gõ rồi mới render lại", async () => {
-    await open();
-    fireEvent.click(button("Split"));
-    await waitFor(() => expect(document.querySelector(".markdown")).not.toBeNull());
-    await typeMarkdown("**later**");
-    expect(document.querySelector(".markdown strong")).toBeNull();
-    await waitFor(() => expect(document.querySelector(".markdown strong")?.textContent).toBe("later"));
+  it("Remove bỏ liên kết", async () => {
+    await select("[hello](https://a.b) world");
+    fireEvent.mouseDown(await screen.findByRole("button", { name: "Link", hidden: true }));
+    fireEvent.click(await screen.findByRole("button", { name: "Remove", hidden: true }));
+    expect(markdownText()).toBe("hello world");
   });
-  it("lỗi nội dung vẫn thấy khi Preview", async () => {
-    await open({ "PATCH /admin/knowledge/k1": fail(413, "content_too_large", { contentMarkdown: "Too large" }) });
-    await typeMarkdown("x");
-    fireEvent.click(button("Preview"));
-    fireEvent.click(button("Save"));
-    expect((await screen.findByText("Too large")).closest("[hidden]")).toBeNull();
+});
+
+describe("khối code", () => {
+  it("có chọn ngôn ngữ thay vì danh sách trong menu /", async () => {
+    await open("```java\nint a;\n```");
+    const picker = screen.getByRole("combobox", { name: "Code language" }) as HTMLSelectElement;
+    expect(picker.value).toBe("java");
+    fireEvent.change(picker, { target: { value: "python" } });
+    expect(markdownText()).toBe("```python\nint a;\n```");
+    fireEvent.change(picker, { target: { value: "" } });
+    expect(markdownText()).toBe("```\nint a;\n```");
+  });
+  it("tô màu code bằng cùng bộ highlight với bài viết", async () => {
+    await open("```typescript\nconst a = 1;\n```");
+    await waitFor(() => expect(document.querySelector(".markdown-editor pre span[style*=--shiki-light]")).not.toBeNull());
+    expect(markdownText()).toBe("```typescript\nconst a = 1;\n```");
   });
 });

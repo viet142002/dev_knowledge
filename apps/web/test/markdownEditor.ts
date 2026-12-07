@@ -1,10 +1,11 @@
-import { EditorView } from "@codemirror/view";
+import type { Editor } from "@tiptap/core";
 import { act, screen } from "@testing-library/react";
 
 export const editorBox = () => screen.getByRole("textbox", { name: "Content (Markdown)" });
-export const editorView = () => EditorView.findFromDOM(editorBox())!;
-export const markdownText = () => editorView().state.doc.toString();
-export const typeMarkdown = (text: string) => act(() => {
-  const view = editorView();
-  view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text }, userEvent: "input" });
-});
+/** Tiptap leaves its editor on the DOM element. */
+export const tiptap = () => (editorBox() as HTMLElement & { editor: Editor }).editor;
+export const markdownText = () => tiptap().getMarkdown().trimEnd();
+export const typeMarkdown = (text: string) =>
+  act(() => {
+    tiptap().chain().setContent(text, { contentType: "markdown" }).run();
+  });

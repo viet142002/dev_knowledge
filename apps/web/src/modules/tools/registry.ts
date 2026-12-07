@@ -1,5 +1,5 @@
 import { normalizeText } from "@devspace/shared";
-import { Binary, Braces, CaseSensitive, FileText, Fingerprint, GitCompareArrows, Hash, KeyRound, Link2, type LucideIcon } from "lucide-react";
+import { Binary, Braces, CaseSensitive, Clock, FileText, Fingerprint, GitCompareArrows, Hash, KeyRound, Link2, type LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 
 export type ToolGroup = "json" | "string" | "token" | "regex" | "datetime" | "generators";
@@ -124,6 +124,17 @@ export const TOOLS: ToolEntry[] = [
     keywords: ["markdown", "md", "preview", "render"],
     status: "available",
     load: () => import("./markdown-preview/Tool"),
+  },
+  {
+    id: "timestamp",
+    slug: "timestamp",
+    name: "Timestamp Converter",
+    description: "Convert Unix timestamps to dates and back, in any time zone",
+    group: "datetime",
+    icon: Clock,
+    keywords: ["timestamp", "epoch", "unix", "date", "time", "timezone"],
+    status: "available",
+    load: () => import("./timestamp/Tool"),
   },
 ];
 

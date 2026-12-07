@@ -84,9 +84,9 @@ describe("Workspace", () => {
     expect(screen.getByRole("alert").textContent).toBe("Bad input");
     expect(screen.getByText("3 lines").getAttribute("role")).toBe("status");
   });
-  it("has no alert without an error", () => {
+  it("keeps an empty alert without an error", () => {
     setup({ error: null });
-    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByRole("alert").textContent).toBe("");
   });
   it("runs on Ctrl+Enter and Meta+Enter only", () => {
     const onRun = vi.fn();

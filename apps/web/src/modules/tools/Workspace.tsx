@@ -81,11 +81,10 @@ export function Workspace({ toolId, toolbar, input, output, outputText, error, s
           {status}
         </p>
       </div>
-      {error && (
-        <p role="alert" className="text-sm wrap-break-word text-danger">
-          {error}
-        </p>
-      )}
+      {/* Always there too, and never display:none, or some screen readers miss the first error. */}
+      <p role="alert" className="text-sm wrap-break-word text-danger">
+        {error}
+      </p>
     </div>
   );
 }

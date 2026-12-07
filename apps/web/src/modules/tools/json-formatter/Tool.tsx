@@ -27,7 +27,7 @@ function ErrorText({ error: { message, line, column, snippet } }: { error: JsonE
   return (
     <>
       Line {line}, column {column}: {message}
-      <span className="block overflow-x-auto font-mono whitespace-pre">{`${shown}\n${caret}`}</span>
+      <span aria-hidden="true" className="block overflow-x-auto font-mono whitespace-pre">{`${shown}\n${caret}`}</span>
     </>
   );
 }

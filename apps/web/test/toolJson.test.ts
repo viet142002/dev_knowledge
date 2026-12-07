@@ -92,6 +92,21 @@ describe("format, minify, validate", () => {
     }
     expect(validateJson(`"${"x".repeat(MAX_JSON_CHARS - 2)}"`).ok).toBe(true);
   });
+  it("refuses to format what indentation would blow up, but still minifies it", () => {
+    const text = "[".repeat(3000) + "1,".repeat(40_000) + "1" + "]".repeat(3000);
+    for (const indent of [2, 4, "tab"] as const) {
+      expect(formatJson(text, indent)).toMatchObject({
+        ok: false,
+        error: { message: "Formatted output would be too large; use Minify", line: 0 },
+      });
+    }
+    expect(minifyJson(text)).toEqual({ ok: true, output: text });
+  });
+  it.each(["x".repeat(900_000), "\\n".repeat(450_000), "[{,".repeat(300_000)])("formats a very long string value (case %#)", (value) => {
+    // Brackets and commas inside a string add no indentation.
+    const text = `["${value}"]`;
+    expect(formatJson(text, 4).ok).toBe(true);
+  });
   it.each(["[".repeat(100_000), "[".repeat(100_000) + "]".repeat(100_000), '{"a":'.repeat(100_000) + "1" + "}".repeat(100_000)])(
     "never throws on deep nesting (case %#)",
     (text) => {

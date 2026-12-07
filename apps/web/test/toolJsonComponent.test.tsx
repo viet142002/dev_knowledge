@@ -58,6 +58,7 @@ describe("JSON Formatter tool", () => {
     click("Format");
     expect(alert()).toMatch(/^Line 2, column 11: /);
     expect(alert()).toContain('  "a": tru\n          ^');
+    expect(screen.getByRole("alert").querySelector('[aria-hidden="true"]')!.textContent).toBe('  "a": tru\n          ^');
     expect(result().value).toBe("");
   });
   it("shows only part of a very long line", () => {

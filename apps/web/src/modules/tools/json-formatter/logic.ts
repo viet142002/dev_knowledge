@@ -120,10 +120,28 @@ export function locateJsonError(text: string): JsonError | null {
 
 const unplaced = (message: string): JsonResult => ({ ok: false, error: { message, line: 0, column: 0, snippet: "" } });
 
-function run(text: string, output: () => string): JsonResult {
+const MAX_OUTPUT_CHARS = 10_000_000;
+
+/** Estimates the indented length. Indentation grows with depth, so a small input can format to hundreds of MB. */
+function indentedSize(text: string, width: number) {
+  let depth = 0;
+  let size = text.length;
+  // Strings are matched whole, without per-character backtracking, so their brackets and commas are not counted.
+  for (const [token] of text.matchAll(/"[^"\\]*(?:\\.[^"\\]*)*"|[[\]{},]/g)) {
+    if (token[0] === '"') continue;
+    if (token === "[" || token === "{") depth++;
+    else if (token !== ",") depth--;
+    size += 1 + depth * width;
+  }
+  return size;
+}
+
+function run(text: string, output: () => string, refuse?: () => string | false): JsonResult {
   if (text.length > MAX_JSON_CHARS) return unplaced("Input is larger than 1 MB");
   const error = locateJsonError(text);
   if (error) return { ok: false, error };
+  const refusal = refuse?.();
+  if (refusal) return unplaced(refusal);
   try {
     return { ok: true, output: output() };
   } catch {
@@ -133,6 +151,10 @@ function run(text: string, output: () => string): JsonResult {
 }
 
 export const formatJson = (text: string, indent: 2 | 4 | "tab") =>
-  run(text, () => JSON.stringify(JSON.parse(text), null, indent === "tab" ? "\t" : indent));
+  run(
+    text,
+    () => JSON.stringify(JSON.parse(text), null, indent === "tab" ? "\t" : indent),
+    () => indentedSize(text, indent === "tab" ? 1 : indent) > MAX_OUTPUT_CHARS && "Formatted output would be too large; use Minify",
+  );
 export const minifyJson = (text: string) => run(text, () => JSON.stringify(JSON.parse(text)));
 export const validateJson = (text: string) => run(text, () => "Valid JSON");

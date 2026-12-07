@@ -1,5 +1,5 @@
 import { normalizeText } from "@devspace/shared";
-import type { LucideIcon } from "lucide-react";
+import { CaseSensitive, type LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 
 export type ToolGroup = "json" | "string" | "token" | "regex" | "datetime" | "generators";
@@ -25,7 +25,19 @@ export interface ToolEntry {
   load: () => Promise<{ default: ComponentType }>;
 }
 
-export const TOOLS: ToolEntry[] = [];
+export const TOOLS: ToolEntry[] = [
+  {
+    id: "case-converter",
+    slug: "case-converter",
+    name: "Case Converter",
+    description: "Switch text between camel, snake, kebab and other cases",
+    group: "string",
+    icon: CaseSensitive,
+    keywords: ["camel", "snake", "kebab", "pascal", "rename"],
+    status: "available",
+    load: () => import("./case-converter/Tool"),
+  },
+];
 
 export const toolById = (id: string) => TOOLS.find((tool) => tool.id === id);
 export const toolBySlug = (slug: string) => TOOLS.find((tool) => tool.slug === slug);

@@ -71,6 +71,7 @@ describe("tool page", () => {
   it("shows the tool, its breadcrumb and title, and remembers it as recent", async () => {
     renderAt("/tools/case-converter");
     await h1("Case Converter");
+    expect(screen.getByRole("main").querySelector("[data-wide]")).toBeTruthy();
     const crumbs = within(screen.getByRole("navigation", { name: "Breadcrumb" }));
     expect(crumbs.getByRole("link", { name: "Developer Tools" }).getAttribute("href")).toBe("/tools");
     expect(crumbs.getByText("Case Converter").getAttribute("aria-current")).toBe("page");
@@ -92,10 +93,23 @@ describe("tool page", () => {
     addTool({ load });
     renderAt("/tools/temp");
     const retry = await screen.findByRole("button", { name: "Retry" });
-    expect(screen.getByRole("alert").textContent).toContain("could not be loaded");
+    expect(screen.getByRole("alert").textContent).toContain("This tool stopped working");
     expect(screen.getByRole("navigation", { name: "Main" })).toBeTruthy();
     fireEvent.click(retry);
     expect(await screen.findByText("temp ready")).toBeTruthy();
+  });
+});
+
+describe("a tool that throws while rendering", () => {
+  it("shows an alert and Retry, and keeps the layout", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const Boom = (): never => { throw new Error("boom"); };
+    addTool({ id: "boom", slug: "boom", load: async () => ({ default: Boom }) });
+    renderAt("/tools/boom");
+    expect(await screen.findByRole("button", { name: "Retry" })).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toBe("This tool stopped working or could not be loaded. Try again.");
+    expect(screen.getByRole("navigation", { name: "Main" })).toBeTruthy();
   });
 });
 

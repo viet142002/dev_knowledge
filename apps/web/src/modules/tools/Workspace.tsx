@@ -42,6 +42,7 @@ export function Workspace({ toolId, toolbar, input, output, outputText, error, s
 
   return (
     <div
+      data-wide
       className="space-y-4"
       onKeyDown={(event) => {
         if (!onRun || event.key !== "Enter" || !(event.ctrlKey || event.metaKey)) return;

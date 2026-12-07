@@ -34,7 +34,7 @@ class Boundary extends Component<{ entry: ToolEntry }, { failed: boolean }> {
       return (
         <div className="space-y-2">
           <p role="alert" className="text-sm text-danger">
-            This tool could not be loaded. Check your connection and try again.
+            This tool stopped working or could not be loaded. Try again.
           </p>
           <button type="button" onClick={this.retry} className={BUTTON}>
             Retry

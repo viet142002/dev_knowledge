@@ -52,7 +52,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose(): vo
       }}
       className="fixed top-[10vh] left-1/2 m-0 w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 rounded-lg bg-canvas p-0 text-fg shadow-xl backdrop:bg-black/50"
     >
-      <Command shouldFilter={false} loop label="Search knowledge, categories, tags and pages" className="p-2">
+      <Command shouldFilter={false} loop label="Search knowledge, categories, tags, tools and pages" className="p-2">
         <Command.Input
           value={query}
           onValueChange={setQuery}

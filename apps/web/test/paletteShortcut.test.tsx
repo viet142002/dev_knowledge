@@ -116,6 +116,6 @@ describe("mở command palette", () => {
     renderAt("/");
     await screen.findByRole("heading", { name: "DevSpace" });
     fireEvent.click(trigger());
-    expect(await screen.findByRole("combobox", { name: "Search knowledge, categories, tags and pages" })).toBeTruthy();
+    expect(await screen.findByRole("combobox", { name: "Search knowledge, categories, tags, tools and pages" })).toBeTruthy();
   });
 });

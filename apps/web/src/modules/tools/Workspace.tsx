@@ -11,7 +11,7 @@ interface WorkspaceProps {
   input: ReactNode;
   output: ReactNode;
   outputText?: string;
-  error?: string | null;
+  error?: ReactNode;
   status?: string;
   onRun?(): void;
   onClear(): void;

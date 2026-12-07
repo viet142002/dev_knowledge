@@ -1,5 +1,5 @@
 import { normalizeText } from "@devspace/shared";
-import { Binary, CaseSensitive, type LucideIcon } from "lucide-react";
+import { Binary, Braces, CaseSensitive, type LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 
 export type ToolGroup = "json" | "string" | "token" | "regex" | "datetime" | "generators";
@@ -26,6 +26,17 @@ export interface ToolEntry {
 }
 
 export const TOOLS: ToolEntry[] = [
+  {
+    id: "json-formatter",
+    slug: "json-formatter",
+    name: "JSON Formatter",
+    description: "Format, minify and validate JSON",
+    group: "json",
+    icon: Braces,
+    keywords: ["json", "format", "minify", "validate", "pretty"],
+    status: "available",
+    load: () => import("./json-formatter/Tool"),
+  },
   {
     id: "case-converter",
     slug: "case-converter",

@@ -1,5 +1,5 @@
 import { normalizeText } from "@devspace/shared";
-import { Binary, Braces, CaseSensitive, Fingerprint, GitCompareArrows, Hash, KeyRound, Link2, type LucideIcon } from "lucide-react";
+import { Binary, Braces, CaseSensitive, FileText, Fingerprint, GitCompareArrows, Hash, KeyRound, Link2, type LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 
 export type ToolGroup = "json" | "string" | "token" | "regex" | "datetime" | "generators";
@@ -113,6 +113,17 @@ export const TOOLS: ToolEntry[] = [
     keywords: ["uuid", "guid", "random", "id", "v4"],
     status: "available",
     load: () => import("./uuid-generator/Tool"),
+  },
+  {
+    id: "markdown-preview",
+    slug: "markdown-preview",
+    name: "Markdown Preview",
+    description: "See Markdown as it will look",
+    group: "string",
+    icon: FileText,
+    keywords: ["markdown", "md", "preview", "render"],
+    status: "available",
+    load: () => import("./markdown-preview/Tool"),
   },
 ];
 

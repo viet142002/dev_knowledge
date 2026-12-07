@@ -1,5 +1,5 @@
 import { normalizeText } from "@devspace/shared";
-import { Binary, Braces, CaseSensitive, GitCompareArrows, KeyRound, type LucideIcon } from "lucide-react";
+import { Binary, Braces, CaseSensitive, GitCompareArrows, KeyRound, Link2, type LucideIcon } from "lucide-react";
 import type { ComponentType } from "react";
 
 export type ToolGroup = "json" | "string" | "token" | "regex" | "datetime" | "generators";
@@ -80,6 +80,17 @@ export const TOOLS: ToolEntry[] = [
     keywords: ["jwt", "token", "bearer", "claims", "decode"],
     status: "available",
     load: () => import("./jwt-decoder/Tool"),
+  },
+  {
+    id: "url-codec",
+    slug: "url-codec",
+    name: "URL Encode/Decode",
+    description: "Percent-encode text for URLs or decode it back",
+    group: "string",
+    icon: Link2,
+    keywords: ["url", "uri", "percent", "encode", "decode", "query"],
+    status: "available",
+    load: () => import("./url-codec/Tool"),
   },
 ];
 

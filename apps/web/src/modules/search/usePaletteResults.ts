@@ -4,6 +4,7 @@ import { publicQueries } from "../../api/queries";
 import { NAV_LINKS } from "../../layout/NavLinks";
 import { useAuth } from "../auth/AuthProvider";
 import { useCategories, useTags } from "../knowledge/taxonomy";
+import { matchTools } from "../tools/registry";
 import { matchEntries, type PaletteEntry } from "./entries";
 import { useDebounced } from "./useDebounced";
 
@@ -40,6 +41,10 @@ export function usePaletteResults(query: string) {
     pages: matchEntries(pages, term, 8),
     categories: searchable ? entries(categories.data, "category") : [],
     tags: searchable ? entries(tags.data, "tag") : [],
+    tools: matchTools(term)
+      .filter((tool) => tool.status === "available")
+      .slice(0, 5)
+      .map((tool): PaletteEntry => ({ id: tool.id, label: tool.name, to: `/tools/${tool.slug}` })),
     knowledge: current ? (list.data?.items ?? []) : [],
     searching: searchable && (term !== settled || list.isFetching),
     error: current ? list.error : null,

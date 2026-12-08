@@ -1,6 +1,7 @@
 import { Command } from "cmdk";
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router";
+import { INPUT } from "../../ui";
 import { usePaletteResults } from "./usePaletteResults";
 
 const ITEM =
@@ -22,8 +23,8 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose(): vo
   if (!open) return null;
 
   const term = query.trim();
-  const empty =
-    !results.searching && results.knowledge.length + results.categories.length + results.tags.length + results.pages.length === 0;
+  const found = [results.knowledge, results.categories, results.tags, results.tools, results.pages];
+  const empty = !results.searching && found.every((list) => list.length === 0);
   const group = (heading: string, entries: { id: string; label: string; to: string }[], prefix: string) =>
     entries.length > 0 && (
       <Command.Group heading={heading} className={HEADING}>
@@ -52,12 +53,12 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose(): vo
       }}
       className="fixed top-[10vh] left-1/2 m-0 w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 rounded-lg bg-canvas p-0 text-fg shadow-xl backdrop:bg-black/50"
     >
-      <Command shouldFilter={false} loop label="Search knowledge, categories, tags and pages" className="p-2">
+      <Command shouldFilter={false} loop label="Search knowledge, categories, tags, tools and pages" className="p-2">
         <Command.Input
           value={query}
           onValueChange={setQuery}
           placeholder="Search…"
-          className="mb-2 block w-full rounded border border-control bg-canvas px-3 py-2 text-sm"
+          className={`mb-2 ${INPUT}`}
         />
         <Command.List className="max-h-[60vh] overflow-y-auto">
           {term && (
@@ -72,6 +73,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose(): vo
           {group("Articles", results.knowledge.map((k) => ({ id: k.id, label: k.title, to: `/knowledge/${k.slug}` })), "article")}
           {group("Categories", results.categories, "category")}
           {group("Tags", results.tags, "tag")}
+          {group("Tools", results.tools, "tool")}
           {group("Pages", results.pages, "page")}
           {results.searching && <p role="status" className="px-3 py-2 text-sm">Searching…</p>}
           {results.error != null && (

@@ -34,3 +34,44 @@ it("cmdk nằm ngoài bundle đầu, trong một chunk riêng", () => {
   expect([...initial].filter(hasCmdk)).toEqual([]);
   expect(scripts.filter((name) => !initial.has(name)).some(hasCmdk)).toBe(true);
 });
+
+const chunksWith = (marker: string) => {
+  const html = readFileSync(resolve(dist, "index.html"), "utf8");
+  const initial = new Set([...html.matchAll(/(?:src|href)="\/assets\/([^"]+\.js)"/g)].map((match) => match[1]!));
+  expect(initial.size).toBeGreaterThan(0);
+  const found = assets().filter((name) => name.endsWith(".js") && readFileSync(resolve(dist, "assets", name), "utf8").includes(marker));
+  return { initial: found.filter((name) => initial.has(name)), lazy: found.filter((name) => !initial.has(name)) };
+};
+
+it("thư viện diff chỉ nằm trong một chunk riêng, ngoài bundle đầu", () => {
+  // An error message inside the library's word tokenizer: minification keeps it.
+  const { initial, lazy } = chunksWith("segmenter passed must have a granularity");
+  expect(initial).toEqual([]);
+  expect(lazy).toHaveLength(1);
+
+  // The core every diff function shares: an option name, which minification keeps.
+  const core = chunksWith("oneChangePerToken");
+  expect(core.initial).toEqual([]);
+  expect(core.lazy).toHaveLength(1);
+  const [compare] = chunksWith("Ignore line endings").lazy;
+  const holder = core.lazy[0]!;
+  expect(holder === compare || readFileSync(resolve(dist, "assets", compare!), "utf8").includes(holder)).toBe(true);
+});
+
+// One string per tool that only its own code has. Names and descriptions will not do: the registry is in the first load.
+it.each([
+  ["json-formatter", "This JSON is too deeply nested"],
+  ["string-compare", "Ignore line endings"],
+  ["base64", "URL-safe"],
+  ["url-codec", "Malformed % sequence"],
+  ["case-converter", "CONSTANT_CASE"],
+  ["markdown-preview", "Too many quotes or list items"],
+  ["jwt-decoder", "Signature is not verified"],
+  ["hash-generator", "Text is too large to hash"],
+  ["timestamp", "Read in the time zone chosen above"],
+  ["uuid-generator", "Random UUIDs are not available"],
+])("tool %s không nằm trong bundle đầu", (_id, marker) => {
+  const { initial, lazy } = chunksWith(marker);
+  expect(initial).toEqual([]);
+  expect(lazy.length).toBeGreaterThan(0);
+});

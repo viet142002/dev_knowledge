@@ -1,6 +1,7 @@
 import { Command } from "cmdk";
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router";
+import { INPUT } from "../../ui";
 import { usePaletteResults } from "./usePaletteResults";
 
 const ITEM =
@@ -57,7 +58,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose(): vo
           value={query}
           onValueChange={setQuery}
           placeholder="Search…"
-          className="mb-2 block w-full rounded border border-control bg-canvas px-3 py-2 text-sm"
+          className={`mb-2 ${INPUT}`}
         />
         <Command.List className="max-h-[60vh] overflow-y-auto">
           {term && (

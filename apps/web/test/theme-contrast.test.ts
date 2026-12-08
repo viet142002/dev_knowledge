@@ -50,3 +50,25 @@ describe("kiểu dùng chung", () => {
     expect(ui).toContain("SELECT = `${INPUT} select-box");
   });
 });
+
+describe.each([["sáng", tokens(":root")], ["tối", tokens(".dark")]])("nền ô nhập, theme %s", (_, t) => {
+  it.each(["input-primary", "input-second"])("chữ đọc được trên %s", (bg) => {
+    expect(contrast(t.fg!, t[bg]!)).toBeGreaterThanOrEqual(7);
+    expect(contrast(t.muted!, t[bg]!)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(t.danger!, t[bg]!)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("ô nhập dùng nền, không dùng viền", () => {
+  const input = /export const INPUT =\s*"([^"]*)"/.exec(ui)![1]!.split(" ");
+  it("viền trong suốt, nền tô", () => {
+    expect(input).toContain("border-transparent");
+    expect(input).toContain("bg-input-primary");
+    expect(input).not.toContain("border-control");
+  });
+  it("focus chỉ có quầng mờ, không đổi viền, vẫn hiện ở High Contrast", () => {
+    expect(input.filter((c) => c.startsWith("focus-visible:border"))).toEqual([]);
+    expect(input).toContain("focus-visible:ring-3");
+    expect(input).toContain("focus-visible:outline-transparent");
+  });
+});

@@ -38,7 +38,7 @@ export function Workspace({ toolId, toolbar, input, output, outputText, copyLabe
     return (
       <div className={`grid gap-4 ${stacked ? "" : "lg:grid-cols-2"} ${tall ? "lg:[&_textarea]:min-h-[calc(100dvh-27rem)]" : ""}`}>
         <div className="min-w-0 space-y-2">
-          <div className={failed ? "[&_textarea]:border-danger" : ""}>{input}</div>
+          <div className={failed ? "[&_textarea:not([readonly])]:border-danger" : ""}>{input}</div>
           {/* Always there, and never display:none, or some screen readers miss the first error. */}
           <p role="alert" className="text-sm wrap-break-word text-danger">
             {error}

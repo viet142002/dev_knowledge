@@ -64,7 +64,7 @@ export default function MarkdownPreviewTool() {
             onClickCapture={stayHere}
             // A middle click would open the link in a new tab, and put it in history.
             onAuxClickCapture={stayHere}
-            className="min-h-40 lg:min-h-[calc(100dvh-27rem)] overflow-x-auto rounded-md border border-control p-3 break-words"
+            className="min-h-40 lg:min-h-[calc(100dvh-27rem)] overflow-x-auto rounded-md bg-input-second p-3 break-words [--surface:var(--canvas)]"
           >
             {preview}
           </div>

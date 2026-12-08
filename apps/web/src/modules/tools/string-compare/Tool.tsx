@@ -65,7 +65,7 @@ function Differences({ shown, pairs, words, view }: DifferencesProps) {
       </h2>
       <ol
         aria-labelledby={headingId}
-        className={`max-h-[32rem] overflow-y-auto rounded-md border border-control py-1 font-mono text-xs ${view === "split" ? "grid grid-cols-2 content-start gap-x-2" : ""}`}
+        className={`max-h-[32rem] overflow-y-auto rounded-md bg-input-second py-1 font-mono text-xs ${view === "split" ? "grid grid-cols-2 content-start gap-x-2" : ""}`}
       >
         {view === "split"
           ? pairs.flatMap(({ left, right }, i) => [line(left, `l${i}`, left?.oldText), line(right, `r${i}`)])
@@ -149,7 +149,7 @@ export default function StringCompareTool() {
         table ? (
           <Differences {...table} view={view} />
         ) : (
-          empty && <p className="rounded-md border border-dashed border-control p-6 text-center text-sm text-muted">Enter two texts to see what differs</p>
+          empty && <p className="rounded-md bg-input-second p-6 text-center text-sm text-muted">Enter two texts to see what differs</p>
         )
       }
       outputText={copyText}

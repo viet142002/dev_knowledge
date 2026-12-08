@@ -19,8 +19,9 @@ export const PANEL = "rounded-lg bg-surface p-4";
 export const ROWS = "space-y-2";
 /** Where the reader is. */
 export const CURRENT = "bg-accent/10 font-semibold text-accent";
+/** Told apart by its fill. The border stays transparent: no 1px jump, and High Contrast mode draws it. */
 export const INPUT =
-  "block w-full rounded-md border border-control bg-canvas px-3 py-2 text-sm aria-invalid:border-danger";
+  "block w-full rounded-md border border-transparent bg-input-primary px-3 py-2 text-sm [&:is(input,textarea):read-only]:bg-input-second focus-visible:bg-canvas focus-visible:outline-2 focus-visible:outline-transparent focus-visible:ring-3 focus-visible:ring-accent/40 aria-invalid:border-danger aria-invalid:bg-danger/5";
 
 /** The closed box; the arrow is drawn by .select-box in styles.css. */
 export const SELECT = `${INPUT} select-box pr-8`;

@@ -34,6 +34,15 @@ describe("sidebar", () => {
     await open();
     expect(sidebarHidden()).toBe(true);
   });
+  it("bộ gõ Telex gửi ơ cho phím [ thì một lần bấm vẫn đủ", async () => {
+    await open();
+    press("ơ");
+    expect(sidebarHidden()).toBe(true);
+    // The second press makes the input method take the letter back and send the bracket.
+    press("Backspace");
+    press("[");
+    expect(sidebarHidden()).toBe(false);
+  });
   it("phím bị bỏ qua khi đang gõ, hoặc màn hình hẹp", async () => {
     await open();
     const input = document.body.appendChild(document.createElement("input"));

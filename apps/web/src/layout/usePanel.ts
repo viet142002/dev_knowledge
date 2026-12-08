@@ -10,6 +10,9 @@ function stored(key: string): boolean {
   }
 }
 
+// Vietnamese Telex input methods turn the bracket keys into these letters.
+const TELEX: Record<string, string> = { "ơ": "[", "ư": "]" };
+
 /** Whether a side panel is hidden: remembered, and toggled by its key while `media` makes it a column. */
 export function usePanel(storageKey: string, shortcut: string, media: string, enabled = true) {
   const [hidden, setHidden] = useState(() => stored(storageKey));
@@ -24,7 +27,7 @@ export function usePanel(storageKey: string, shortcut: string, media: string, en
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== shortcut || !enabled || event.repeat || event.isComposing || event.defaultPrevented) return;
+      if ((TELEX[event.key] ?? event.key) !== shortcut || !enabled || event.repeat || event.isComposing || event.defaultPrevented) return;
       // Some layouts type brackets with AltGr, which arrives as Ctrl+Alt.
       if ((event.ctrlKey || event.metaKey || event.altKey) && !event.getModifierState("AltGraph")) return;
       if ((event.target as Element).closest?.(TYPING) || document.querySelector("dialog[open]")) return;

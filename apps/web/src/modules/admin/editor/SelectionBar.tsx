@@ -88,8 +88,13 @@ export function SelectionBar({ editor }: { editor: Editor }) {
       event.preventDefault();
       setLinking(true);
     };
+    const fromSlash = () => setLinking(true);
     editor.view.dom.addEventListener("keydown", open);
-    return () => editor.view.dom.removeEventListener("keydown", open);
+    editor.view.dom.addEventListener("editor:link", fromSlash);
+    return () => {
+      editor.view.dom.removeEventListener("keydown", open);
+      editor.view.dom.removeEventListener("editor:link", fromSlash);
+    };
   }, [editor]);
 
   return (
@@ -97,7 +102,11 @@ export function SelectionBar({ editor }: { editor: Editor }) {
       editor={editor}
       // Inside code blocks the language picker is the only control.
       shouldShow={({ editor, state }) => editor.isEditable && !state.selection.empty && !editor.isActive("codeBlock")}
-      options={{ onHide: () => setLinking(false) }}
+      options={{
+        // The field mounts before the bar is on screen after "/link", so its own focus comes too early.
+        onShow: () => document.querySelector<HTMLInputElement>('input[aria-label="Link URL"]')?.focus(),
+        onHide: () => setLinking(false),
+      }}
       className="rounded-md bg-canvas shadow-lg ring-1 ring-line"
     >
       {linking ? (

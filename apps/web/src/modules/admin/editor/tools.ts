@@ -26,6 +26,19 @@ export const TOOLS: Tool[] = [
   { title: "Quote", keywords: "blockquote", active: (e) => e.isActive("blockquote"), run: (c) => c.toggleBlockquote() },
   { title: "Code Block", keywords: "code pre", active: (e) => e.isActive("codeBlock"), run: (c) => c.setCodeBlock() },
   {
+    title: "Link",
+    keywords: "url href",
+    // The bar over a selection has its own Link button.
+    insert: true,
+    active: () => false,
+    // Inserts a selected placeholder, then asks that bar for its URL field.
+    run: (c) =>
+      c.insertContent("link").command(({ tr, view, commands }) => {
+        view.dom.dispatchEvent(new CustomEvent("editor:link"));
+        return commands.setTextSelection({ from: tr.selection.from - 4, to: tr.selection.from });
+      }),
+  },
+  {
     title: "Table",
     keywords: "grid",
     insert: true,

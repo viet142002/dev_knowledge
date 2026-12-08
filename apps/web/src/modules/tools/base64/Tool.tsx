@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Field, SELECT } from "../../../ui";
 import { decodeBase64, encodeBase64 } from "../encoding";
+import { capped } from "../inputLimit";
 import { Workspace } from "../Workspace";
 
 type Mode = "encode" | "decode";
@@ -18,7 +19,7 @@ export default function Base64Tool() {
   const [text, setText] = useState("");
   const [mode, setMode] = useState<Mode>("encode");
   const [urlSafe, setUrlSafe] = useState(false);
-  const { result, error } = convert(text, mode, urlSafe);
+  const { result, error } = capped(text, () => convert(text, mode, urlSafe));
 
   return (
     <Workspace
@@ -34,7 +35,7 @@ export default function Base64Tool() {
             )}
           </Field>
           {mode === "encode" && (
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex items-center gap-2 text-sm max-sm:min-h-11">
               <input type="checkbox" checked={urlSafe} onChange={(event) => setUrlSafe(event.target.checked)} />
               URL-safe
             </label>

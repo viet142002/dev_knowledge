@@ -41,6 +41,7 @@ function decodePart(encoded: string, name: "header" | "payload"): unknown {
     throw new Error(`The ${name} is not valid Base64URL`);
   }
   // formatJson refuses what would be too deep or too large to pretty-print in the page.
+  // shortcut: JSON.parse rounds integers above 2^53, use a lossless parser if exact large ids matter.
   const pretty = formatJson(text, 2);
   if (pretty.ok) return JSON.parse(pretty.output);
   throw new Error(`The ${name} is ${pretty.error.line ? "not valid JSON" : "too deeply nested or too large to show"}`);

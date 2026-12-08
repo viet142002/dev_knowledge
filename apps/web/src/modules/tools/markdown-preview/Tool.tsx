@@ -60,6 +60,8 @@ export default function MarkdownPreviewTool() {
             role="region"
             aria-label="Preview"
             onClickCapture={stayHere}
+            // A middle click would open the link in a new tab, and put it in history.
+            onAuxClickCapture={stayHere}
             className="min-h-40 overflow-x-auto rounded-md border border-control p-3 break-words"
           >
             {preview}

@@ -14,6 +14,7 @@ describe("JSON Formatter tool", () => {
   const input = () => screen.getByRole<HTMLTextAreaElement>("textbox", { name: "JSON" });
   const result = () => screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Result" });
   const indent = () => screen.getByRole<HTMLSelectElement>("combobox", { name: "Indent" });
+  const status = () => screen.getAllByRole("status")[0]!.textContent; // the other one is the toast
   const alert = () => screen.getByRole("alert").textContent;
   const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
   const type = (value: string) => fireEvent.change(input(), { target: { value } });
@@ -33,8 +34,23 @@ describe("JSON Formatter tool", () => {
     click("Minify");
     expect(result().value).toBe('{"a":1}');
     click("Validate");
-    expect(result().value).toBe("Valid JSON");
+    expect(result().value).toBe("");
+    expect(status()).toBe("Valid JSON");
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Copy" }).disabled).toBe(true);
     expect(alert()).toBe("");
+  });
+  it("announces what was done, until the input changes", () => {
+    setup();
+    type("[1]");
+    expect(status()).toBe("");
+    click("Format");
+    expect(status()).toBe("Formatted");
+    click("Minify");
+    expect(status()).toBe("Minified");
+    type("[");
+    expect(status()).toBe("");
+    click("Format");
+    expect(status()).toBe("");
   });
   it("formats on Ctrl+Enter, with the chosen indent", () => {
     setup();

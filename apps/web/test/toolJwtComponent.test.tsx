@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "../src/layout/Toast";
 import { encodeBase64 } from "../src/modules/tools/encoding";
 import JwtDecoderTool from "../src/modules/tools/jwt-decoder/Tool";
@@ -55,6 +55,21 @@ describe("JWT Decoder tool", () => {
     expect(alert()).toBe(warning);
     expect(screen.getAllByText(warning)).toHaveLength(2);
     expect(screen.queryByText("No expiry claim")).toBeNull();
+  });
+  it("warns when the token expires while the page is open", () => {
+    vi.useFakeTimers({ now: 0 });
+    try {
+      setup();
+      type(token({ exp: 45 }));
+      expect(alert()).toBe("");
+      expect(screen.getByText("in 45 seconds")).toBeTruthy();
+      act(() => vi.advanceTimersByTime(30_000));
+      expect(screen.getByText("in 15 seconds")).toBeTruthy();
+      act(() => vi.advanceTimersByTime(30_000));
+      expect(alert()).toBe("This token has expired");
+    } finally {
+      vi.useRealTimers();
+    }
   });
   it("shows a warning above the panes, with one live alert", () => {
     setup();

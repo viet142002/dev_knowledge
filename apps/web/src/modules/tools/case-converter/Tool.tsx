@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Field, SELECT } from "../../../ui";
+import { capped } from "../inputLimit";
 import { Workspace } from "../Workspace";
 import { CASE_STYLES, convertCase, type CaseStyle } from "./logic";
 
@@ -8,7 +9,7 @@ const DEFAULT_STYLE: CaseStyle = "camel";
 export default function CaseConverterTool() {
   const [text, setText] = useState("");
   const [style, setStyle] = useState(DEFAULT_STYLE);
-  const result = convertCase(text, style);
+  const { result, error } = capped(text, () => ({ result: convertCase(text, style) }));
 
   return (
     <Workspace
@@ -37,6 +38,7 @@ export default function CaseConverterTool() {
         <Field label="Result">{(control) => <textarea {...control} rows={10} readOnly value={result} />}</Field>
       }
       outputText={result}
+      error={error}
       onClear={() => setText("")}
       onReset={() => {
         setText("");

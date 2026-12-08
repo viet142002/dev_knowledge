@@ -88,6 +88,14 @@ describe("Markdown Preview tool", () => {
     fireEvent.click(preview().getByRole("link", { name: "Link to this section" }));
     expect(screen.getByTestId("where").textContent).toBe("/tools/markdown-preview");
   });
+  it("does not open a link of this page on a middle click", async () => {
+    setup();
+    type("# Secret\n\n[home](/)");
+    const middle = () => new MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 1 });
+    // false: the default, opening a tab, was prevented.
+    expect(fireEvent(await preview().findByRole("link", { name: "home" }), middle())).toBe(false);
+    expect(fireEvent(preview().getByRole("link", { name: "Link to this section" }), middle())).toBe(false);
+  });
   it("empties both panes on Clear", async () => {
     setup();
     type("# Hi");

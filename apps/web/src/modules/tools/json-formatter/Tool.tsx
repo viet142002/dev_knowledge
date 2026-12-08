@@ -6,6 +6,8 @@ import { formatJson, minifyJson, validateJson, type JsonError } from "./logic";
 type Action = "format" | "minify" | "validate";
 type Indent = "2" | "4" | "tab";
 
+const DONE: Record<Action, string> = { format: "Formatted", minify: "Minified", validate: "Valid JSON" };
+
 const ACTIONS: { action: Action; label: string }[] = [
   { action: "format", label: "Format" },
   { action: "minify", label: "Minify" },
@@ -37,7 +39,8 @@ export default function JsonFormatterTool() {
   const [indent, setIndent] = useState<Indent>("2");
   const [action, setAction] = useState<Action | null>(null);
   const done = action && text.trim() ? convert(text, action, indent) : null;
-  const result = done?.ok ? done.output : "";
+  // Validate only reports, in the status line.
+  const result = done?.ok && action !== "validate" ? done.output : "";
 
   const edit = (value: string) => {
     setText(value);
@@ -77,6 +80,7 @@ export default function JsonFormatterTool() {
       }
       outputText={result}
       error={done && !done.ok ? <ErrorText error={done.error} /> : null}
+      status={action && done?.ok ? DONE[action] : undefined}
       onRun={() => setAction("format")}
       onClear={() => edit("")}
       onReset={() => {

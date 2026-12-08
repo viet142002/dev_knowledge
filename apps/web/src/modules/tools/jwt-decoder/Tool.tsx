@@ -1,15 +1,20 @@
-import { useState } from "react";
+import { useEffect, useReducer, useState } from "react";
 import { Field } from "../../../ui";
 import { Workspace } from "../Workspace";
 import { decodeJwt } from "./logic";
 
 const WARNINGS = { expired: "This token has expired", "not-yet-valid": "This token is not valid yet" } as const;
-// shortcut: JSON.parse rounds integers above 2^53, use a lossless parser if exact large ids matter.
 const pretty = (value: unknown) => JSON.stringify(value, null, 2);
 
 export default function JwtDecoderTool() {
   // The token stays in component state only: never stored, never sent, never put in the URL.
   const [text, setText] = useState("");
+  // Expiry and relative times are worked out while rendering, so render again as time passes.
+  const [, tick] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    const timer = setInterval(tick, 30_000);
+    return () => clearInterval(timer);
+  }, []);
   const result = text.trim() ? decodeJwt(text) : null;
   const token = result?.ok ? result : null;
   const header = token ? pretty(token.header) : "";

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { BUTTON, Field, SELECTED } from "../../../ui";
 import { Workspace } from "../Workspace";
 import { compareText, highlight, sideBySide, type CompareOptions, type CompareResult, type DiffRow, type Segment } from "./logic";
@@ -52,19 +52,25 @@ interface DifferencesProps {
 }
 
 function Differences({ shown, pairs, words, view }: DifferencesProps) {
+  const headingId = useId();
   const line = (row: DiffRow | null, key: string, text?: string) => (
     <Line key={key} row={row} segments={row ? words.get(row) : undefined} text={text} />
   );
 
   return (
-    <ol
-      aria-label="Differences"
-      className={`max-h-[32rem] overflow-y-auto rounded-md border border-control py-1 font-mono text-xs ${view === "split" ? "grid grid-cols-2 content-start gap-x-2" : ""}`}
-    >
-      {view === "split"
-        ? pairs.flatMap(({ left, right }, i) => [line(left, `l${i}`, left?.oldText), line(right, `r${i}`)])
-        : shown.map((row, i) => line(row, `${i}`))}
-    </ol>
+    <div className="space-y-1">
+      <h2 id={headingId} className="text-sm font-medium">
+        Differences
+      </h2>
+      <ol
+        aria-labelledby={headingId}
+        className={`max-h-[32rem] overflow-y-auto rounded-md border border-control py-1 font-mono text-xs ${view === "split" ? "grid grid-cols-2 content-start gap-x-2" : ""}`}
+      >
+        {view === "split"
+          ? pairs.flatMap(({ left, right }, i) => [line(left, `l${i}`, left?.oldText), line(right, `r${i}`)])
+          : shown.map((row, i) => line(row, `${i}`))}
+      </ol>
+    </div>
   );
 }
 

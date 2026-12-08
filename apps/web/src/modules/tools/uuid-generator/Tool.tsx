@@ -21,7 +21,7 @@ export default function UuidGeneratorTool() {
   const result = ids.map((id) => formatUuid(id, options)).join("\n");
 
   const checkbox = (key: keyof typeof PLAIN, label: string) => (
-    <label className="flex items-center gap-2 text-sm">
+    <label className="flex items-center gap-2 text-sm max-sm:min-h-11">
       <input type="checkbox" checked={options[key]} onChange={(event) => setOptions({ ...options, [key]: event.target.checked })} />
       {label}
     </label>
@@ -60,6 +60,8 @@ export default function UuidGeneratorTool() {
       output={<Field label="UUIDs">{(control) => <textarea {...control} rows={10} readOnly value={result} />}</Field>}
       outputText={result}
       error={error}
+      // Keyed by the batch: a new node is announced even when the words are the same.
+      status={ids.length ? <span key={ids[0]}>{ids.length === 1 ? "1 UUID" : `${ids.length} UUIDs`} generated</span> : undefined}
       onRun={() => setMade(generate(count))}
       onClear={() => setMade({ ids: [] })}
       onReset={() => {

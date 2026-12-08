@@ -5,6 +5,8 @@ import { BUTTON, SELECTED } from "../../ui";
 import { toolById } from "./registry";
 import { useToolPrefs } from "./useToolPrefs";
 
+const TOUCH_BUTTON = `${BUTTON} max-sm:min-h-11`;
+
 interface WorkspaceProps {
   toolId: string;
   toolbar?: ReactNode;
@@ -12,7 +14,7 @@ interface WorkspaceProps {
   output: ReactNode;
   outputText?: string;
   error?: ReactNode;
-  status?: string;
+  status?: ReactNode;
   onRun?(): void;
   onClear(): void;
   onReset(): void;
@@ -59,7 +61,7 @@ export function Workspace({ toolId, toolbar, input, output, outputText, error, s
           type="button"
           aria-pressed={favorite}
           onClick={() => toggleFavorite(tool.id)}
-          className={favorite ? `${BUTTON} ${SELECTED}` : BUTTON}
+          className={favorite ? `${TOUCH_BUTTON} ${SELECTED}` : TOUCH_BUTTON}
         >
           <Star aria-hidden="true" size={14} className={`mr-1 inline align-[-2px] ${favorite ? "fill-current" : ""}`} />
           Favorite
@@ -68,13 +70,13 @@ export function Workspace({ toolId, toolbar, input, output, outputText, error, s
       {toolbar && <div className="flex flex-wrap items-center gap-2">{toolbar}</div>}
       {panes}
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" disabled={!outputText} onClick={copy} className={BUTTON}>
+        <button type="button" disabled={!outputText} onClick={copy} className={TOUCH_BUTTON}>
           Copy
         </button>
-        <button type="button" onClick={onClear} className={BUTTON}>
+        <button type="button" onClick={onClear} className={TOUCH_BUTTON}>
           Clear
         </button>
-        <button type="button" onClick={onReset} className={BUTTON}>
+        <button type="button" onClick={onReset} className={TOUCH_BUTTON}>
           Reset
         </button>
         {/* Always there, so a screen reader announces what appears in it. */}

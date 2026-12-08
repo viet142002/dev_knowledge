@@ -30,6 +30,7 @@ describe("Base64 tool", () => {
     setup();
     type("??>>");
     expect(result().value).toBe("Pz8+Pg==");
+    expect(urlSafe()!.closest("label")!.className).toContain("max-sm:min-h-11");
     fireEvent.click(urlSafe()!);
     expect(result().value).toBe("Pz8-Pg");
   });

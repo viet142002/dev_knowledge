@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { INPUT } from "../../ui";
+import { Field } from "../../ui";
 import { GROUP_LABELS, matchTools, toolById, toolsByGroup, type ToolEntry } from "./registry";
 import { useToolPrefs } from "./useToolPrefs";
 
@@ -40,14 +40,9 @@ export function ToolsPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-semibold tracking-tight">Developer Tools</h1>
-      <input
-        type="search"
-        aria-label="Filter tools"
-        placeholder="Filter tools…"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        className={INPUT}
-      />
+      <Field label="Filter tools">
+        {(control) => <input {...control} type="search" value={query} onChange={(event) => setQuery(event.target.value)} />}
+      </Field>
       {!filtering && (
         <>
           <Section title="Favorites" tools={offered(favorites)} />

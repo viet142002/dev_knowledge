@@ -38,6 +38,7 @@ describe("tools index", () => {
   it("filters by name and keyword, in local state only", async () => {
     const router = renderAt("/tools");
     await h1("Developer Tools");
+    expect(main().getByText("Filter tools").tagName).toBe("LABEL");
     filter("snake");
     expect(main().getByRole("link", { name: /Case Converter/ })).toBeTruthy();
     filter("converter");

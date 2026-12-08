@@ -18,7 +18,7 @@ describe("String Compare tool", () => {
   const type = (name: string, value: string) => fireEvent.change(screen.getByRole("textbox", { name }), { target: { value } });
   const settle = () => act(() => vi.advanceTimersByTime(250));
   const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
-  const result = () => document.querySelector<HTMLElement>('ol[aria-label="Differences"]');
+  const result = () => screen.queryByRole("list", { name: "Differences" });
   const cells = () => within(result()!).getAllByRole("listitem");
   const texts = () => cells().map((cell) => cell.textContent);
   const status = () => screen.getAllByRole("status")[0]!.textContent; // the other one is the toast
@@ -45,6 +45,7 @@ describe("String Compare tool", () => {
     type("Changed", "a\nx");
     expect(result()).toBeNull();
     settle();
+    expect(screen.getByRole("heading", { level: 2, name: "Differences" })).toBeTruthy();
     press("Inline");
     expect(texts()).toEqual(["a", "−b", "+x"]);
     expect(cells()[1]!.className).toContain("bg-danger/10");

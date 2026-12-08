@@ -39,9 +39,25 @@ describe("UUID Generator tool", () => {
     fireEvent.blur(count());
     expect(count().value).toBe("100");
   });
+  it("announces each new batch, even one of the same size", () => {
+    setup();
+    const status = screen.getAllByRole("status")[0]!; // the other one is the toast
+    expect(status.textContent).toBe("1 UUID generated");
+    type("3");
+    expect(status.textContent).toBe("3 UUIDs generated");
+    const announced = status.firstElementChild;
+    fireEvent.click(box("Uppercase"));
+    expect(status.firstElementChild).toBe(announced);
+    click("Regenerate");
+    expect(status.firstElementChild).not.toBe(announced);
+    expect(status.textContent).toBe("3 UUIDs generated");
+    click("Clear");
+    expect(status.textContent).toBe("");
+  });
   it("formats the same values when an option changes", () => {
     setup();
     const before = result().value;
+    for (const name of ["Uppercase", "No dashes"]) expect(box(name).closest("label")!.className).toContain("max-sm:min-h-11");
     fireEvent.click(box("Uppercase"));
     expect(result().value).toBe(before.toUpperCase());
     fireEvent.click(box("No dashes"));

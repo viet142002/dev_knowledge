@@ -109,6 +109,10 @@ describe("Workspace", () => {
     fireEvent.click(favorite);
     expect(favorite.getAttribute("aria-pressed")).toBe("false");
   });
+  it("gives its buttons a touch-sized height on a phone", () => {
+    setup();
+    for (const name of ["Favorite", "Copy", "Clear", "Reset"]) expect(button(name).className).toContain("max-sm:min-h-11");
+  });
   it("shows only the panes for an unknown tool", () => {
     setup({ toolId: "nope" });
     expect(screen.getByRole("textbox", { name: "Input" })).toBeTruthy();

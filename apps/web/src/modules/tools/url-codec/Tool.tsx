@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { BUTTON, Field, SELECT, SELECTED } from "../../../ui";
+import { capped } from "../inputLimit";
 import { Workspace } from "../Workspace";
 import { decodeUrl, encodeUrl, type UrlMode } from "./logic";
 
@@ -17,7 +18,7 @@ export default function UrlCodecTool() {
   const [text, setText] = useState("");
   const [mode, setMode] = useState<UrlMode>("component");
   const [direction, setDirection] = useState<Direction>("encode");
-  const { result, error } = convert(text, mode, direction);
+  const { result, error } = capped(text, () => convert(text, mode, direction));
 
   return (
     <Workspace

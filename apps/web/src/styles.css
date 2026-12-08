@@ -54,6 +54,12 @@
     /* Anchors and focused elements stop below the sticky header. */
     scroll-padding-top: 4.5rem;
   }
+  /* Only on an article with contents: elsewhere a new page must start at the top at once. */
+  @media (prefers-reduced-motion: no-preference) {
+    html:has([data-wide]) {
+      scroll-behavior: smooth;
+    }
+  }
   body {
     @apply bg-canvas text-fg antialiased;
   }

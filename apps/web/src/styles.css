@@ -54,6 +54,12 @@
     /* Anchors and focused elements stop below the sticky header. */
     scroll-padding-top: 4.5rem;
   }
+  /* Only on an article with contents: elsewhere a new page must start at the top at once. */
+  @media (prefers-reduced-motion: no-preference) {
+    html:has(nav[aria-label="On this page"]) {
+      scroll-behavior: smooth;
+    }
+  }
   body {
     @apply bg-canvas text-fg antialiased;
   }
@@ -90,6 +96,12 @@
     max-width: 68ch;
     line-height: 1.7;
     overflow-wrap: anywhere;
+  }
+  /* With the contents out of the way the lines may grow, but not to the whole screen. */
+  @media (min-width: 80rem) {
+    [data-contents="hidden"] .markdown {
+      max-width: 100ch;
+    }
   }
   .markdown > * + * {
     margin-top: 1rem;

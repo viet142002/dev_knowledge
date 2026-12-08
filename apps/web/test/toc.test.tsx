@@ -17,6 +17,20 @@ describe("mục lục", () => {
     await act(async () => { fireEvent.click(toc().getByRole("link", { name: "Dùng" })); });
     expect(router.state.location.hash).toBe("#h-dung");
   });
+  it("đánh dấu section đang đọc theo vị trí cuộn", async () => {
+    mockApi({ ...shell, "GET /knowledge/hello": json(published({ contentMarkdown: body })) });
+    renderAt("/knowledge/hello");
+    await waitFor(() => expect(toc().getAllByRole("link")).toHaveLength(3));
+    const current = () => toc().getAllByRole("link").filter((a) => a.getAttribute("aria-current")).map((a) => a.textContent);
+    const place = (tops: Record<string, number>) => {
+      for (const [id, top] of Object.entries(tops)) document.getElementById(id)!.getBoundingClientRect = () => ({ top }) as DOMRect;
+      act(() => void fireEvent.scroll(window));
+    };
+    place({ "h-cai-dat": 300, "h-chi-tiet": 600, "h-dung": 900 });
+    expect(current()).toEqual(["Cài đặt"]);
+    place({ "h-cai-dat": -400, "h-chi-tiet": 72, "h-dung": 500 });
+    expect(current()).toEqual(["Chi tiết"]);
+  });
   it("dưới 2 heading thì không có", async () => {
     mockApi({ ...shell, "GET /knowledge/hello": json(published({ contentMarkdown: "## One" })) });
     renderAt("/knowledge/hello");

@@ -1,9 +1,12 @@
 import { useEffect, useReducer, useState } from "react";
 import { Field } from "../../../ui";
+import { encodeBase64 } from "../encoding";
 import { Workspace } from "../Workspace";
 import { decodeJwt } from "./logic";
 
 const WARNINGS = { expired: "This token has expired", "not-yet-valid": "This token is not valid yet" } as const;
+// Made up and unsigned; expires in 2096.
+const EXAMPLE = `${encodeBase64('{"alg":"HS256","typ":"JWT"}', true)}.${encodeBase64('{"sub":"example","exp":4000000000}', true)}.signature`;
 const pretty = (value: unknown) => JSON.stringify(value, null, 2);
 
 export default function JwtDecoderTool() {
@@ -45,7 +48,7 @@ export default function JwtDecoderTool() {
       input={
         <Field label="Token">
           {(control) => (
-            <textarea {...control} rows={10} spellCheck={false} value={text} onChange={(event) => setText(event.target.value)} />
+            <textarea {...control} rows={10} spellCheck={false} placeholder="Paste a JWT here" value={text} onChange={(event) => setText(event.target.value)} />
           )}
         </Field>
       }
@@ -79,18 +82,19 @@ export default function JwtDecoderTool() {
         </div>
       }
       outputText={payload}
+      copyLabel="Copy payload"
       error={
         result && !result.ok
           ? result.error
           : warnings.map((warning) => (
-              <span key={warning} className="block">
+              <span key={warning} className="sr-only">
                 {warning}
               </span>
             ))
       }
       status={token && !claimed("exp") ? "No expiry claim" : undefined}
+      onExample={() => setText(EXAMPLE)}
       onClear={() => setText("")}
-      onReset={() => setText("")}
     />
   );
 }

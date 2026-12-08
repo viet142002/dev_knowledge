@@ -1,10 +1,15 @@
 import { useState } from "react";
-import { BUTTON, Field, SELECT, SELECTED } from "../../../ui";
+import { Field, SELECT } from "../../../ui";
 import { capped } from "../inputLimit";
+import { Segmented } from "../Segmented";
 import { Workspace } from "../Workspace";
 import { decodeUrl, encodeUrl, type UrlMode } from "./logic";
 
 type Direction = "encode" | "decode";
+const DIRECTIONS = [
+  { value: "encode", label: "Encode" },
+  { value: "decode", label: "Decode" },
+] as const;
 
 function convert(text: string, mode: UrlMode, direction: Direction): { result: string; error?: string } {
   try {
@@ -23,19 +28,10 @@ export default function UrlCodecTool() {
   return (
     <Workspace
       toolId="url-codec"
+      tall
       toolbar={
         <>
-          {(["encode", "decode"] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={direction === value}
-              onClick={() => setDirection(value)}
-              className={direction === value ? `${BUTTON} ${SELECTED}` : BUTTON}
-            >
-              {value === "encode" ? "Encode" : "Decode"}
-            </button>
-          ))}
+          <Segmented label="Direction" value={direction} options={DIRECTIONS} onChange={setDirection} />
           <Field label="Mode">
             {(control) => (
               <select {...control} className={SELECT} value={mode} onChange={(event) => setMode(event.target.value as UrlMode)}>
@@ -49,7 +45,7 @@ export default function UrlCodecTool() {
       input={
         <Field label="Text">
           {(control) => (
-            <textarea {...control} rows={10} spellCheck={false} value={text} onChange={(event) => setText(event.target.value)} />
+            <textarea {...control} rows={10} spellCheck={false} placeholder={direction === "encode" ? "Text to encode" : "Text to decode"} value={text} onChange={(event) => setText(event.target.value)} />
           )}
         </Field>
       }
@@ -58,6 +54,7 @@ export default function UrlCodecTool() {
       }
       outputText={result}
       error={error}
+      onExample={() => setText(direction === "encode" ? "name=Dev Space&lang=vi" : "Dev%20Space")}
       onClear={() => setText("")}
       onReset={() => {
         setText("");

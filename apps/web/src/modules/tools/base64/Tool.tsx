@@ -1,10 +1,15 @@
 import { useState } from "react";
-import { Field, SELECT } from "../../../ui";
+import { Field } from "../../../ui";
 import { decodeBase64, encodeBase64 } from "../encoding";
 import { capped } from "../inputLimit";
+import { Segmented } from "../Segmented";
 import { Workspace } from "../Workspace";
 
 type Mode = "encode" | "decode";
+const MODES = [
+  { value: "encode", label: "Encode" },
+  { value: "decode", label: "Decode" },
+] as const;
 
 function convert(text: string, mode: Mode, urlSafe: boolean): { result: string; error?: string } {
   if (mode === "encode") return { result: encodeBase64(text, urlSafe) };
@@ -24,16 +29,10 @@ export default function Base64Tool() {
   return (
     <Workspace
       toolId="base64"
+      tall
       toolbar={
         <>
-          <Field label="Mode">
-            {(control) => (
-              <select {...control} className={SELECT} value={mode} onChange={(event) => setMode(event.target.value as Mode)}>
-                <option value="encode">Encode</option>
-                <option value="decode">Decode</option>
-              </select>
-            )}
-          </Field>
+          <Segmented label="Direction" value={mode} options={MODES} onChange={setMode} />
           {mode === "encode" && (
             <label className="flex items-center gap-2 text-sm max-sm:min-h-11">
               <input type="checkbox" checked={urlSafe} onChange={(event) => setUrlSafe(event.target.checked)} />
@@ -45,7 +44,7 @@ export default function Base64Tool() {
       input={
         <Field label="Text">
           {(control) => (
-            <textarea {...control} rows={10} spellCheck={false} value={text} onChange={(event) => setText(event.target.value)} />
+            <textarea {...control} rows={10} spellCheck={false} placeholder={mode === "encode" ? "Text to encode" : "Base64 to decode"} value={text} onChange={(event) => setText(event.target.value)} />
           )}
         </Field>
       }
@@ -54,6 +53,7 @@ export default function Base64Tool() {
       }
       outputText={result}
       error={error}
+      onExample={() => setText(mode === "encode" ? "Hello, DevSpace" : "SGVsbG8sIERldlNwYWNl")}
       onClear={() => setText("")}
       onReset={() => {
         setText("");

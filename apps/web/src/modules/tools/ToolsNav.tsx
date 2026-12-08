@@ -5,9 +5,8 @@ import { GROUP_LABELS, toolsByGroup } from "./registry";
 export function ToolsNav({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <nav aria-label="Developer Tools" className="mt-3 space-y-2 pt-3 text-sm">
-      {toolsByGroup().map(({ group, tools }) => (
-        <details key={group} open>
-          <summary className="cursor-pointer px-3 py-2 font-medium">{GROUP_LABELS[group]}</summary>
+      {toolsByGroup().map(({ group, tools }) => {
+        const links = (
           <ul>
             {tools.map((tool) => (
               <li key={tool.id}>
@@ -21,8 +20,20 @@ export function ToolsNav({ onNavigate }: { onNavigate?: () => void }) {
               </li>
             ))}
           </ul>
-        </details>
-      ))}
+        );
+        // Folding away a single link saves nothing.
+        return tools.length === 1 ? (
+          <div key={group}>
+            <p className="px-3 py-2 font-medium">{GROUP_LABELS[group]}</p>
+            {links}
+          </div>
+        ) : (
+          <details key={group} open>
+            <summary className="cursor-pointer px-3 py-2 font-medium">{GROUP_LABELS[group]}</summary>
+            {links}
+          </details>
+        );
+      })}
     </nav>
   );
 }

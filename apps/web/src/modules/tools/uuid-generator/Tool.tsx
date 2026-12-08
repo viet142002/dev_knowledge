@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BUTTON, Field } from "../../../ui";
+import { BUTTON_PRIMARY, Field } from "../../../ui";
 import { Workspace } from "../Workspace";
 import { clampCount, formatUuid, generateUuids, MAX_UUIDS, MIN_UUIDS } from "./logic";
 
@@ -30,9 +30,10 @@ export default function UuidGeneratorTool() {
   return (
     <Workspace
       toolId="uuid-generator"
+      tall
       toolbar={
         <>
-          <button type="button" onClick={() => setMade(generate(count))} className={BUTTON}>
+          <button type="button" onClick={() => setMade(generate(count))} className={BUTTON_PRIMARY}>
             Regenerate
           </button>
           {checkbox("uppercase", "Uppercase")}

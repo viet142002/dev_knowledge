@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useState } from "react";
-import { BUTTON, Field, SELECTED } from "../../../ui";
+import { Field } from "../../../ui";
+import { Segmented } from "../Segmented";
 import { Workspace } from "../Workspace";
 import { compareText, highlight, sideBySide, type CompareOptions, type CompareResult, type DiffRow, type Segment } from "./logic";
 
@@ -117,9 +118,9 @@ export default function StringCompareTool() {
     setOriginal("");
     setChanged("");
   };
-  const side = (label: string, value: string, set: (value: string) => void) => (
+  const side = (label: string, placeholder: string, value: string, set: (value: string) => void) => (
     <Field label={label}>
-      {(control) => <textarea {...control} rows={8} spellCheck={false} value={value} onChange={(event) => set(event.target.value)} />}
+      {(control) => <textarea {...control} rows={8} spellCheck={false} placeholder={placeholder} value={value} onChange={(event) => set(event.target.value)} />}
     </Field>
   );
 
@@ -128,17 +129,7 @@ export default function StringCompareTool() {
       toolId="string-compare"
       toolbar={
         <>
-          {VIEWS.map(({ value, label }) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={view === value}
-              onClick={() => setView(value)}
-              className={view === value ? `${BUTTON} ${SELECTED}` : BUTTON}
-            >
-              {label}
-            </button>
-          ))}
+          <Segmented label="View" value={view} options={VIEWS} onChange={setView} />
           {OPTIONS.map(({ key, label }) => (
             <label key={key} className="flex items-center gap-1 text-sm max-sm:min-h-11">
               <input type="checkbox" checked={options[key]} onChange={(event) => setOptions({ ...options, [key]: event.target.checked })} />
@@ -148,15 +139,26 @@ export default function StringCompareTool() {
         </>
       }
       input={
-        <div className="space-y-3">
-          {side("Original", original, setOriginal)}
-          {side("Changed", changed, setChanged)}
+        <div className="grid gap-3 lg:grid-cols-2">
+          {side("Original", "Paste the first text", original, setOriginal)}
+          {side("Changed", "Paste the second text", changed, setChanged)}
         </div>
       }
-      output={table && <Differences {...table} view={view} />}
+      stacked
+      output={
+        table ? (
+          <Differences {...table} view={view} />
+        ) : (
+          empty && <p className="rounded-md border border-dashed border-control p-6 text-center text-sm text-muted">Enter two texts to see what differs</p>
+        )
+      }
       outputText={copyText}
       error={done && !done.ok ? done.error : null}
       status={counts ? `${counts}${table?.stopped ? ". Word highlighting stopped early to keep the page responsive" : ""}` : undefined}
+      onExample={() => {
+        setOriginal("const total = 10\nreturn total");
+        setChanged("const total = 12\nreturn total\n// done");
+      }}
       onClear={clear}
       onReset={() => {
         clear();

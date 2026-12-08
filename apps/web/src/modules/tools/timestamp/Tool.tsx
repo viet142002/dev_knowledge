@@ -48,56 +48,62 @@ export default function TimestampTool() {
       }
       input={
         <div className="space-y-6">
-          <section className="space-y-3">
-            <h2 className="text-lg font-semibold">Epoch to date</h2>
-            <Field label="Timestamp">
-              {(control) => (
-                <input {...control} type="text" spellCheck={false} value={epoch} onChange={(event) => setEpoch(event.target.value)} />
-              )}
-            </Field>
-            <Field label="Unit">
-              {(control) => (
-                <select {...control} className={SELECT} value={unit} onChange={(event) => setUnit(event.target.value as EpochUnit)}>
-                  <option value="auto">Auto</option>
-                  <option value="s">Seconds</option>
-                  <option value="ms">Milliseconds</option>
-                </select>
-              )}
-            </Field>
-            <Field label="Time zone">
-              {(control) => (
-                <select {...control} className={SELECT} value={zone} onChange={(event) => setZone(event.target.value)}>
-                  {zones.map((name) => (
-                    <option key={name}>{name}</option>
-                  ))}
-                </select>
-              )}
-            </Field>
+          <section className="grid items-start gap-4 lg:grid-cols-2">
+            <div className="space-y-3">
+              <h2 className="text-lg font-semibold">Epoch to date</h2>
+              <Field label="Timestamp">
+                {(control) => (
+                  <input {...control} type="text" spellCheck={false} value={epoch} onChange={(event) => setEpoch(event.target.value)} />
+                )}
+              </Field>
+              <Field label="Unit">
+                {(control) => (
+                  <select {...control} className={SELECT} value={unit} onChange={(event) => setUnit(event.target.value as EpochUnit)}>
+                    <option value="auto">Auto</option>
+                    <option value="s">Seconds</option>
+                    <option value="ms">Milliseconds</option>
+                  </select>
+                )}
+              </Field>
+              <Field label="Time zone">
+                {(control) => (
+                  <select {...control} className={SELECT} value={zone} onChange={(event) => setZone(event.target.value)}>
+                    {zones.map((name) => (
+                      <option key={name}>{name}</option>
+                    ))}
+                  </select>
+                )}
+              </Field>
+            </div>
+            <div className="lg:pt-10">
+              <Field label="As date">{(control) => <textarea {...control} rows={5} readOnly value={asDate} />}</Field>
+            </div>
           </section>
-          <section className="space-y-3">
-            <h2 className="text-lg font-semibold">Date to epoch</h2>
-            <Field label="Date and time">
-              {(control) => (
-                <input
-                  {...control}
-                  type="text"
-                  placeholder="YYYY-MM-DD HH:mm:ss"
-                  spellCheck={false}
-                  value={dateTime}
-                  onChange={(event) => setDateTime(event.target.value)}
-                />
-              )}
-            </Field>
-            <p className="text-sm text-muted">Read in the time zone chosen above.</p>
+          <section className="grid items-start gap-4 lg:grid-cols-2">
+            <div className="space-y-3">
+              <h2 className="text-lg font-semibold">Date to epoch</h2>
+              <Field label="Date and time">
+                {(control) => (
+                  <input
+                    {...control}
+                    type="text"
+                    placeholder="YYYY-MM-DD HH:mm:ss"
+                    spellCheck={false}
+                    value={dateTime}
+                    onChange={(event) => setDateTime(event.target.value)}
+                  />
+                )}
+              </Field>
+              <p className="text-sm text-muted">Read in the time zone chosen above.</p>
+            </div>
+            <div className="lg:pt-10">
+              <Field label="As epoch">{(control) => <textarea {...control} rows={3} readOnly value={asEpoch} />}</Field>
+            </div>
           </section>
         </div>
       }
-      output={
-        <div className="space-y-3">
-          <Field label="As date">{(control) => <textarea {...control} rows={5} readOnly value={asDate} />}</Field>
-          <Field label="As epoch">{(control) => <textarea {...control} rows={3} readOnly value={asEpoch} />}</Field>
-        </div>
-      }
+      stacked
+      output={null}
       outputText={[asDate, asEpoch].filter(Boolean).join("\n\n")}
       error={error}
       onClear={clear}

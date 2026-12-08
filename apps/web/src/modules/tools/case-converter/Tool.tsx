@@ -14,6 +14,7 @@ export default function CaseConverterTool() {
   return (
     <Workspace
       toolId="case-converter"
+      tall
       toolbar={
         <Field label="Style">
           {(control) => (
@@ -30,7 +31,7 @@ export default function CaseConverterTool() {
       input={
         <Field label="Text">
           {(control) => (
-            <textarea {...control} rows={10} spellCheck={false} value={text} onChange={(event) => setText(event.target.value)} />
+            <textarea {...control} rows={10} spellCheck={false} placeholder="Text to convert" value={text} onChange={(event) => setText(event.target.value)} />
           )}
         </Field>
       }
@@ -39,6 +40,7 @@ export default function CaseConverterTool() {
       }
       outputText={result}
       error={error}
+      onExample={() => setText("user profile id")}
       onClear={() => setText("")}
       onReset={() => {
         setText("");

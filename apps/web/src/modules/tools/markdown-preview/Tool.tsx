@@ -7,6 +7,7 @@ const MAX_CHARS = 200_000;
 // Parsing runs on the main thread, and thousands of nested blocks take it from seconds to minutes.
 const MAX_MARKERS = 5_000;
 const PAUSE_MS = 300;
+const EXAMPLE = "# Title\n\nSome **bold** text.\n\n- one\n- two";
 
 /** Why the text is not rendered, or null. */
 function refusal(text: string): string | null {
@@ -44,10 +45,11 @@ export default function MarkdownPreviewTool() {
   return (
     <Workspace
       toolId="markdown-preview"
+      tall
       input={
         <Field label="Markdown">
           {(control) => (
-            <textarea {...control} rows={16} spellCheck={false} value={text} onChange={(event) => edit(event.target.value)} />
+            <textarea {...control} rows={16} spellCheck={false} placeholder="Write Markdown here" value={text} onChange={(event) => edit(event.target.value)} />
           )}
         </Field>
       }
@@ -62,7 +64,7 @@ export default function MarkdownPreviewTool() {
             onClickCapture={stayHere}
             // A middle click would open the link in a new tab, and put it in history.
             onAuxClickCapture={stayHere}
-            className="min-h-40 overflow-x-auto rounded-md border border-control p-3 break-words"
+            className="min-h-40 lg:min-h-[calc(100dvh-27rem)] overflow-x-auto rounded-md border border-control p-3 break-words"
           >
             {preview}
           </div>
@@ -70,8 +72,8 @@ export default function MarkdownPreviewTool() {
       }
       outputText={shown}
       error={error}
+      onExample={() => edit(EXAMPLE)}
       onClear={() => edit("")}
-      onReset={() => edit("")}
     />
   );
 }

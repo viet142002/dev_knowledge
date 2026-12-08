@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { BUTTON, Field, SELECT } from "../../../ui";
+import { BUTTON, BUTTON_PRIMARY, Field, SELECT } from "../../../ui";
 import { Workspace } from "../Workspace";
 import { formatJson, minifyJson, validateJson, type JsonError } from "./logic";
 
 type Action = "format" | "minify" | "validate";
 type Indent = "2" | "4" | "tab";
+
+const EXAMPLE = '{"name":"DevSpace","tags":["json","tools"],"active":true}';
 
 const DONE: Record<Action, string> = { format: "Formatted", minify: "Minified", validate: "Valid JSON" };
 
@@ -50,10 +52,11 @@ export default function JsonFormatterTool() {
   return (
     <Workspace
       toolId="json-formatter"
+      tall
       toolbar={
         <>
           {ACTIONS.map(({ action: value, label }) => (
-            <button key={value} type="button" onClick={() => setAction(value)} className={BUTTON}>
+            <button key={value} type="button" onClick={() => setAction(value)} className={value === "format" ? BUTTON_PRIMARY : BUTTON}>
               {label}
             </button>
           ))}
@@ -71,7 +74,7 @@ export default function JsonFormatterTool() {
       input={
         <Field label="JSON">
           {(control) => (
-            <textarea {...control} rows={10} spellCheck={false} value={text} onChange={(event) => edit(event.target.value)} />
+            <textarea {...control} rows={10} spellCheck={false} placeholder="Paste JSON here" value={text} onChange={(event) => edit(event.target.value)} />
           )}
         </Field>
       }
@@ -82,6 +85,7 @@ export default function JsonFormatterTool() {
       error={done && !done.ok ? <ErrorText error={done.error} /> : null}
       status={action && done?.ok ? DONE[action] : undefined}
       onRun={() => setAction("format")}
+      onExample={() => edit(EXAMPLE)}
       onClear={() => edit("")}
       onReset={() => {
         edit("");

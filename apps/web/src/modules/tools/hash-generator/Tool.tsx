@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { BUTTON, Field, SELECT, SELECTED } from "../../../ui";
+import { Field, SELECT } from "../../../ui";
+import { Segmented } from "../Segmented";
 import { Workspace } from "../Workspace";
 import { HASH_ALGORITHMS, hashText, type HashAlgorithm } from "./logic";
 
@@ -7,6 +8,10 @@ import { HASH_ALGORITHMS, hashText, type HashAlgorithm } from "./logic";
 const MAX_CHARS = 5_000_000;
 
 type Format = "hex" | "base64";
+const FORMATS = [
+  { value: "hex", label: "Hex" },
+  { value: "base64", label: "Base64" },
+] as const;
 interface Done {
   text: string;
   algorithm: HashAlgorithm;
@@ -44,6 +49,7 @@ export default function HashGeneratorTool() {
   return (
     <Workspace
       toolId="hash-generator"
+      tall
       toolbar={
         <>
           <Field label="Algorithm">
@@ -62,29 +68,20 @@ export default function HashGeneratorTool() {
               </select>
             )}
           </Field>
-          {(["hex", "base64"] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={format === value}
-              onClick={() => setFormat(value)}
-              className={format === value ? `${BUTTON} ${SELECTED}` : BUTTON}
-            >
-              {value === "hex" ? "Hex" : "Base64"}
-            </button>
-          ))}
+          <Segmented label="Output format" value={format} options={FORMATS} onChange={setFormat} />
         </>
       }
       input={
         <Field label="Text">
           {(control) => (
-            <textarea {...control} rows={10} spellCheck={false} value={text} onChange={(event) => setText(event.target.value)} />
+            <textarea {...control} rows={10} spellCheck={false} placeholder="Text to hash" value={text} onChange={(event) => setText(event.target.value)} />
           )}
         </Field>
       }
       output={<Field label="Hash">{(control) => <textarea {...control} rows={10} readOnly value={result} />}</Field>}
       outputText={result}
       error={error}
+      onExample={() => setText("Hello, DevSpace")}
       onClear={() => setText("")}
       onReset={() => {
         setText("");

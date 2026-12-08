@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router";
-import { Field } from "../../ui";
+import { CHIP_LINK, Field } from "../../ui";
 import { GROUP_LABELS, matchTools, toolById, toolsByGroup, type ToolEntry } from "./registry";
 import { useToolPrefs } from "./useToolPrefs";
 
@@ -26,11 +26,31 @@ function Section({ title, tools }: { title: string; tools: ToolEntry[] }) {
   );
 }
 
+// Chips, so that what was just used does not push the catalogue off the screen.
+function Recent({ tools }: { tools: ToolEntry[] }) {
+  if (tools.length === 0) return null;
+  return (
+    <section className="space-y-2">
+      <h2 className="text-lg font-semibold">Recent</h2>
+      <ul className="flex flex-wrap gap-2">
+        {tools.map(({ id, slug, name }) => (
+          <li key={id}>
+            <Link to={`/tools/${slug}`} className={`${CHIP_LINK} max-sm:min-h-11 max-sm:content-center`}>
+              {name}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 const offered = (ids: string[]) => ids.map(toolById).filter((tool): tool is ToolEntry => tool?.status === "available");
 
 export function ToolsPage() {
   const [query, setQuery] = useState("");
   const { favorites, recent } = useToolPrefs();
+  const page = useRef<HTMLDivElement>(null);
   const filtering = query.trim() !== "";
   const matches = new Set(matchTools(query));
   const groups = toolsByGroup()
@@ -38,15 +58,27 @@ export function ToolsPage() {
     .filter(({ tools }) => tools.length > 0);
 
   return (
-    <div className="space-y-6">
+    <div ref={page} className="space-y-6">
       <h1 className="text-3xl font-semibold tracking-tight">Developer Tools</h1>
       <Field label="Filter tools">
-        {(control) => <input {...control} type="search" value={query} onChange={(event) => setQuery(event.target.value)} />}
+        {(control) => (
+          <input
+            {...control}
+            type="search"
+            placeholder="Name or keyword. Enter opens the first match"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              // While filtering, the first link on the page is the first match.
+              if (event.key === "Enter" && filtering) page.current?.querySelector("a")?.click();
+            }}
+          />
+        )}
       </Field>
       {!filtering && (
         <>
           <Section title="Favorites" tools={offered(favorites)} />
-          <Section title="Recent" tools={offered(recent)} />
+          <Recent tools={offered(recent).slice(0, 4)} />
         </>
       )}
       {groups.map(({ group, tools }) => (

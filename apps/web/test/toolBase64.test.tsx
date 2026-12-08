@@ -13,12 +13,12 @@ describe("Base64 tool", () => {
     );
   const text = () => screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Text" });
   const result = () => screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Result" });
-  const mode = () => screen.getByRole<HTMLSelectElement>("combobox", { name: "Mode" });
+  const pressed = (name: string) => screen.getByRole("button", { name }).getAttribute("aria-pressed");
   const urlSafe = () => screen.queryByRole<HTMLInputElement>("checkbox", { name: "URL-safe" });
   const alert = () => screen.getByRole("alert").textContent;
   const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
   const type = (value: string) => fireEvent.change(text(), { target: { value } });
-  const pick = (value: string) => fireEvent.change(mode(), { target: { value } });
+  const pick = (value: string) => click(value === "encode" ? "Encode" : "Decode");
 
   it("is registered and loads this component", async () => {
     const entry = toolBySlug("base64")!;
@@ -63,6 +63,6 @@ describe("Base64 tool", () => {
     expect([text().value, urlSafe()!.checked]).toEqual(["", true]);
     pick("decode");
     click("Reset");
-    expect([text().value, mode().value, urlSafe()!.checked]).toEqual(["", "encode", false]);
+    expect([text().value, pressed("Encode"), urlSafe()!.checked]).toEqual(["", "true", false]);
   });
 });

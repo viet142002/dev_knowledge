@@ -65,6 +65,50 @@ describe("menu /", () => {
   });
 });
 
+describe("dán Markdown", () => {
+  const paste = async (data: Record<string, string>, content = "", at: number | "end" = "end") => {
+    await open(content);
+    act(() => void tiptap().commands.focus(at));
+    fireEvent.paste(screen.getByRole("textbox", { name: "Content (Markdown)" }), {
+      clipboardData: { getData: (type: string) => data[type] ?? "", files: [] },
+    });
+  };
+  const text = "## Title\n\n- **one**\n- [two](https://a.b)\n\n```typescript\nconst a = 1;\n```";
+
+  it("thành khối, không phải chữ thô", async () => {
+    await paste({ "text/plain": text });
+    expect(markdownText()).toBe(text);
+    expect(tiptap().getJSON().content?.[0]).toMatchObject({ type: "heading" });
+  });
+  it("chép từ VS Code (kèm HTML) cũng được parse", async () => {
+    await paste({ "text/plain": text, "text/html": "<div><span>## Title</span></div>", "vscode-editor-data": '{"mode":"markdown"}' });
+    expect(markdownText()).toBe(text);
+  });
+  it("chữ thường giữ nguyên các dòng", async () => {
+    await paste({ "text/plain": "line one\nline two" });
+    expect(tiptap().getText()).toBe("line one\n\nline two");
+  });
+  it("trong khối code giữ chữ thô", async () => {
+    await paste({ "text/plain": "# comment" }, "```bash\nls\n```", 3);
+    expect(markdownText()).toBe("```bash\nls# comment\n```");
+  });
+});
+
+describe("/link", () => {
+  it("chèn chữ đã chọn sẵn rồi hỏi URL", async () => {
+    await open();
+    act(() => {
+      tiptap().commands.focus();
+      tiptap().commands.insertContent("/link");
+    });
+    fireEvent.mouseDown(await screen.findByRole("option", { name: "Link" }));
+    const input = await screen.findByRole("textbox", { name: "Link URL", hidden: true });
+    fireEvent.change(input, { target: { value: "example.com" } });
+    fireEvent.submit(input.closest("form")!);
+    await waitFor(() => expect(markdownText()).toBe("[link](https://example.com)"));
+  });
+});
+
 describe("liên kết", () => {
   const select = async (text: string) => {
     await open(text);

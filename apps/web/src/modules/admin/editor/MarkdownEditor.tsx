@@ -8,6 +8,7 @@ import StarterKit from "@tiptap/starter-kit";
 import { useEffect, useRef } from "react";
 import { safeUrl } from "../../markdown/urls";
 import { EditorCodeBlock } from "./codeBlock";
+import { MarkdownPaste } from "./markdownPaste";
 import { SelectionBar } from "./SelectionBar";
 import { SlashCommand } from "./slash";
 
@@ -24,6 +25,7 @@ const extensions = [
   TableKit,
   Image,
   Markdown,
+  MarkdownPaste,
   Placeholder.configure({ placeholder: "Write, or type “/” for blocks" }),
   SlashCommand,
 ];

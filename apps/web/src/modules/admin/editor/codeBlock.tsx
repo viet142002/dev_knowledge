@@ -6,6 +6,7 @@ import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { displayName, SELECT } from "../../../ui";
 import { highlight, resolveLanguage, type Token } from "../../markdown/highlight";
+import { Mermaid } from "../../markdown/Mermaid";
 
 const key = new PluginKey<DecorationSet>("codeHighlight");
 const MAX_CACHED = 100;
@@ -89,21 +90,32 @@ function CodeBlockView({ node, updateAttributes, editor }: NodeViewProps) {
         >
           <option value="">Plain text</option>
           {/* A language the list does not know is kept, not silently changed. */}
-          {value && !known && <option value={value}>{value}</option>}
+          {value && !known && value !== "mermaid" && <option value={value}>{value}</option>}
           {PROGRAMMING_LANGUAGES.map((name) => (
             <option key={name} value={name}>{displayName(name)}</option>
           ))}
+          {/* Not a programming language: the article draws it, and an article cannot be filed under it. */}
+          <option value="mermaid">Mermaid</option>
         </select>
       </div>
       <pre>
         <NodeViewContent<"code"> as="code" />
       </pre>
+      {value === "mermaid" && node.textContent.trim() && (
+        <div contentEditable={false}>
+          <Mermaid code={node.textContent} fallback={<p className="text-xs text-muted">No diagram: check the syntax.</p>} />
+        </div>
+      )}
     </NodeViewWrapper>
   );
 }
 
 export const EditorCodeBlock = CodeBlock.extend({
-  addNodeView: () => ReactNodeViewRenderer(CodeBlockView),
+  // Tiptap keeps ProseMirror out of a <select> but not out of its options, which a styled dropdown makes clickable.
+  addNodeView: () =>
+    ReactNodeViewRenderer(CodeBlockView, {
+      stopEvent: ({ event }) => event.target instanceof Element && event.target.closest("select") !== null,
+    }),
   addProseMirrorPlugins() {
     return [...(this.parent?.() ?? []), highlighting];
   },

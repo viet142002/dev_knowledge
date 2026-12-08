@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import remarkGfm from "remark-gfm";
 import { CodeBlock } from "./CodeBlock";
 import { rehypeHeadingIds, textOf } from "./headings";
+import { Mermaid } from "./Mermaid";
 import { safeUrl } from "./urls";
 
 export interface Heading {
@@ -31,6 +32,17 @@ const heading = (Tag: "h1" | "h2" | "h3" | "h4" | "h5" | "h6"): Components["h1"]
         )}
       </Tag>
     );
+  };
+
+const pre = (diagrams: boolean): Components["pre"] =>
+  function MarkdownPre({ node, children }) {
+    const code = node?.children.find((child) => child.type === "element" && child.tagName === "code");
+    if (code?.type !== "element") return <pre>{children}</pre>;
+    const classes = Array.isArray(code.properties.className) ? code.properties.className.map(String) : [];
+    const language = classes.find((name) => name.startsWith("language-"))?.slice("language-".length) ?? null;
+    const text = textOf(code).replace(/\n$/, "");
+    if (diagrams && language === "mermaid") return <Mermaid code={text} />;
+    return <CodeBlock code={text} language={language} />;
   };
 
 const components: Components = {
@@ -69,13 +81,7 @@ const components: Components = {
   img({ src, alt, ...props }) {
     return src ? <img {...dom(props)} src={src} alt={alt ?? ""} loading="lazy" /> : <span>{alt}</span>;
   },
-  pre({ node, children }) {
-    const code = node?.children.find((child) => child.type === "element" && child.tagName === "code");
-    if (code?.type !== "element") return <pre>{children}</pre>;
-    const classes = Array.isArray(code.properties.className) ? code.properties.className.map(String) : [];
-    const language = classes.find((name) => name.startsWith("language-"))?.slice("language-".length) ?? null;
-    return <CodeBlock code={textOf(code).replace(/\n$/, "")} language={language} />;
-  },
+  pre: pre(true),
   table(props) {
     return (
       <div className="markdown-table">
@@ -86,7 +92,8 @@ const components: Components = {
 };
 
 // For text that must not leave the browser: an image address is a request that can carry it.
-const withoutImages: Components = { ...components, img: ({ alt }) => <span>{alt}</span> };
+// A diagram can name images too, so it stays as source.
+const withoutImages: Components = { ...components, img: ({ alt }) => <span>{alt}</span>, pre: pre(false) };
 
 function readHeadings(root: HTMLElement): Heading[] {
   return [...root.querySelectorAll<HTMLElement>('h1[id^="h-"], h2[id^="h-"], h3[id^="h-"]')].map((element) => ({

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Search } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
 import { Component, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link, Outlet, ScrollRestoration, useLocation } from "react-router";
 import { AuthProvider } from "../modules/auth/AuthProvider";
@@ -10,6 +10,7 @@ import { NavLinks } from "./NavLinks";
 import { PageHeaderContext, type PageHeader } from "./pageHeader";
 import { ThemeButton } from "./ThemeButton";
 import { ToastProvider } from "./Toast";
+import { usePanel } from "./usePanel";
 
 // Loaded the first time it opens: cmdk stays out of the bundle every visitor downloads.
 const loadPalette = () =>
@@ -83,6 +84,8 @@ export function AppLayout() {
   const crumbs = header?.crumbs ?? routeCrumbs;
   const title = header?.documentTitle ?? crumbs.at(-1)?.title;
   const { pathname } = useLocation();
+  const [sidebarHidden, toggleSidebar] = usePanel("devspace:sidebar-hidden", "[", "(min-width: 48rem)");
+  const SidebarIcon = sidebarHidden ? PanelLeftOpen : PanelLeftClose;
   const content = useRef<HTMLDivElement | null>(null);
   useLayoutEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -104,6 +107,17 @@ export function AppLayout() {
         </a>
         <header className="sticky top-0 z-20 flex h-14 items-center gap-3 bg-canvas px-4">
           <MobileNav />
+          <button
+            type="button"
+            aria-label={sidebarHidden ? "Show sidebar" : "Hide sidebar"}
+            aria-expanded={!sidebarHidden}
+            aria-controls="sidebar"
+            title={`${sidebarHidden ? "Show" : "Hide"} sidebar ( [ )`}
+            onClick={toggleSidebar}
+            className="hidden rounded-md p-1.5 text-muted hover:bg-surface hover:text-fg md:block"
+          >
+            <SidebarIcon aria-hidden="true" size={18} />
+          </button>
           <Link to="/" className="font-semibold">
             DevSpace
           </Link>
@@ -141,7 +155,10 @@ export function AppLayout() {
           </PaletteBoundary>
         )}
         <div className="flex">
-          <aside className="hidden w-56 shrink-0 overflow-y-auto bg-surface p-3 md:sticky md:top-14 md:block md:h-[calc(100dvh-3.5rem)] md:self-start">
+          <aside
+            id="sidebar"
+            className={`hidden w-56 shrink-0 overflow-y-auto bg-surface p-3 md:sticky md:top-14 md:h-[calc(100dvh-3.5rem)] md:self-start ${sidebarHidden ? "" : "md:block"}`}
+          >
             <NavLinks />
           </aside>
           <main id="content" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 md:px-8">

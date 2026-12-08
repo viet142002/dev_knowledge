@@ -1,10 +1,11 @@
 import type { CategoryDto, PublicKnowledge } from "@devspace/shared";
-import { Star } from "lucide-react";
+import { PanelRightClose, PanelRightOpen, Star } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import { ApiError } from "../../api/httpClient";
 import { ErrorNotice } from "../../api/ErrorNotice";
 import { usePageHeader, type PageHeader } from "../../layout/pageHeader";
+import { usePanel } from "../../layout/usePanel";
 import { LazyMarkdown } from "../markdown/LazyMarkdown";
 import type { Heading } from "../markdown/Markdown";
 import { CHIP, CHIP_LINK, displayName, formatDate, Loading } from "../../ui";
@@ -49,6 +50,9 @@ export function ArticlePage() {
   const onHeadings = useCallback((headings: Heading[]) => setFound({ slug, headings }), [slug]);
   const headings = found?.slug === slug ? found.headings : [];
   const hasContents = headings.length >= 2;
+  const [contentsHidden, toggleContents] = usePanel("devspace:contents-hidden", "]", "(min-width: 80rem)", hasContents);
+  const collapsed = hasContents && contentsHidden;
+  const ContentsIcon = collapsed ? PanelRightOpen : PanelRightClose;
   // The browser could not scroll to the hash itself: the content arrived later. Clicks are the router's job.
   useEffect(() => {
     if (found) hashTarget(hash)?.scrollIntoView();
@@ -108,9 +112,32 @@ export function ArticlePage() {
       </p>
       </header>
       {/* The same tree with or without contents: remounting the renderer would report headings again. */}
-      <div data-wide={hasContents || undefined} className={hasContents ? "space-y-4 xl:grid xl:grid-cols-[minmax(0,1fr)_14rem] xl:gap-8 xl:space-y-0" : ""}>
+      <div
+        data-wide={hasContents || undefined}
+        data-contents={collapsed ? "hidden" : undefined}
+        className={
+          hasContents
+            ? `space-y-4 xl:grid xl:gap-8 xl:space-y-0 ${collapsed ? "xl:grid-cols-[minmax(0,1fr)_2rem]" : "xl:grid-cols-[minmax(0,1fr)_14rem]"}`
+            : ""
+        }
+      >
         <div className="xl:sticky xl:top-18 xl:order-2 xl:self-start">
-          <TableOfContents headings={headings} />
+          {hasContents && (
+            <button
+              type="button"
+              aria-label={collapsed ? "Show contents" : "Hide contents"}
+              aria-expanded={!collapsed}
+              title={`${collapsed ? "Show" : "Hide"} contents ( ] )`}
+              onClick={toggleContents}
+              className={`hidden rounded-md p-1 text-muted hover:bg-surface hover:text-fg xl:block ${collapsed ? "" : "absolute top-0 right-0"}`}
+            >
+              <ContentsIcon aria-hidden="true" size={18} />
+            </button>
+          )}
+          {/* Hidden in the column only: above the text it has its own open and close. */}
+          <div className={collapsed ? "xl:hidden" : ""}>
+            <TableOfContents headings={headings} />
+          </div>
         </div>
         <div className="min-w-0">
           <LazyMarkdown content={contentMarkdown} onHeadings={onHeadings} />

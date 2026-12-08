@@ -65,6 +65,10 @@ describe("developer tools stay in the browser", () => {
   it("neither read nor write the query string or hash", () => {
     expect(inTools(({ text }) => /location\.(search|hash)|useSearchParams/.test(text))).toEqual([]);
   });
+  it("load nothing by URL and never navigate", () => {
+    const leaks = /<img|<iframe|\bnew Image\b|window\.open|location\.(href|assign|replace)|\buseLocation\b|\bnavigate\(|\bhistory\.\w|\bURLSearchParams\b/;
+    expect(inTools(({ text }) => leaks.test(text))).toEqual([]);
+  });
   it("store only through useToolPrefs", () => {
     const storage = /localStorage|sessionStorage|indexedDB|document\.cookie/;
     expect(inTools(({ path, text }) => path !== "modules/tools/useToolPrefs.ts" && storage.test(text))).toEqual([]);

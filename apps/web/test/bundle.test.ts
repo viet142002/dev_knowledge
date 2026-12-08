@@ -48,6 +48,14 @@ it("thư viện diff chỉ nằm trong một chunk riêng, ngoài bundle đầu"
   const { initial, lazy } = chunksWith("segmenter passed must have a granularity");
   expect(initial).toEqual([]);
   expect(lazy).toHaveLength(1);
+
+  // The core every diff function shares: an option name, which minification keeps.
+  const core = chunksWith("oneChangePerToken");
+  expect(core.initial).toEqual([]);
+  expect(core.lazy).toHaveLength(1);
+  const [compare] = chunksWith("Ignore line endings").lazy;
+  const holder = core.lazy[0]!;
+  expect(holder === compare || readFileSync(resolve(dist, "assets", compare!), "utf8").includes(holder)).toBe(true);
 });
 
 // One string per tool that only its own code has. Names and descriptions will not do: the registry is in the first load.

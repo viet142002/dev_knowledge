@@ -59,4 +59,19 @@ describe("registered tools", () => {
       expect(tool.keywords.length).toBeGreaterThan(0);
     }
   });
+  it("are the ten of the spec, each loading a component", async () => {
+    expect(TOOLS.map((t) => t.id).sort()).toEqual([
+      "base64",
+      "case-converter",
+      "hash-generator",
+      "json-formatter",
+      "jwt-decoder",
+      "markdown-preview",
+      "string-compare",
+      "timestamp",
+      "url-codec",
+      "uuid-generator",
+    ]);
+    for (const tool of TOOLS) expect((await tool.load()).default, tool.id).toBeTypeOf("function");
+  });
 });
